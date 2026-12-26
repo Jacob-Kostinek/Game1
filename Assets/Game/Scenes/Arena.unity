@@ -558,6 +558,8 @@ GameObject:
   - component: {fileID: 998674283}
   - component: {fileID: 998674286}
   - component: {fileID: 998674285}
+  - component: {fileID: 998674288}
+  - component: {fileID: 998674287}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -744,6 +746,75 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Player.PlayerDeathHandler
   config: {fileID: 11400000, guid: b0fe0b86d2f9d2743bb07e7e1dfd9c95, type: 2}
   respawnPoint: {fileID: 1572146007}
+--- !u!114 &998674287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5b34c7d44689a94085cce2333edcfd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugMoneyLabel
+--- !u!114 &998674288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d86d3f6cb0a347540b1242a27cafb90b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Economy.PlayerWallet
+--- !u!1 &1185700339
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1185700341}
+  - component: {fileID: 1185700340}
+  m_Layer: 0
+  m_Name: DevTools
+  m_TagString: EditorOnly
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1185700340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185700339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6107fa3a7c84474681de967742bfe7e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevMoneyHotkey
+  amountPerPress: 1000
+--- !u!4 &1185700341
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185700339}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1215125363
 GameObject:
   m_ObjectHideFlags: 0
@@ -945,3 +1016,4 @@ SceneRoots:
   - {fileID: 998674281}
   - {fileID: 1572146007}
   - {fileID: 1458815570}
+  - {fileID: 1185700341}

@@ -1,4 +1,5 @@
 using InfinityForge.Combat;
+using InfinityForge.Economy;
 using InfinityForge.Player;
 using UnityEngine;
 
@@ -18,6 +19,8 @@ namespace InfinityForge.Enemies
 
         private Rigidbody body;
         private Damageable targetHealth;
+        private Damageable selfHealth;
+        private PlayerWallet wallet;
         private float attackCooldown;
 
         private void Awake()
@@ -32,11 +35,17 @@ namespace InfinityForge.Enemies
                 return;
             }
 
-            GetComponent<Damageable>().Initialize(config.maxHealth);
+            selfHealth = GetComponent<Damageable>();
+            selfHealth.Initialize(config.maxHealth);
         }
 
         private void Start()
         {
+            if (config == null) return;
+
+            wallet = FindAnyObjectByType<PlayerWallet>();
+            selfHealth.Health.Died += OnDied;
+
             if (target == null)
             {
                 PlayerController player = FindAnyObjectByType<PlayerController>();
@@ -44,6 +53,16 @@ namespace InfinityForge.Enemies
             }
 
             if (target != null) targetHealth = target.GetComponentInParent<Damageable>();
+        }
+
+        private void OnDestroy()
+        {
+            if (selfHealth != null && selfHealth.Health != null) selfHealth.Health.Died -= OnDied;
+        }
+
+        private void OnDied()
+        {
+            if (wallet != null) wallet.Wallet.Add(config.moneyReward);
         }
 
         private void FixedUpdate()

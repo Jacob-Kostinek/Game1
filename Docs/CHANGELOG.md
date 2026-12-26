@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Phase 2, Task 2.5: money
+- Added `Wallet`, `PlayerWallet` (Economy), `NumberFormatter` (Utilities), `DebugMoneyLabel` (temporary UI), `DevMoneyHotkey` (F2, dev only).
+- `EnemyConfig.moneyReward` (10); `EnemyController` pays the reward to the player's wallet on death.
+- Assets: Player has PlayerWallet + DebugMoneyLabel; a `DevTools` object (tag EditorOnly) with DevMoneyHotkey.
+- Verified by the game director in Play Mode. Money is not saved yet.
+
 ## 2026-12-26 — Phase 2, Task 2.4: death, respawn, enemy respawning
 - Added `PlayerDeathHandler` + `RespawnConfig` (Player): input disabled on death, respawn after configured delay (5s) at a spawn point with full health; no progression loss.
 - `PlayerController.InputEnabled` added; `WeaponController` respects it; `Health.RestoreFull()` added.

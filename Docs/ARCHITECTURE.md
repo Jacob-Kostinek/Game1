@@ -38,6 +38,8 @@ See Assets/Game/ (Scripts by system, Scenes, Prefabs, Data, Models, Materials, T
 - Weapons (Assets/Game/Scripts/Weapons, namespace `InfinityForge.Weapons`): `WeaponConfig` (data per gun), `WeaponController` (trigger input -> shots), `FireRateLimiter` (pure rule), `Bullet` (projectile; prefab must have no collider; damages the first `Damageable` it sweeps into). Weapon is assigned directly for now; the equipment system will replace that.
 - Player death: `PlayerDeathHandler` listens to the player's `Health.Died`, sets `PlayerController.InputEnabled=false`, waits `RespawnConfig.respawnDelaySeconds`, teleports to a respawn point, restores health.
 - `EnemySpawner` (+ `EnemySpawnerConfig`) tracks pending spawn times and subscribes to each spawned enemy's `Health.Died` to schedule replacements.
+- Economy (Assets/Game/Scripts/Economy, namespace `InfinityForge.Economy`): `Wallet` (plain C# rule: Balance, CanAfford, Add, TrySpend, Changed event), `PlayerWallet` (scene wrapper on the Player). Enemies pay `EnemyConfig.moneyReward` to the player's wallet when they die.
+- Utilities (Assets/Game/Scripts/Utilities, namespace `InfinityForge.Utilities`): `NumberFormatter` (the single place numbers become display text); `DevMoneyHotkey` (F2 adds money; Editor/development builds only).
 - Enemies (Assets/Game/Scripts/Enemies, namespace `InfinityForge.Enemies`): `EnemyConfig` (data), `EnemyController` (chase + melee; finds `PlayerController` if no target is set; no pathfinding yet).
 - UI (temporary): `DebugHealthLabel` draws player health with IMGUI; to be replaced by the real HUD.
 - Input: Input System, actions created in code for now (WASD/arrows, mouse position).

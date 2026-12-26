@@ -30,6 +30,10 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Balancing profiles: Development, Playtesting, Production.
 - Only one AI assistant edits project files at a time.
 
+## Economy (preliminary, 2026-12-26)
+- Grunt pays 10 money. First minor upgrade ~250; significant weapon upgrades 1,000+; repeatable upgrades +25% cost per level. All configurable. See BALANCING.md.
+- Developer tools are built in the Editor/development builds only (compiled out with #if and objects tagged EditorOnly).
+
 ## Permanent rule
 - No prestige, ascension, rebirth, or mandatory progression resets. Permanent long-term progression is a fundamental requirement.
 

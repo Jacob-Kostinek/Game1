@@ -12,6 +12,9 @@ namespace InfinityForge.Enemies
 
         [Min(1f)] public double maxHealth = 30d;
 
+        [Tooltip("Money paid to the player when this enemy dies.")]
+        [Min(0f)] public double moneyReward = 10d;
+
         [Tooltip("Movement speed in world units per second.")]
         [Min(0f)] public float moveSpeed = 3f;
 
