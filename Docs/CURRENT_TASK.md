@@ -1,26 +1,25 @@
 # Current Task
 
 ## Objective
-Phase 2, Task 2.3 — One enemy type that chases and attacks the player; player health.
+Phase 2, Task 2.4 — Player death and respawn; continuous enemy respawning.
 
 ## Scope (only this)
-- Enemy chases the player and attacks when close (melee, damage over a cooldown), stats in an `EnemyConfig` ScriptableObject.
-- Enemy has health (`Damageable`) and dies when shot.
-- Player has health (`Damageable`) and takes damage from the enemy.
-- Simple on-screen health readout for the player (temporary, minimal).
+- When the player's health reaches 0: player controls and shooting are disabled, then after ~5 seconds (configurable) the player respawns at a safe spawn point with full health.
+- Player keeps all permanent progression on death (nothing exists yet to lose; do not add any loss).
+- A spawner keeps a target number of enemies alive in the arena: when one dies, a new one spawns after a short delay at a random spawn point away from the player.
+- Spawner and respawn values come from config assets.
 
 ## Out of scope
-Player death/respawn (Task 2.4), enemy respawning (2.4), money (2.5), loot, multiple enemy types, advanced AI/NavMesh.
+Money rewards (2.5), shop (2.6), saving (2.7), multiple enemy types, arena unlocking.
 
 ## Acceptance criteria
-- An enemy moves toward the player and damages them at the configured rate when in range.
-- Shooting the enemy kills it after the configured number of hits.
-- Player health decreases and is visible; the game does not crash or error at 0 health (death handling comes in 2.4).
-- All enemy numbers come from the config asset.
-- No Console errors; docs updated.
+- Dying disables movement/shooting and shows a simple "Respawning in N" message.
+- After the configured delay the player is back at the spawn point at full health and enemies resume.
+- Killing enemies causes replacements to appear indefinitely, up to the configured alive count.
+- All new numbers come from config assets. No Console errors; docs updated.
 
 ## Done recently
-- Task 2.2 — pistol shooting (2026-12-26). See CHANGELOG.md.
+- Task 2.3 — enemy and player health (2026-12-26). See CHANGELOG.md.
 
 ## Known notes
 - Template sample content is left as-is for now.

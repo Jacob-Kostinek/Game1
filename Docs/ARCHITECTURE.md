@@ -36,6 +36,8 @@ See Assets/Game/ (Scripts by system, Scenes, Prefabs, Data, Models, Materials, T
 - Player (Assets/Game/Scripts/Player, namespace `InfinityForge.Player`): `PlayerController` (input + aiming, exposes `AimDirection`), `MovementMath` (pure rule), `PlayerMovementConfig` (ScriptableObject data), `FollowCamera` (presentation).
 - Combat (Assets/Game/Scripts/Combat, namespace `InfinityForge.Combat`): `Health` (plain C# rule: Max/Current/Damaged/Died), `Damageable` (MonoBehaviour wrapper; anything hurtable carries one).
 - Weapons (Assets/Game/Scripts/Weapons, namespace `InfinityForge.Weapons`): `WeaponConfig` (data per gun), `WeaponController` (trigger input -> shots), `FireRateLimiter` (pure rule), `Bullet` (projectile; prefab must have no collider; damages the first `Damageable` it sweeps into). Weapon is assigned directly for now; the equipment system will replace that.
+- Enemies (Assets/Game/Scripts/Enemies, namespace `InfinityForge.Enemies`): `EnemyConfig` (data), `EnemyController` (chase + melee; finds `PlayerController` if no target is set; no pathfinding yet).
+- UI (temporary): `DebugHealthLabel` draws player health with IMGUI; to be replaced by the real HUD.
 - Input: Input System, actions created in code for now (WASD/arrows, mouse position).
 - Scenes: `Bootstrap` (build index 0), `Arena` (index 1).
 Everything else in this document is still planned.

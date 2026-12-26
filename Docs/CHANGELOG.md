@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 — Phase 2, Task 2.3: enemy and player health
+- Added Enemies: `EnemyConfig` (ScriptableObject: health, speed, melee damage, attack rate, range) and `EnemyController` (kinematic Rigidbody; walks straight at the player, faces it, melee attacks) in Assets/Game/Scripts/Enemies (namespace `InfinityForge.Enemies`).
+- `Damageable` can now be initialized with a max health from a config and ignores damage once dead.
+- Added `DebugHealthLabel` (temporary IMGUI health readout, Assets/Game/Scripts/UI).
+- Assets: Grunt EnemyConfig, EnemyRed material, Enemy prefab; Player has a Damageable (100 health, not destroyed on death).
+- Verified by the game director in Play Mode. Player death handling is not implemented yet (Task 2.4).
+
 ## 2026-12-26 — Phase 2, Task 2.2: pistol shooting
 - Added Combat: `Health` (plain C# rule, double values) and `Damageable` (scene wrapper) in Assets/Game/Scripts/Combat (namespace `InfinityForge.Combat`).
 - Added Weapons: `WeaponConfig` (ScriptableObject: damage, shots per second, bullet speed, range, bullet prefab), `Bullet` (self-moving projectile with sphere sweep), `WeaponController` (hold left mouse to fire), `FireRateLimiter` (pure rule) in Assets/Game/Scripts/Weapons (namespace `InfinityForge.Weapons`).
