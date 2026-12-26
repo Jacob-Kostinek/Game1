@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-26 — Phase 2, Task 2.4: death, respawn, enemy respawning
+- Added `PlayerDeathHandler` + `RespawnConfig` (Player): input disabled on death, respawn after configured delay (5s) at a spawn point with full health; no progression loss.
+- `PlayerController.InputEnabled` added; `WeaponController` respects it; `Health.RestoreFull()` added.
+- Added `EnemySpawner` + `EnemySpawnerConfig` (Enemies): keeps N enemies alive (3), replacement delay (2s), min distance from player, rectangular spawn area.
+- Added `DebugRespawnLabel` (temporary IMGUI countdown). Replaced deprecated `FindFirstObjectByType` with `FindAnyObjectByType`.
+- Assets: RespawnConfig, EnemySpawnerConfig, PlayerSpawn and EnemySpawner objects in Arena.
+- Verified by the game director in Play Mode.
+
 ## 2026-12-26 — Phase 2, Task 2.3: enemy and player health
 - Added Enemies: `EnemyConfig` (ScriptableObject: health, speed, melee damage, attack rate, range) and `EnemyController` (kinematic Rigidbody; walks straight at the player, faces it, melee attacks) in Assets/Game/Scripts/Enemies (namespace `InfinityForge.Enemies`).
 - `Damageable` can now be initialized with a max health from a config and ignores damage once dead.

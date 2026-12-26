@@ -1,25 +1,25 @@
 # Current Task
 
 ## Objective
-Phase 2, Task 2.4 — Player death and respawn; continuous enemy respawning.
+Phase 2, Task 2.5 — Money rewards and a basic money display.
 
 ## Scope (only this)
-- When the player's health reaches 0: player controls and shooting are disabled, then after ~5 seconds (configurable) the player respawns at a safe spawn point with full health.
-- Player keeps all permanent progression on death (nothing exists yet to lose; do not add any loss).
-- A spawner keeps a target number of enemies alive in the arena: when one dies, a new one spawns after a short delay at a random spawn point away from the player.
-- Spawner and respawn values come from config assets.
+- A `Wallet` rule class (plain C#, `double` money) with Add / TrySpend and a Changed event; no floating-point equality checks.
+- Enemies pay a money reward on death; the reward amount lives in `EnemyConfig`.
+- Money is shown on screen (temporary IMGUI label, same as health).
+- Number formatting goes through one central `NumberFormatter` utility (simple for now: 1,234 / 1.23K / 1.23M).
 
 ## Out of scope
-Money rewards (2.5), shop (2.6), saving (2.7), multiple enemy types, arena unlocking.
+Shop/upgrades (2.6), saving (2.7), loot, XP.
 
 ## Acceptance criteria
-- Dying disables movement/shooting and shows a simple "Respawning in N" message.
-- After the configured delay the player is back at the spawn point at full health and enemies resume.
-- Killing enemies causes replacements to appear indefinitely, up to the configured alive count.
-- All new numbers come from config assets. No Console errors; docs updated.
+- Killing an enemy increases the displayed money by the configured reward.
+- Dying does not reduce money.
+- Money values display through the central formatter.
+- No Console errors; docs updated.
 
 ## Done recently
-- Task 2.3 — enemy and player health (2026-12-26). See CHANGELOG.md.
+- Task 2.4 — death, respawn, enemy respawning (2026-12-26). See CHANGELOG.md.
 
 ## Known notes
-- Template sample content is left as-is for now.
+- Money is not saved yet (Task 2.7).

@@ -21,6 +21,12 @@ namespace InfinityForge.Combat
             Current = Max;
         }
 
+        /// <summary>Brings health back to full (used when the player respawns).</summary>
+        public void RestoreFull()
+        {
+            Current = Max;
+        }
+
         public void ApplyDamage(double amount)
         {
             if (IsDead || amount <= 0d) return;

@@ -31,7 +31,7 @@ namespace InfinityForge.Weapons
             if (weapon == null || weapon.bulletPrefab == null) return;
 
             Mouse mouse = Mouse.current;
-            bool triggerHeld = mouse != null && mouse.leftButton.isPressed;
+            bool triggerHeld = player.InputEnabled && mouse != null && mouse.leftButton.isPressed;
 
             int shots = limiter.Tick(Time.deltaTime, triggerHeld, weapon.shotsPerSecond);
             for (int i = 0; i < shots; i++) Fire();

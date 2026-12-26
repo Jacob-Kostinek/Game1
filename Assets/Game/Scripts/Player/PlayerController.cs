@@ -18,6 +18,9 @@ namespace InfinityForge.Player
         private InputAction moveAction;
         private float verticalVelocity;
 
+        /// <summary>When false (for example while dead) the player ignores movement and aiming input.</summary>
+        public bool InputEnabled { get; set; } = true;
+
         /// <summary>Direction the player is aiming (flat, normalized). Other systems (weapons) will read this later.</summary>
         public Vector3 AimDirection { get; private set; } = Vector3.forward;
 
@@ -49,7 +52,7 @@ namespace InfinityForge.Player
 
         private void Update()
         {
-            if (config == null) return;
+            if (config == null || !InputEnabled) return;
 
             Move();
             Aim();
