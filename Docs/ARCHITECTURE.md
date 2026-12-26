@@ -1,0 +1,32 @@
+# Architecture
+
+> Describes the intended architecture. Nothing here is implemented unless CHANGELOG.md says so.
+
+## Stack
+Unity 6.7 LTS, URP, C#, Input System, UI Toolkit (menus) and TextMeshPro (floating numbers), Newtonsoft JSON for saves.
+
+## Principles
+- Plain C# classes for rules (damage, economy, production, progression). No Unity dependencies where practical, so they can be tested.
+- MonoBehaviours for input, physics, rendering, and presentation.
+- One centralized Bootstrap creates and connects systems. Avoid scattering singletons.
+- Events drive UI updates; UI never owns game state.
+- ScriptableObjects define static data (weapons, enemies, arenas, balancing). Each has a permanent, unique ID that is never reused.
+- Owned items are separate runtime instances (unique ID, rolled stats, assignment: player / robot / storage), saved separately from definitions.
+- Automation is simulated from rates (time-to-kill, reloads, respawn), not by simulating bullets. Online and offline use the same code. Visuals only display the result.
+
+## Numbers
+- `double` for money, damage, health, production; `long` for XP and kill counts.
+- Known limits: `double` has about 15–16 significant digits, so very small amounts can be lost when added to huge balances. Never use floating-point equality in economy validation. Revisit exact integer or big-number types if the economy needs them.
+- All number formatting is centralized.
+
+## Saving
+Versioned JSON, written to a temp file then swapped in, with rotating backups. Migrations per version. Offline reward and the new timestamp are saved together so rewards cannot be claimed twice.
+
+## Balancing profiles
+Development (extreme acceleration), Playtesting (accelerated, representative), Production (intended). Selected by data/config, not code branches.
+
+## Developer tools
+Cheat/testing tools (add money, XP, levels, items, spawn enemies, unlock content, simulate offline time, change sim speed, test large numbers and save migrations) are added incrementally and compiled out of release builds.
+
+## Folder layout
+See Assets/Game/ (Scripts by system, Scenes, Prefabs, Data, Models, Materials, Textures, Animations, Audio, Effects, UI) and Assets/ThirdParty/.
