@@ -33,5 +33,7 @@ See Assets/Game/ (Scripts by system, Scenes, Prefabs, Data, Models, Materials, T
 
 ## Implemented so far (keep this section accurate)
 - `Bootstrap` MonoBehaviour (Assets/Game/Scripts/Core/Bootstrap.cs, namespace `InfinityForge.Core`): loads the Arena scene. It is the future place where core systems are created and connected.
+- Player (Assets/Game/Scripts/Player, namespace `InfinityForge.Player`): `PlayerController` (input + aiming, exposes `AimDirection`), `MovementMath` (pure rule), `PlayerMovementConfig` (ScriptableObject data), `FollowCamera` (presentation).
+- Input: Input System, actions created in code for now (WASD/arrows, mouse position).
 - Scenes: `Bootstrap` (build index 0), `Arena` (index 1).
 Everything else in this document is still planned.

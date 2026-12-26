@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Phase 2, Task 2.1: movement, camera, aiming
+- Added `PlayerController` (WASD/arrow movement via Input System, mouse aiming on a ground plane), `MovementMath` (diagonal-safe velocity), `PlayerMovementConfig` (ScriptableObject: move speed, gravity) and `FollowCamera` in Assets/Game/Scripts/Player (namespace `InfinityForge.Player`).
+- Arena scene: added Floor plane, Player capsule (CharacterController) with a nose cube, camera follow.
+- Verified by the game director in Play Mode: movement and aiming work.
+
 ## 2026-12-26 — Phase 1: foundation
 - Created Unity 6000.7.0f1 URP project (Universal 3D template).
 - Initialized Git with Git LFS and a Unity .gitignore; pushed to private GitHub repository.
