@@ -1,25 +1,26 @@
 # Current Task
 
 ## Objective
-Phase 2, Task 2.2 — Pistol shooting (hold-to-fire) and a target to damage.
+Phase 2, Task 2.3 — One enemy type that chases and attacks the player; player health.
 
 ## Scope (only this)
-- Pistol with hold-to-fire (left mouse button), fire rate, damage, range and bullet speed in a ScriptableObject (`WeaponConfig`).
-- Projectiles that travel in `AimDirection`, hit things, and disappear.
-- A reusable plain-C# `Health` rule class plus a `Damageable` MonoBehaviour wrapper.
-- One stationary placeholder target (cube) that takes damage and is destroyed at 0 health.
+- Enemy chases the player and attacks when close (melee, damage over a cooldown), stats in an `EnemyConfig` ScriptableObject.
+- Enemy has health (`Damageable`) and dies when shot.
+- Player has health (`Damageable`) and takes damage from the enemy.
+- Simple on-screen health readout for the player (temporary, minimal).
 
 ## Out of scope
-Enemy movement/attacks, player health UI, reloading, loot, money, saving.
+Player death/respawn (Task 2.4), enemy respawning (2.4), money (2.5), loot, multiple enemy types, advanced AI/NavMesh.
 
 ## Acceptance criteria
-- Holding the left mouse button fires at the configured rate toward the mouse.
-- Bullets damage the target; target dies after the configured number of hits.
-- All weapon numbers come from the config asset.
+- An enemy moves toward the player and damages them at the configured rate when in range.
+- Shooting the enemy kills it after the configured number of hits.
+- Player health decreases and is visible; the game does not crash or error at 0 health (death handling comes in 2.4).
+- All enemy numbers come from the config asset.
 - No Console errors; docs updated.
 
 ## Done recently
-- Task 2.1 — movement, camera, aiming (2026-12-26). See CHANGELOG.md.
+- Task 2.2 — pistol shooting (2026-12-26). See CHANGELOG.md.
 
 ## Known notes
 - Template sample content is left as-is for now.

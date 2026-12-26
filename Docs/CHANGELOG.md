@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Phase 2, Task 2.2: pistol shooting
+- Added Combat: `Health` (plain C# rule, double values) and `Damageable` (scene wrapper) in Assets/Game/Scripts/Combat (namespace `InfinityForge.Combat`).
+- Added Weapons: `WeaponConfig` (ScriptableObject: damage, shots per second, bullet speed, range, bullet prefab), `Bullet` (self-moving projectile with sphere sweep), `WeaponController` (hold left mouse to fire), `FireRateLimiter` (pure rule) in Assets/Game/Scripts/Weapons (namespace `InfinityForge.Weapons`).
+- Assets: Pistol WeaponConfig, Bullet prefab, a stationary Target cube in Arena.
+- Verified by the game director in Play Mode: hold-to-fire, bullets travel, target dies after 3 hits.
+
 ## 2026-12-26 — Phase 2, Task 2.1: movement, camera, aiming
 - Added `PlayerController` (WASD/arrow movement via Input System, mouse aiming on a ground plane), `MovementMath` (diagonal-safe velocity), `PlayerMovementConfig` (ScriptableObject: move speed, gravity) and `FollowCamera` in Assets/Game/Scripts/Player (namespace `InfinityForge.Player`).
 - Arena scene: added Floor plane, Player capsule (CharacterController) with a nose cube, camera follow.

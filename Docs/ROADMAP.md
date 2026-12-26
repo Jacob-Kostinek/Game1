@@ -4,7 +4,14 @@ Status key: [ ] not started · [~] in progress · [x] done
 Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; one task at a time.
 
 - [x] Phase 1 — Project foundation (completed 2026-12-26)
-- [~] Phase 2 — Core combat prototype (one arena, player, pistol, one enemy, health, respawning, money, simple upgrade, basic save)
+- [~] Phase 2 — Core combat prototype
+  - [x] 2.1 Movement, camera, aiming
+  - [x] 2.2 Pistol shooting and a damageable target
+  - [ ] 2.3 One enemy type that chases and attacks; player health
+  - [ ] 2.4 Player death/respawn (5s) and continuous enemy respawning
+  - [ ] 2.5 Money rewards and a basic money display
+  - [ ] 2.6 A simple weapon upgrade / shop
+  - [ ] 2.7 Basic saving (versioned JSON)
 - [ ] Phase 3 — Economy and saving
 - [ ] Phase 4 — Inventory, equipment, and loot
 - [ ] Phase 5 — Hybrid interface
