@@ -3,8 +3,8 @@
 Status key: [ ] not started · [~] in progress · [x] done
 Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; one task at a time.
 
-- [~] Phase 1 — Project foundation
-- [ ] Phase 2 — Core combat prototype (one arena, player, pistol, one enemy, health, respawning, money, simple upgrade, basic save)
+- [x] Phase 1 — Project foundation (completed 2026-12-26)
+- [~] Phase 2 — Core combat prototype (one arena, player, pistol, one enemy, health, respawning, money, simple upgrade, basic save)
 - [ ] Phase 3 — Economy and saving
 - [ ] Phase 4 — Inventory, equipment, and loot
 - [ ] Phase 5 — Hybrid interface

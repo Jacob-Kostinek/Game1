@@ -1,25 +1,27 @@
 # Current Task
 
 ## Objective
-Phase 1 — Project Foundation (see ROADMAP.md).
+Phase 2, Task 2.1 — Player movement, camera, and aiming.
 
-## Done
-- Unity Hub, Unity 6000.7.0f1 (URP, "Universal 3D" template)
-- Git, Git LFS, private GitHub repository, `.gitignore`
-- Claude Code, official Unity plugin, Unity CLI 1.4.0, `com.unity.pipeline` 1.2.0, `unity-pipeline` skill (project-local)
-- Documentation files and folder structure (this commit)
+## Scope (only this)
+- Add a player object in the Arena scene (placeholder capsule is fine).
+- WASD movement using the new Input System.
+- Angled top-down camera that follows the player.
+- Mouse aiming: the player faces the mouse position on the ground plane.
+- Movement speed lives in a data asset (ScriptableObject), not hard-coded.
 
-## Remaining
-- [ ] Initial scenes: Bootstrap and Arena (Assets/Game/Scenes)
-- [ ] Confirm the project runs in Play Mode
-- [ ] Confirm a Windows build succeeds
-- [ ] Remove or archive template sample content that is not needed
+## Out of scope
+Shooting, enemies, health, money, saving, UI beyond a debug label if needed.
 
 ## Acceptance criteria
-- Project opens with no red Console errors.
-- Bootstrap scene loads the Arena scene.
-- A Windows Mono build runs and shows the Arena scene.
-- Docs match the actual project.
+- Press Play from Bootstrap: Arena loads and the player moves with WASD and faces the mouse.
+- Diagonal movement is not faster than straight movement.
+- No Console errors or warnings introduced.
+- A Windows build still runs.
+- Docs updated (ARCHITECTURE implemented section, CHANGELOG).
 
-## Next after this
-Phase 2 — Core combat prototype (movement, aiming, pistol, one enemy, health, respawning).
+## Previous task
+Phase 1 — Project foundation: complete (2026-12-26). See CHANGELOG.md.
+
+## Known notes
+- Template sample content in the Arena scene and Assets/Settings is left as-is for now. Clean up when convenient.

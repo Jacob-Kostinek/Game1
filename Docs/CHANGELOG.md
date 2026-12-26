@@ -5,4 +5,7 @@
 - Initialized Git with Git LFS and a Unity .gitignore; pushed to private GitHub repository.
 - Added `com.unity.pipeline` 1.2.0 and project-local `unity-pipeline` skill for Claude Code.
 - Added project documentation (CLAUDE.md, README.md, Docs/*) and the Assets/Game folder skeleton.
+- Added scenes `Bootstrap` (build index 0) and `Arena` (renamed template SampleScene) in Assets/Game/Scenes.
+- Added `Bootstrap.cs` (Assets/Game/Scripts/Core): loads the Arena scene on start.
+- Verified: Play Mode works (Bootstrap -> Arena, no Console errors) and a Windows build succeeds and runs.
 - No gameplay code exists yet.

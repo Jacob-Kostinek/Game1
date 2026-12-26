@@ -30,3 +30,8 @@ Cheat/testing tools (add money, XP, levels, items, spawn enemies, unlock content
 
 ## Folder layout
 See Assets/Game/ (Scripts by system, Scenes, Prefabs, Data, Models, Materials, Textures, Animations, Audio, Effects, UI) and Assets/ThirdParty/.
+
+## Implemented so far (keep this section accurate)
+- `Bootstrap` MonoBehaviour (Assets/Game/Scripts/Core/Bootstrap.cs, namespace `InfinityForge.Core`): loads the Arena scene. It is the future place where core systems are created and connected.
+- Scenes: `Bootstrap` (build index 0), `Arena` (index 1).
+Everything else in this document is still planned.

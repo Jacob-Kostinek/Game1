@@ -40,4 +40,4 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Game name.
 
 ## Tooling notes
-- Windows Build Support (Mono) is not listed as a module for 6000.7.0f1; the standard Mono build is expected to be built in. To be confirmed at the Phase 1 build test. CoreCLR (experimental) is not used.
+- Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.
