@@ -61,3 +61,18 @@ Rolled stat = definition base x item level multiplier x rarity roll multiplier. 
 - Grunt: 5% weapon drop chance per kill (about 1 per 20 kills), item level 1, equal weights for Pistol / SMG / Assault Rifle, rarity from the weapon generation weights.
 - Inventory capacity 50. Uncollected pickups expire after 600 s (configurable, 0 = never).
 - Production drop rates will be lower and arena specific. Use the F7 dev key to test.
+
+## Weapon sell values (Task 4.4, preliminary, director-approved)
+| Rarity | Base sell value (item level 1) |
+|---|---:|
+| Common | 10 |
+| Uncommon | 30 |
+| Rare | 100 |
+| Epic | 500 |
+| Legendary | 5,000 |
+| Mythic | 50,000 |
+| Divine | 1,000,000 |
+
+- Item level multiplier: x1.15 per level above 1 (configurable). Weapon damage grows x1.10 per level, so value outpaces power on purpose; rebalance later.
+- Sales of Epic and above need a confirmation click (configurable).
+- Rebalance from real drop rates, combat speed and income. Roll quality and upgrades may influence value later.

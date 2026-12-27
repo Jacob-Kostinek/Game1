@@ -72,3 +72,11 @@ Everything else in this document is still planned.
 - `EquipmentSlots` holds the equipped weapon outside the inventory list, so an equipped weapon cannot be sold or assigned elsewhere. `WeaponEquipper.TryEquip` removes the chosen weapon first, then returns the old one to the inventory (works when full), and rolls back on failure. Weapon ids stay unique.
 - `WeaponController` owns the `FireRateLimiter`; changing weapons never resets or bypasses the cooldown.
 - UI principles (director, 2026-12-27): UI presentation is separate from gameplay logic; comparison and stat rules live in plain C# (`WeaponComparison`, `WeaponStats`); shared colors/scale in `UiTheme`, rarity colors in the Weapon Generation Config; placeholder models and icons must be easy to replace; support different resolutions. Final UI is one 3D arena plus a collapsible management sidebar (UI Toolkit, Phase 5). A visual development milestone follows Phase 6.
+
+## Selling and locking (Task 4.4)
+- `ItemLocks` stores locked weapon ids. A lock belongs to the weapon instance id for its whole lifetime, not to the rolled stats and not to a place (inventory, equipped slot, later robots). Equipping/unequipping never changes it. Locks do not block equipping, upgrading or robot assignment.
+- Every future system that removes weapons (manual/auto/bulk selling, salvaging, destruction) must check `ItemLocks.IsLocked`. `WeaponSeller.TrySell` is the only selling path and automatic/bulk selling must call it.
+- `WeaponSeller` removes the weapon before paying, so repeated requests cannot pay twice. The equipped weapon is refused because it is outside the inventory.
+- Sell value = `SellValueConfig.baseValues[rarity] x itemLevelGrowth^(level-1)`, rounded. Later roll quality and weapon upgrades may add to it (not implemented).
+- IMGUI note: temporary panels queue button actions and apply them in `Update` so the control list never changes between Layout and Repaint.
+- Other uses of a weapon (salvage for materials, robot assignment for passive income) are planned; selling is one part of the economy.

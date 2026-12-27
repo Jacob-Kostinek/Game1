@@ -13,6 +13,9 @@ namespace InfinityForge.Inventory
 
         public WeaponCatalog Catalog => catalog;
 
+        /// <summary>Lock state of weapons by unique id (kept separate from the weapon and from where it is).</summary>
+        public ItemLocks Locks { get; } = new ItemLocks();
+
         public WeaponInventory Inventory
             => inventory ??= new WeaponInventory(config != null ? config.capacity : 50);
     }

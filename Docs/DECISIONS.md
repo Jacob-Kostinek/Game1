@@ -65,5 +65,10 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Base weapon stats stay separate from effective stats; character bonuses are calculated dynamically.
 - Interface principles and a dedicated visual development milestone after Phase 6 (see ARCHITECTURE.md, ROADMAP.md). Temporary interfaces are not polished before then.
 
+## Selling and locking (2026-12-27)
+- Lock state follows the weapon's unique id for its lifetime, is separate from the rolled stats, and is unaffected by equipping. Locked weapons must be protected from manual, automatic and bulk selling, salvaging and accidental destruction; locking never blocks equipping, upgrading or robot assignment.
+- Selling shows the value first, refuses locked and equipped weapons, prevents duplicate transactions, and needs confirmation for Epic and higher (configurable). Pending confirmation resets when the selection changes or the inventory closes.
+- Selling is one part of the economy; salvaging for materials and robot assignment for passive income come later.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

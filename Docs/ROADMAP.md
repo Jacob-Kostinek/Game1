@@ -18,8 +18,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
 - [ ] Phase 4 — Inventory, equipment, and loot
   - [x] 4.1 Weapon definitions and weapon instances (id, rarity, item level, rolled stats); three starter weapon types
   - [x] 4.2 Loot: enemy drop tables, rarity rolls, world pickups, simple inventory list
-  - [~] 4.3 Equipping a weapon (primary slot) so the player's shooting uses the equipped instance
-  - [ ] 4.4 Selling items for money; item locking
+  - [x] 4.3 Equipping a weapon (primary slot) so the player's shooting uses the equipped instance
+  - [~] 4.4 Selling items for money; item locking
   - [ ] 4.5 Saving inventory and equipped items
 - [ ] Phase 5 — Hybrid interface
 - [ ] Phase 6 — Automated shooting range

@@ -1,6 +1,11 @@
 # Changelog
 
-## 2026-12-27 — Phase 4, Task 4.3: equipping a primary weapon (code written, awaiting verification)
+## 2026-12-27 — Phase 4, Task 4.4: selling and locking (code written, awaiting verification)
+- Added Inventory: `SellValueConfig` (base sell value per rarity, item level growth 1.15, confirmation threshold Epic), `ItemLocks` (locked weapon ids, independent of where the weapon is), `WeaponSeller` (the single sell rule: refuses equipped and locked weapons, removes before paying), `PlayerWeaponTrading` (scene wrapper). `PlayerInventory.Locks`.
+- Reworked temporary `DebugInventoryPanel`: Equip / Lock / Sell buttons, sell value display, `[L]` marker, confirmation click for Epic+ (reset on selection change or closing the panel). Button clicks are queued and applied in `Update` so the list never changes mid-draw.
+- Lock state is not saved yet (Task 4.5). No salvaging, bulk or automatic selling.
+
+## 2026-12-27 — Phase 4, Task 4.3: equipping a primary weapon (verified by the game director)
 - Added Inventory: `EquipmentSlots` (primary weapon slot, separate from the inventory list), `WeaponEquipper` (swap rule, works with a full inventory, rolls back on failure), `PlayerEquipment` (starter weapon: Common item level 1, average-roll Pistol; caches base stats).
 - Added Weapons: `WeaponStats` (base vs effective stats, Dps = damage x fire rate, `WithMultipliers` returns a new value), `WeaponComparison` (Better/Worse/Same). `WeaponGenerator.GenerateWithQualities`. `WeaponDefinition.bulletPrefab`.
 - `WeaponController` now fires the equipped weapon: base stats x character training, recalculated every frame. The fire rate limiter stays on the controller, so swapping cannot reset the cooldown. `WeaponConfig` is retired (unused).
