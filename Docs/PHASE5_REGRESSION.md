@@ -1,6 +1,6 @@
 # Phase 5 Regression Check
 
-Status: code audit done (below). Play-test checklist awaiting the developer's results.
+Status: code audit done; play-test reported complete by the developer on 2026-12-27 with no issues reported.
 
 ## A. Code audit (done by reading the code; nothing was run)
 
@@ -55,8 +55,8 @@ Do these in order. Note anything that fails.
 ## C. Result
 
 Fill in after testing:
-- [ ] All checks pass
-- Issues found: (none reported yet)
+- [x] Developer reported Task 5.5 and the regression check done (no issues reported)
+- Issues found: none reported
 
 ## D. Cleanup list (safe to delete in Unity once the checks pass)
 

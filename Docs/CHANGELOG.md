@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-27 — Phase 5, Task 5.5: settings, save management and page states (code written, awaiting verification)
+## 2026-12-27 — Phase 5, Task 5.5: settings, save management and page states (done, verified; Phase 5 complete)
 - Save management page (`SavePage.uxml`, `SavePageView`): last successful save time and save format version, automatic saving status, Save Now, Reload Last Save (confirmation that warns about discarded progress), Delete Save (Editor and development builds only, with confirmation). Results come from the real operation: failures show an error, never a success message.
 - `GameSaveController`: `SaveNow()`, `ReloadLastSave()` and `DeleteSaveAndSuppress()` return a `SaveActionResult`; new `LastSaveUnixSeconds`, `LastSaveVersion`, `SavingBlocked`, `StateChanged`. Reload reads and checks the save file BEFORE changing the live game; if the file cannot be read nothing changes. A reload that fails part-way switches saving off so the file is never overwritten by a half-loaded game. Save format unchanged (v2). F5 and F9 still work (F5 now reports failures).
 - New helpers for reload: `WeaponInventory.Clear`, `ItemLocks.Clear`, `CharacterUpgrades.ResetAll`, `PlayerEquipment.ResetToStarter`.

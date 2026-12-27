@@ -1,19 +1,17 @@
 # Current Task
 
 ## Objective
-Phase 5, Task 5.5 — Settings, save management and page states (approved; code written, awaiting verification), followed by the Phase 5 regression check (`Docs/PHASE5_REGRESSION.md`).
+Phase 6 — Automated shooting range. PROPOSED breakdown, awaiting approval. No code until approved.
 
-## Scope
-- Save management page: last successful save time and version, Save Now, Reload Last Save and Delete Save (dev only), both with confirmations, honest error reporting.
-- Settings page with reusable `SettingsRow`, sections Audio / Video / Controls / Gameplay (only working content).
-- Three page states: Available, Locked, Coming Soon. Default Coming Soon pages for Marketplace, Research, Robots, Statistics.
+## Proposed breakdown
+- 6.1 Production simulation core: target definitions (data) and an expected-value production calculator (weapon damage, fire rate, accuracy, target health, respawn time) plus a dev simulator. Plain C#, no scenes.
+- 6.2 Facility and ownership: facility unlock, lanes, robots, purchase costs, saving (save version 3 with migration).
+- 6.3 Robot weapon assignment: give an owned weapon to a robot; it is removed from the inventory list but stays owned, and is protected from selling, equipping and double assignment.
+- 6.4 Passive income runtime: timestamp-based production added to the wallet, running while pages are open and while you fight.
+- 6.5 Offline production: saved timestamps, 12 h cap (configurable), return summary.
+- 6.6 Range management page (UI Toolkit): facility overview, lanes, robots, weapon assignment, target selection, income per second. First real use of the Locked page state.
+- 6.7 Facility upgrades: data-driven, expensive, grindy upgrades (more lanes and robots, accuracy, fire rate, rewards, respawn speed).
+- 6.8 Optional visual range: a simple 3D room that only displays the simulation and never awards rewards itself.
 
 ## Out of scope
-Real audio/video options, key rebinding, multiple save slots, cloud saves, any future gameplay system.
-
-## Acceptance criteria
-- Everything in `Docs/PHASE5_REGRESSION.md` section B passes.
-- No Console errors; save format unchanged.
-
-## Next
-After the checklist passes: present the Phase 6 (automated shooting range) breakdown for approval.
+Mining, crafting, research, additional robot tiers, robot XP and mastery, per-weapon upgrades, energy systems.
