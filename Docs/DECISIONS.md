@@ -85,5 +85,9 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Pages may be locked behind progression later; the navigation supports locked pages, disabled buttons and unlock-hint tooltips. Requirements are not implemented yet.
 - Tab collapses the sidebar, Escape closes the current page.
 
+## Inventory page (2026-12-27)
+- The inventory page shows name, rarity, item level, overall roll quality, lock status, damage, fire rate, base DPS, bullet speed, range and sell value. Basic sorting (rarity, item level, base DPS, roll quality, sell value, recently acquired; ascending and descending) is included now; filtering, searching, bulk actions and automatic loot management come later.
+- The inventory page pauses arena combat (page default) while production keeps running.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

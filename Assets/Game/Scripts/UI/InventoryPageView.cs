@@ -1,0 +1,483 @@
+using System;
+using System.Collections.Generic;
+using InfinityForge.Inventory;
+using InfinityForge.Weapons;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace InfinityForge.UI
+{
+    /// <summary>
+    /// The Inventory &amp; Equipment page (UI Toolkit). Presentation only: it shows the player's weapons and
+    /// forwards clicks to the existing rules (WeaponEquipper, WeaponSeller, ItemLocks, InventorySorter,
+    /// SaleConfirmation). It shows BASE weapon stats; character training is shown separately and never
+    /// changes a weapon. Layout is in InventoryPage.uxml; new sections (armor, accessories, secondary
+    /// weapon, upgrades, salvaging, robot assignment) can be added to that layout later.
+    /// </summary>
+    [RequireComponent(typeof(PageHost))]
+    [RequireComponent(typeof(TooltipController))]
+    public class InventoryPageView : MonoBehaviour
+    {
+        private struct StatRow
+        {
+            public VisualElement Root;
+            public Label Equipped;
+            public Label Selected;
+        }
+
+        [Tooltip("The id of this page in the Navigation Config.")]
+        [SerializeField] private string pageId = "inventory";
+
+        private PageHost host;
+        private TooltipController tooltips;
+
+        // Gameplay (found when the page first opens)
+        private PlayerInventory playerInventory;
+        private PlayerEquipment equipment;
+        private PlayerWeaponTrading trading;
+        private WeaponController weaponController;
+
+        // Page state (display only)
+        private readonly SaleConfirmation confirmation = new SaleConfirmation();
+        private string selectedId;
+        private InventorySortKey sortKey = InventorySortKey.Recent;
+        private bool sortDescending = true;
+        private bool isOpen;
+        private bool dirty;
+        private bool bound;
+
+        // Elements
+        private Label capacityLabel, equippedName, equippedQuality, equippedInfo, equippedTraining;
+        private Button equippedLockButton;
+        private VisualElement sortBar;
+        private ScrollView list;
+        private Label detailsEmpty;
+        private VisualElement details;
+        private Label detailName, detailSubtitle, qualityValue, sellValue, sellHint;
+        private StatBarView qualityBar;
+        private StatRow damageRow, fireRateRow, dpsRow, bulletSpeedRow, rangeRow;
+        private Button equipButton, lockButton, sellButton;
+        private readonly Dictionary<InventorySortKey, Label> sortChips = new Dictionary<InventorySortKey, Label>();
+
+        private readonly (InventorySortKey key, string label, string tip)[] SortOptions =
+        {
+            (InventorySortKey.Recent, "Newest", "Order weapons entered your inventory"),
+            (InventorySortKey.Rarity, "Rarity", "Sort by rarity"),
+            (InventorySortKey.ItemLevel, "Level", "Sort by item level"),
+            (InventorySortKey.BaseDps, "DPS", "Sort by base DPS (damage x fire rate)"),
+            (InventorySortKey.RollQuality, "Roll", "Sort by overall roll quality"),
+            (InventorySortKey.SellValue, "Value", "Sort by sell value"),
+        };
+
+        private void Awake()
+        {
+            host = GetComponent<PageHost>();
+            tooltips = GetComponent<TooltipController>();
+        }
+
+        private void OnEnable()
+        {
+            host.PageOpened += OnPageOpened;
+            host.PageClosed += OnPageClosed;
+        }
+
+        private void OnDisable()
+        {
+            host.PageOpened -= OnPageOpened;
+            host.PageClosed -= OnPageClosed;
+            Unsubscribe();
+        }
+
+        private void OnPageOpened(PageDefinition page, VisualElement content)
+        {
+            if (page.id != pageId) return;
+            if (!bound && !Bind(content)) return;
+
+            confirmation.Reset();
+            Subscribe();
+            isOpen = true;
+            dirty = true;
+        }
+
+        private void OnPageClosed(PageDefinition page)
+        {
+            if (page.id != pageId) return;
+
+            isOpen = false;
+            confirmation.Reset(); // a pending sale never survives closing the page
+            Unsubscribe();
+        }
+
+        private void Update()
+        {
+            if (isOpen && dirty)
+            {
+                dirty = false;
+                Refresh();
+            }
+        }
+
+        // ---------- Setup ----------
+
+        private bool Bind(VisualElement root)
+        {
+            playerInventory = FindAnyObjectByType<PlayerInventory>();
+            if (playerInventory == null)
+            {
+                Debug.LogWarning("InventoryPageView: no PlayerInventory found.", this);
+                return false;
+            }
+            equipment = playerInventory.GetComponent<PlayerEquipment>();
+            trading = playerInventory.GetComponent<PlayerWeaponTrading>();
+            weaponController = playerInventory.GetComponent<WeaponController>();
+            if (equipment == null || trading == null)
+            {
+                Debug.LogWarning("InventoryPageView: the Player needs Player Equipment and Player Weapon Trading.", this);
+                return false;
+            }
+
+            capacityLabel = root.Q<Label>("capacity-label");
+            equippedName = root.Q<Label>("equipped-name");
+            equippedQuality = root.Q<Label>("equipped-quality");
+            equippedInfo = root.Q<Label>("equipped-info");
+            equippedTraining = root.Q<Label>("equipped-training");
+            equippedLockButton = root.Q<Button>("equipped-lock-button");
+            sortBar = root.Q("sort-bar");
+            list = root.Q<ScrollView>("weapon-list");
+            list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            detailsEmpty = root.Q<Label>("details-empty");
+            details = root.Q("details");
+            detailName = root.Q<Label>("detail-name");
+            detailSubtitle = root.Q<Label>("detail-subtitle");
+            qualityValue = root.Q<Label>("quality-value");
+            qualityBar = new StatBarView(root.Q("quality-bar"));
+            sellValue = root.Q<Label>("sell-value");
+            sellHint = root.Q<Label>("sell-hint");
+            damageRow = FindRow(root, "row-damage");
+            fireRateRow = FindRow(root, "row-fire-rate");
+            dpsRow = FindRow(root, "row-dps");
+            bulletSpeedRow = FindRow(root, "row-bullet-speed");
+            rangeRow = FindRow(root, "row-range");
+            equipButton = root.Q<Button>("equip-button");
+            lockButton = root.Q<Button>("lock-button");
+            sellButton = root.Q<Button>("sell-button");
+
+            foreach (Button button in new[] { equippedLockButton, equipButton, lockButton, sellButton }) button.focusable = false;
+
+            equippedLockButton.clicked += OnEquippedLockClicked;
+            equipButton.clicked += OnEquipClicked;
+            lockButton.clicked += OnLockClicked;
+            sellButton.clicked += OnSellClicked;
+
+            BuildSortChips();
+            RegisterStatTooltips(root);
+
+            bound = true;
+            return true;
+        }
+
+        private static StatRow FindRow(VisualElement root, string name)
+        {
+            VisualElement row = root.Q(name);
+            List<Label> labels = row.Query<Label>().ToList(); // label, equipped, selected
+            return new StatRow { Root = row, Equipped = labels[1], Selected = labels[2] };
+        }
+
+        private void BuildSortChips()
+        {
+            foreach (var option in SortOptions)
+            {
+                var chip = new Label(option.label) { focusable = false };
+                chip.AddToClassList("chip");
+                InventorySortKey key = option.key;
+                chip.RegisterCallback<ClickEvent>(_ => OnSortChipClicked(key));
+                string tip = option.tip + ". Click again to reverse the order.";
+                tooltips.Register(chip, () => tip);
+                sortBar.Add(chip);
+                sortChips[option.key] = chip;
+            }
+        }
+
+        private void RegisterStatTooltips(VisualElement root)
+        {
+            tooltips.Register(root.Q("quality-label"),
+                () => "How good this weapon's rolls are within its rarity: the average of its damage and fire rate rolls.");
+            tooltips.Register(dpsRow.Root,
+                () => "Damage x fire rate. Reload, critical hits and other mechanics are not included yet.");
+        }
+
+        private void Subscribe()
+        {
+            playerInventory.Inventory.Changed += MarkDirty;
+            playerInventory.Locks.Changed += MarkDirty;
+            equipment.Changed += MarkDirty;
+        }
+
+        private void Unsubscribe()
+        {
+            if (playerInventory == null) return;
+            playerInventory.Inventory.Changed -= MarkDirty;
+            playerInventory.Locks.Changed -= MarkDirty;
+            if (equipment != null) equipment.Changed -= MarkDirty;
+        }
+
+        private void MarkDirty() => dirty = true;
+
+        // ---------- Clicks (all gameplay goes through existing rules) ----------
+
+        private WeaponInstance SelectedWeapon => selectedId != null ? playerInventory.Inventory.Find(selectedId) : null;
+
+        private void Select(string weaponId)
+        {
+            if (selectedId != weaponId) confirmation.Reset(); // a pending sale belongs to one weapon
+            selectedId = weaponId;
+            dirty = true;
+        }
+
+        private void OnSortChipClicked(InventorySortKey key)
+        {
+            if (sortKey == key) sortDescending = !sortDescending;
+            else
+            {
+                sortKey = key;
+                sortDescending = true;
+            }
+            dirty = true;
+        }
+
+        private void OnEquipClicked()
+        {
+            WeaponInstance weapon = SelectedWeapon;
+            if (weapon == null) return;
+
+            if (equipment.TryEquip(weapon.Id)) selectedId = null;
+            confirmation.Reset();
+            dirty = true;
+        }
+
+        private void OnLockClicked()
+        {
+            WeaponInstance weapon = SelectedWeapon;
+            if (weapon == null) return;
+
+            playerInventory.Locks.SetLocked(weapon.Id, !playerInventory.Locks.IsLocked(weapon.Id));
+            confirmation.Reset();
+            dirty = true;
+        }
+
+        private void OnEquippedLockClicked()
+        {
+            if (!equipment.HasWeapon) return;
+
+            playerInventory.Locks.SetLocked(equipment.Weapon.Id, !playerInventory.Locks.IsLocked(equipment.Weapon.Id));
+            dirty = true;
+        }
+
+        private void OnSellClicked()
+        {
+            WeaponInstance weapon = SelectedWeapon;
+            if (weapon == null) return;
+
+            if (confirmation.Press(weapon.Id, trading.RequiresConfirmation(weapon)))
+            {
+                string soldName = FullName(weapon);
+                if (trading.TrySell(weapon.Id, out double paid) == SellResult.Sold)
+                {
+                    Debug.Log($"Sold {soldName} for {UiFormat.Number(paid)}");
+                    selectedId = null;
+                }
+            }
+            dirty = true;
+        }
+
+        // ---------- Drawing ----------
+
+        private void Refresh()
+        {
+            WeaponInventory inventory = playerInventory.Inventory;
+
+            if (selectedId != null && inventory.Find(selectedId) == null) selectedId = null;
+            if (confirmation.PendingId != null && confirmation.PendingId != selectedId) confirmation.Reset();
+
+            capacityLabel.text = $"{inventory.Count} / {inventory.Capacity} items";
+            RefreshEquipped();
+            RefreshSortChips();
+            RefreshList(inventory);
+            RefreshDetails();
+        }
+
+        private void RefreshEquipped()
+        {
+            if (!equipment.HasWeapon)
+            {
+                equippedName.text = "Nothing equipped";
+                equippedName.style.color = StyleKeyword.Null;
+                equippedQuality.text = string.Empty;
+                equippedInfo.text = string.Empty;
+                equippedTraining.text = string.Empty;
+                equippedLockButton.SetEnabled(false);
+                return;
+            }
+
+            WeaponInstance weapon = equipment.Weapon;
+            bool locked = playerInventory.Locks.IsLocked(weapon.Id);
+
+            equippedName.text = $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}{(locked ? " [L]" : "")}";
+            equippedName.style.color = RarityColor(weapon.Rarity);
+            equippedQuality.text = UiFormat.Percent(WeaponRollQuality.Overall(weapon));
+            equippedInfo.text = $"Level {weapon.ItemLevel} \u00B7 {UiFormat.Number(equipment.BaseStats.Dps)} DPS";
+
+            equippedTraining.text = weaponController != null && weaponController.HasEquippedWeapon
+                ? $"With your training: {UiFormat.Number(weaponController.EffectiveStats.Dps)} DPS"
+                : string.Empty;
+
+            equippedLockButton.text = locked ? "Unlock" : "Lock";
+            equippedLockButton.SetEnabled(true);
+        }
+
+        private void RefreshSortChips()
+        {
+            foreach (var option in SortOptions)
+            {
+                Label chip = sortChips[option.key];
+                bool active = option.key == sortKey;
+                chip.EnableInClassList("chip--active", active);
+                chip.text = active ? option.label + (sortDescending ? " v" : " ^") : option.label;
+            }
+        }
+
+        private void RefreshList(WeaponInventory inventory)
+        {
+            float scrollY = list.scrollOffset.y;
+            list.contentContainer.Clear();
+
+            List<WeaponInstance> sorted = InventorySorter.Sort(inventory.Items, sortKey, sortDescending, trading.GetSellValue);
+            foreach (WeaponInstance weapon in sorted)
+            {
+                bool locked = playerInventory.Locks.IsLocked(weapon.Id);
+                WeaponInstance captured = weapon;
+
+                VisualElement row = WeaponListRow.Create(
+                    DefinitionName(weapon) + (locked ? " [L]" : ""),
+                    $"{RarityName(weapon.Rarity)} \u00B7 Level {weapon.ItemLevel}",
+                    UiFormat.Percent(WeaponRollQuality.Overall(weapon)),
+                    RarityColor(weapon.Rarity),
+                    weapon.Id == selectedId);
+
+                row.RegisterCallback<ClickEvent>(_ => Select(captured.Id));
+                tooltips.Register(row, () => RowTooltip(captured));
+                list.Add(row);
+            }
+
+            list.schedule.Execute(() => list.scrollOffset = new Vector2(0f, scrollY)); // keep the scroll position
+        }
+
+        private void RefreshDetails()
+        {
+            WeaponInstance weapon = SelectedWeapon;
+            bool has = weapon != null;
+            details.style.display = has ? DisplayStyle.Flex : DisplayStyle.None;
+            detailsEmpty.style.display = has ? DisplayStyle.None : DisplayStyle.Flex;
+            if (!has) return;
+
+            bool locked = playerInventory.Locks.IsLocked(weapon.Id);
+            WeaponStats selected = StatsOf(weapon);
+            bool hasEquipped = equipment.HasWeapon;
+            WeaponStats equipped = hasEquipped ? equipment.BaseStats : default;
+
+            detailName.text = $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}";
+            detailName.style.color = RarityColor(weapon.Rarity);
+            detailSubtitle.text = $"Item level {weapon.ItemLevel} \u00B7 {(locked ? "Locked" : "Unlocked")}";
+
+            double quality = WeaponRollQuality.Overall(weapon);
+            qualityValue.text = UiFormat.Percent(quality);
+            qualityBar.Set((float)quality, string.Empty);
+
+            SetRow(damageRow, hasEquipped, equipped.Damage, selected.Damage, "");
+            SetRow(fireRateRow, hasEquipped, equipped.ShotsPerSecond, selected.ShotsPerSecond, "/s");
+            SetRow(dpsRow, hasEquipped, equipped.Dps, selected.Dps, "");
+            SetRow(bulletSpeedRow, hasEquipped, equipped.BulletSpeed, selected.BulletSpeed, "");
+            SetRow(rangeRow, hasEquipped, equipped.Range, selected.Range, "");
+
+            double value = trading.GetSellValue(weapon);
+            sellValue.text = UiFormat.Number(value);
+
+            bool confirming = confirmation.IsPending(weapon.Id);
+            bool needsConfirmation = trading.RequiresConfirmation(weapon);
+
+            equipButton.SetEnabled(true);
+            lockButton.text = locked ? "Unlock" : "Lock";
+            lockButton.SetEnabled(true);
+
+            sellButton.EnableInClassList("button--danger", confirming);
+            sellButton.SetEnabled(!locked);
+            sellButton.text = locked ? "Sell (Locked)" : confirming ? $"Confirm sale ({UiFormat.Number(value)})" : "Sell";
+
+            sellHint.text = locked ? "Unlock this weapon to sell it."
+                : confirming ? "Click again to confirm. Selecting another weapon cancels."
+                : needsConfirmation ? "This rarity needs a confirmation click to sell." : " ";
+        }
+
+        private static void SetRow(StatRow row, bool hasEquipped, double equippedValue, double selectedValue, string suffix)
+        {
+            row.Equipped.text = hasEquipped ? UiFormat.Number(equippedValue) + suffix : "-";
+
+            row.Selected.RemoveFromClassList("stat--better");
+            row.Selected.RemoveFromClassList("stat--worse");
+
+            if (!hasEquipped)
+            {
+                row.Selected.text = UiFormat.Number(selectedValue) + suffix;
+                return;
+            }
+
+            row.Selected.text = UiFormat.Number(selectedValue) + suffix + UiFormat.Delta(selectedValue - equippedValue);
+
+            StatChange change = WeaponComparison.Compare(selectedValue, equippedValue);
+            if (change == StatChange.Better) row.Selected.AddToClassList("stat--better");
+            else if (change == StatChange.Worse) row.Selected.AddToClassList("stat--worse");
+        }
+
+        // ---------- Helpers ----------
+
+        private WeaponStats StatsOf(WeaponInstance weapon)
+        {
+            WeaponCatalog catalog = playerInventory.Catalog;
+            return catalog != null && catalog.TryGetDefinition(weapon.DefinitionId, out WeaponDefinition definition)
+                ? WeaponStats.FromInstance(weapon, definition)
+                : new WeaponStats(weapon.Damage, weapon.ShotsPerSecond, 0f, 0f);
+        }
+
+        private string RowTooltip(WeaponInstance weapon)
+        {
+            WeaponStats stats = StatsOf(weapon);
+            return $"{FullName(weapon)}  (Level {weapon.ItemLevel})\n" +
+                   $"Damage {UiFormat.Number(stats.Damage)}   Fire rate {UiFormat.Number(stats.ShotsPerSecond)}/s   DPS {UiFormat.Number(stats.Dps)}\n" +
+                   $"Roll quality {UiFormat.Percent(WeaponRollQuality.Overall(weapon))} " +
+                   $"(damage {UiFormat.Percent(weapon.DamageRollQuality)}, fire rate {UiFormat.Percent(weapon.FireRateRollQuality)})\n" +
+                   $"Sell value {UiFormat.Number(trading.GetSellValue(weapon))}";
+        }
+
+        private string FullName(WeaponInstance weapon) => $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}";
+
+        private string DefinitionName(WeaponInstance weapon)
+        {
+            WeaponCatalog catalog = playerInventory.Catalog;
+            return catalog != null && catalog.TryGetDefinition(weapon.DefinitionId, out WeaponDefinition definition)
+                ? definition.displayName
+                : weapon.DefinitionId;
+        }
+
+        private string RarityName(Rarity rarity)
+        {
+            RarityTier tier = playerInventory.Catalog != null ? playerInventory.Catalog.FindTier(rarity) : null;
+            return tier != null ? tier.displayName : rarity.ToString();
+        }
+
+        private Color RarityColor(Rarity rarity)
+        {
+            RarityTier tier = playerInventory.Catalog != null ? playerInventory.Catalog.FindTier(rarity) : null;
+            return tier != null ? tier.color : Color.white;
+        }
+    }
+}

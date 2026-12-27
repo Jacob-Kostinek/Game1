@@ -496,6 +496,7 @@ GameObject:
   - component: {fileID: 799102222}
   - component: {fileID: 799102221}
   - component: {fileID: 799102220}
+  - component: {fileID: 799102227}
   m_Layer: 0
   m_Name: Navigation
   m_TagString: Untagged
@@ -605,6 +606,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &799102227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799102219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8e15e6282a135a45bf96bff15974a72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.InventoryPageView
+  pageId: inventory
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -769,7 +783,6 @@ GameObject:
   - component: {fileID: 998674291}
   - component: {fileID: 998674292}
   - component: {fileID: 998674295}
-  - component: {fileID: 998674294}
   - component: {fileID: 998674296}
   - component: {fileID: 998674297}
   m_Layer: 0
@@ -998,18 +1011,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Progression.PlayerCharacterLevel
   curve: {fileID: 11400000, guid: 3a3db873fb5237b41b2b0518cc3ab96b, type: 2}
---- !u!114 &998674294
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998674276}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 795fcf698eab86b4e8a24a5c910940ac, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugInventoryPanel
 --- !u!114 &998674295
 MonoBehaviour:
   m_ObjectHideFlags: 0

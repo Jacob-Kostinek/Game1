@@ -1,0 +1,87 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="inventory-page" class="inventory-page">
+
+        <ui:VisualElement name="inventory-left" class="inventory-left">
+            <ui:VisualElement name="equipped-card" class="card">
+                <ui:Label class="section-label" text="CURRENTLY EQUIPPED" />
+                <ui:VisualElement class="split-row">
+                    <ui:Label name="equipped-name" class="card-title" text="-" />
+                    <ui:Label name="equipped-quality" class="text text--muted" text="" />
+                </ui:VisualElement>
+                <ui:Label name="equipped-info" class="text text--small" text="" />
+                <ui:Label name="equipped-training" class="text text--small text--muted" text="" />
+                <ui:Button name="equipped-lock-button" class="button button--small" text="Lock" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="split-row list-header">
+                <ui:Label class="section-title" text="Owned weapons" />
+                <ui:Label name="capacity-label" class="text text--small text--muted" text="0 / 0 items" />
+            </ui:VisualElement>
+            <ui:VisualElement name="sort-bar" class="sort-bar" />
+            <ui:ScrollView name="weapon-list" class="weapon-list" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="inventory-right" class="inventory-right card">
+            <ui:Label name="details-empty" class="text text--muted" text="Select a weapon to see its details and compare it with your equipped weapon." />
+            <ui:VisualElement name="details" class="details">
+                <ui:Label name="detail-name" class="card-title" text="" />
+                <ui:Label name="detail-subtitle" class="text text--small text--muted" text="" />
+
+                <ui:VisualElement class="split-row quality-row">
+                    <ui:Label name="quality-label" class="text text--small" text="Roll quality" />
+                    <ui:Label name="quality-value" class="text text--small" text="" />
+                </ui:VisualElement>
+                <ui:VisualElement name="quality-bar" class="bar bar--thin">
+                    <ui:VisualElement class="bar__fill bar__fill--quality" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="stat-table" class="stat-table">
+                    <ui:VisualElement class="stat-row stat-row--header">
+                        <ui:Label class="stat-row__label" text="STATISTIC" />
+                        <ui:Label class="stat-row__equipped" text="EQUIPPED" />
+                        <ui:Label class="stat-row__selected" text="SELECTED" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-damage" class="stat-row">
+                        <ui:Label class="stat-row__label" text="Damage" />
+                        <ui:Label class="stat-row__equipped" text="" />
+                        <ui:Label class="stat-row__selected" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-fire-rate" class="stat-row">
+                        <ui:Label class="stat-row__label" text="Fire rate" />
+                        <ui:Label class="stat-row__equipped" text="" />
+                        <ui:Label class="stat-row__selected" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-dps" class="stat-row">
+                        <ui:Label class="stat-row__label" text="Base DPS" />
+                        <ui:Label class="stat-row__equipped" text="" />
+                        <ui:Label class="stat-row__selected" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-bullet-speed" class="stat-row">
+                        <ui:Label class="stat-row__label" text="Bullet speed" />
+                        <ui:Label class="stat-row__equipped" text="" />
+                        <ui:Label class="stat-row__selected" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-range" class="stat-row">
+                        <ui:Label class="stat-row__label" text="Range" />
+                        <ui:Label class="stat-row__equipped" text="" />
+                        <ui:Label class="stat-row__selected" text="" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label class="text text--small text--muted" text="Base weapon stats. Your character training is applied on top and never changes the weapon." />
+
+                <ui:VisualElement class="split-row sell-row">
+                    <ui:Label name="sell-value-label" class="text" text="Sell value" />
+                    <ui:Label name="sell-value" class="text text--money" text="" />
+                </ui:VisualElement>
+
+                <ui:Button name="equip-button" class="button button--primary" text="Equip weapon" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button name="lock-button" class="button button--half" text="Lock" />
+                    <ui:Button name="sell-button" class="button button--half" text="Sell" />
+                </ui:VisualElement>
+                <ui:Label name="sell-hint" class="text text--small text--muted" text=" " />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

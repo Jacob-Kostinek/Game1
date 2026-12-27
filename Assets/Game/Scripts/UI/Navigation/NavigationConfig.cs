@@ -69,7 +69,7 @@ namespace InfinityForge.UI
         public static List<PageDefinition> DefaultPages() => new List<PageDefinition>
         {
             new PageDefinition { id = "combat", displayName = "Combat", category = NavigationCategory.Gameplay, iconText = "CB", showsArena = true },
-            new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "IN" },
+            new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "IN", shortcut = Key.I },
             new PageDefinition { id = "character", displayName = "Character", category = NavigationCategory.Character, iconText = "CH" },
             new PageDefinition { id = "research", displayName = "Research", category = NavigationCategory.Automation, iconText = "RS",
                 startsLocked = true, lockedHint = "Unlocked later in the game. (This entry is an example of a locked page.)" },

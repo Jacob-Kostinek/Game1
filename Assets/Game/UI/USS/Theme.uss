@@ -17,6 +17,10 @@
     --color-warning: rgb(255, 90, 90);
     --color-accent: rgb(70, 130, 220);
     --color-accent-dim: rgba(70, 130, 220, 0.45);
+    --color-better: rgb(90, 225, 120);
+    --color-worse: rgb(255, 100, 100);
+    --color-card: rgba(255, 255, 255, 0.05);
+    --color-border: rgba(255, 255, 255, 0.14);
 
     --font-size-small: 18px;
     --font-size-body: 22px;
@@ -297,4 +301,244 @@
     color: var(--color-text);
     font-size: var(--font-size-small);
     white-space: normal;
+}
+
+/* ---- Reusable page parts: cards, buttons, chips, weapon rows, stat tables ---- */
+
+.card {
+    padding: var(--space-m);
+    border-radius: var(--radius);
+    border-width: 1px;
+    border-color: var(--color-border);
+    background-color: var(--color-card);
+}
+
+.card-title {
+    color: var(--color-text);
+    font-size: 30px;
+    -unity-font-style: bold;
+}
+
+.section-title {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    -unity-font-style: bold;
+}
+
+.section-label {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.text--small {
+    font-size: var(--font-size-small);
+}
+
+.split-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stat--better {
+    color: var(--color-better);
+}
+
+.stat--worse {
+    color: var(--color-worse);
+}
+
+.bar--thin {
+    height: 14px;
+}
+
+.bar__fill--quality {
+    background-color: var(--color-better);
+}
+
+.button {
+    height: 42px;
+    margin: 0 0 6px 0;
+    padding: 0 12px;
+    border-width: 0;
+    border-radius: var(--radius);
+    background-color: rgba(255, 255, 255, 0.14);
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    -unity-font-style: bold;
+}
+
+.button:hover {
+    background-color: rgba(255, 255, 255, 0.26);
+}
+
+.button:disabled {
+    opacity: 0.4;
+}
+
+.button--primary {
+    background-color: var(--color-accent);
+}
+
+.button--primary:hover {
+    background-color: rgb(95, 155, 245);
+}
+
+.button--danger {
+    background-color: rgb(190, 60, 60);
+}
+
+.button--danger:hover {
+    background-color: rgb(220, 80, 80);
+}
+
+.button--small {
+    height: 32px;
+    margin-top: var(--space-s);
+    align-self: flex-start;
+}
+
+.button-row {
+    flex-direction: row;
+}
+
+.button--half {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 6px;
+}
+
+.chip {
+    margin: 0 6px 6px 0;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.10);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    -unity-font-style: bold;
+}
+
+.chip:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+.chip--active {
+    background-color: var(--color-accent-dim);
+    color: var(--color-text);
+}
+
+/* ---- Inventory page ---- */
+
+.inventory-page {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.inventory-left {
+    width: 44%;
+    margin-right: 16px;
+}
+
+.inventory-right {
+    flex-grow: 1;
+}
+
+.list-header {
+    margin-top: 14px;
+    margin-bottom: 6px;
+}
+
+.sort-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.weapon-list {
+    flex-grow: 1;
+}
+
+.weapon-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    border-width: 1px;
+    border-left-width: 5px;
+    border-color: var(--color-border);
+    background-color: var(--color-card);
+}
+
+.weapon-row:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.weapon-row--selected {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-dim);
+}
+
+.weapon-row__info {
+    flex-grow: 1;
+}
+
+.weapon-row__name {
+    font-size: var(--font-size-body);
+    -unity-font-style: bold;
+}
+
+.weapon-row__subtitle {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+}
+
+.weapon-row__quality {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+}
+
+.quality-row {
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+
+.stat-table {
+    margin-top: 12px;
+    margin-bottom: 8px;
+}
+
+.stat-row {
+    flex-direction: row;
+    padding: 6px 0;
+    border-bottom-width: 1px;
+    border-color: var(--color-border);
+}
+
+.stat-row--header .stat-row__label,
+.stat-row--header .stat-row__equipped,
+.stat-row--header .stat-row__selected {
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.stat-row__label {
+    flex-grow: 1;
+    flex-basis: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+}
+
+.stat-row__equipped,
+.stat-row__selected {
+    flex-grow: 1;
+    flex-basis: 0;
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    -unity-text-align: middle-right;
+}
+
+.sell-row {
+    margin-top: 10px;
+    margin-bottom: 10px;
 }

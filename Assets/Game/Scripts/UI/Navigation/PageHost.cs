@@ -35,7 +35,7 @@ namespace InfinityForge.UI
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             pageArea = root.Q("page-area");
             title = root.Q<Label>("page-title");
-            contentContainer = root.Q<ScrollView>("page-content").contentContainer;
+            contentContainer = root.Q("page-content");
 
             VisualElement closeButton = root.Q("page-close");
             closeButton.focusable = false;
@@ -85,6 +85,7 @@ namespace InfinityForge.UI
             if (page.content != null)
             {
                 content = page.content.Instantiate();
+                content.style.flexGrow = 1f; // the page layout fills the page area
             }
             else
             {

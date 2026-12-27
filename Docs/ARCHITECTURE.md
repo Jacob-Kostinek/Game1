@@ -106,3 +106,10 @@ Everything else in this document is still planned.
 - Combat pause: `CombatPause.Push/Pop` (counter, never Time.timeScale). Opening a page with `PauseCombat` (the default) stops player movement and shooting, enemy movement and attacks, enemy spawning and bullets. Passive income, future facility automation, saving and the UI are unaffected. With only the sidebar visible (no page) combat runs normally. The player respawn timer keeps counting. Pages can opt into `ContinueCombat` for later auto-farming.
 - Tooltips: one `TooltipController` per UI document; any view calls `Register(element, () => text)`.
 - Keys: Tab = sidebar, Escape = close page; per-page shortcuts are data (none set yet, B and I still belong to the temporary panels until 5.3/5.4).
+
+## Inventory page (Task 5.3)
+- `InventoryPageView` binds to `InventoryPage.uxml` when `PageHost` opens the page (`PageOpened`) and refreshes (once per frame, only when something changed) when the inventory, locks or equipment raise `Changed`. It forwards clicks to existing rules: `PlayerEquipment.TryEquip` (WeaponEquipper), `PlayerWeaponTrading.TrySell` (WeaponSeller), `ItemLocks`, `SaleConfirmation`, `InventorySorter`. It never calculates gameplay.
+- Stats shown are base stats (`WeaponStats`). Character training is shown separately on the equipped card via `WeaponController.EffectiveStats` and is never applied to a weapon.
+- Roll quality = average of damage and fire rate roll quality, each inside the weapon's rarity range. "Newest" order is inventory order (an unequipped weapon counts as newly added).
+- Sorting only changes the displayed order. Sort choice is page state and is not saved yet.
+- Expandable: the page layout (UXML) is a left column (equipment and list) and a right column (details/actions); future armor, accessories, secondary weapon, upgrade, salvage and robot-assignment sections are added as new elements or sections there, using the shared styles (`card`, `button`, `chip`, `stat-row`).

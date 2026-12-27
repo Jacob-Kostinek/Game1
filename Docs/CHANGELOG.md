@@ -1,6 +1,12 @@
 # Changelog
 
-## 2026-12-27 — Phase 5, Task 5.2: sidebar navigation, page switching, combat pause, tooltips (code written, awaiting verification)
+## 2026-12-27 — Phase 5, Task 5.3: inventory and equipment page (code written, awaiting verification)
+- New UI Toolkit page `InventoryPage.uxml` + `InventoryPageView` (presentation only) replacing the temporary IMGUI I panel: equipped card (base DPS and DPS with training, shown separately), owned-weapon list with capacity, rarity-colored rows with `[L]` and roll quality %, sort chips, details with roll quality bar, comparison table (green/red with +/- differences), sell value, Equip / Lock / Sell buttons (disabled when unavailable, confirmation for Epic+).
+- Plain rules added: `InventorySorter` (display-only sorting: Newest, Rarity, Level, DPS, Roll, Value; ascending/descending; stable, never changes the inventory), `SaleConfirmation`, `WeaponRollQuality` (average of damage and fire rate roll quality, within the weapon's rarity).
+- Reusable UI parts: `WeaponListRow`, `UiFormat`, shared styles for cards, buttons, chips, rows and stat tables in `Theme.uss`.
+- `PageHost`: the page content area is a plain container; each page layout fills it and scrolls itself. Inventory shortcut `I` is set in the navigation data. `DebugInventoryPanel` is no longer used (remove its component from the Player).
+
+## 2026-12-27 — Phase 5, Task 5.2: sidebar navigation, page switching, combat pause, tooltips (verified by the game director)
 - Navigation (data-driven): `NavigationConfig` (list of `PageDefinition`: id, name, category, icon text, shortcut, UXML content, combat behavior, locked flag and hint), `NavigationState` (plain rules), `NavigationController` (keys: Tab collapses, Escape closes the page, optional page shortcuts), `NavigationView` (scrolling sidebar by category, foldable sections, active highlight, locked buttons), `PageHost` (shows the open page; raises PageOpened/PageClosed for page code), `Navigation.uxml`, more styles in `Theme.uss`.
 - `IPageAvailability` / `DataPageAvailability`: where future unlock rules plug in; locked pages are greyed and explain why in a tooltip.
 - `TooltipController`: reusable `Register(element, () => text)` tooltip.

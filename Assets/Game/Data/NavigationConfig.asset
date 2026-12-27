@@ -27,9 +27,9 @@ MonoBehaviour:
     displayName: Inventory & Equipment
     category: 1
     iconText: IN
-    shortcut: 0
+    shortcut: 23
     showsArena: 0
-    content: {fileID: 0}
+    content: {fileID: 9197481963319205126, guid: 4d4e47b113c172c40871cc4b055cad28, type: 3}
     combatBehavior: 0
     startsLocked: 0
     lockedHint: 

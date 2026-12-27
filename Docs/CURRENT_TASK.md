@@ -1,20 +1,16 @@
 # Current Task
 
 ## Objective
-Phase 5, Task 5.2 — Collapsible sidebar, page switching, per-page combat pause, tooltips (approved; code written, awaiting verification).
+Phase 5, Task 5.3 — Inventory and equipment page (approved with additions; code written, awaiting verification).
 
 ## Scope
-- Data-driven navigation (`NavigationConfig`), sidebar by category (Tab collapses, click a heading to fold), selected page highlighted, Escape closes a page, locked-page support with tooltips, reusable tooltips.
-- `CombatPause` (no Time.timeScale), configurable per page, default PauseCombat.
-- Temporary B and I panels keep working.
+- UI Toolkit inventory page replacing the IMGUI I panel: equipped card, weapon list with roll quality and capacity, sorting, details and comparison, Equip/Lock/Sell with the existing safety rules and Epic+ confirmation, tooltips, `I` shortcut.
 
 ## Out of scope
-Real page contents (5.3 to 5.5), real unlock rules, saving sidebar state, final art and icons.
+Filtering, searching, bulk actions, automatic loot management, armor/accessories/secondary weapons, upgrades, salvaging, robot assignment, item icons.
 
 ## Acceptance criteria
-- Sidebar lists pages; clicking opens a placeholder page; Combat entry or Escape returns to the arena.
-- Tab collapses/expands; collapsed buttons show name tooltips; the locked Research entry is greyed and shows its hint.
-- While a page is open: player, enemies, spawning and bullets are frozen; money from other sources is unaffected; closing resumes combat.
-- With only the sidebar visible, combat runs normally.
-- Clicking the sidebar or a page never fires the weapon; clicking the arena still shoots.
-- No Console errors; gameplay and saving unchanged.
+- All actions of the old panel work: select, compare, equip (also when full), lock/unlock (also the equipped weapon), sell with confirmation; confirmation resets on selection change or closing.
+- Buttons are disabled when unavailable; the page updates immediately after equip, sell, lock, unlock and when loot is picked up.
+- Sorting changes only the displayed order; roll quality shows in list and details.
+- `I` opens and closes the page; arena combat pauses; no Console errors; saving unchanged.

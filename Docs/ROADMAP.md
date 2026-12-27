@@ -23,8 +23,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 4.5 Saving inventory and equipped items
 - [ ] Phase 5 — Hybrid interface (UI Toolkit, proposed breakdown)
   - [x] 5.1 UI foundation and combat HUD (PanelSettings, shared theme stylesheet, health / money / level bars)
-  - [~] 5.2 Collapsible sidebar navigation and page switching (combat view stays playable)
-  - [ ] 5.3 Inventory and equipment screen (replaces the temporary I panel)
+  - [x] 5.2 Collapsible sidebar navigation and page switching (combat view stays playable)
+  - [~] 5.3 Inventory and equipment screen (replaces the temporary I panel)
   - [ ] 5.4 Character training and statistics screen (replaces the temporary B shop)
   - [ ] 5.5 Remaining management page shells (settings, save management, placeholders for future pages)
 - [ ] Phase 6 — Automated shooting range
