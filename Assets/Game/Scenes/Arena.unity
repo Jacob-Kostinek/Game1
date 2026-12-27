@@ -119,6 +119,89 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &138061304
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 138061308}
+  - component: {fileID: 138061307}
+  - component: {fileID: 138061306}
+  - component: {fileID: 138061305}
+  m_Layer: 0
+  m_Name: UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &138061305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138061304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5d7a0d7088cc47489c28a34912e7964, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.UiToolkitPointerGate
+--- !u!114 &138061306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138061304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 570757f8c34180942ae5f53ae778af13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.HudView
+  theme: {fileID: 7433441132597879392, guid: 3f7e04bd0b6746a48b2e7bbbe3a4f1b4, type: 3}
+--- !u!114 &138061307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138061304}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 2ebe536493606914daebf6f09db4922b, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 04ea3441efc30d64096b7b9726eb374f, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+  m_GenerateAccessibilityHierarchy: 1
+--- !u!4 &138061308
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 138061304}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -555,16 +638,12 @@ GameObject:
   - component: {fileID: 998674277}
   - component: {fileID: 998674282}
   - component: {fileID: 998674284}
-  - component: {fileID: 998674283}
   - component: {fileID: 998674286}
-  - component: {fileID: 998674285}
   - component: {fileID: 998674288}
-  - component: {fileID: 998674287}
   - component: {fileID: 998674290}
   - component: {fileID: 998674289}
   - component: {fileID: 998674291}
   - component: {fileID: 998674292}
-  - component: {fileID: 998674293}
   - component: {fileID: 998674295}
   - component: {fileID: 998674294}
   - component: {fileID: 998674296}
@@ -701,18 +780,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Weapons.WeaponController
   muzzleDistance: 1
---- !u!114 &998674283
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998674276}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f42ebe608f50ad4d82f86933c2906c5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugHealthLabel
 --- !u!114 &998674284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -728,18 +795,6 @@ MonoBehaviour:
   maxHealth: 100
   destroyOnDeath: 0
   logDamage: 1
---- !u!114 &998674285
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998674276}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7edec1dd0f057c4a912fdde75dea125, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugRespawnLabel
 --- !u!114 &998674286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -754,18 +809,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Player.PlayerDeathHandler
   config: {fileID: 11400000, guid: b0fe0b86d2f9d2743bb07e7e1dfd9c95, type: 2}
   respawnPoint: {fileID: 1572146007}
---- !u!114 &998674287
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998674276}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5b34c7d44689a94085cce2333edcfd1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugMoneyLabel
 --- !u!114 &998674288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -831,18 +874,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Progression.PlayerCharacterLevel
   curve: {fileID: 11400000, guid: 3a3db873fb5237b41b2b0518cc3ab96b, type: 2}
---- !u!114 &998674293
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998674276}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e97352d5d8e320a46bd867323e2145d4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugLevelLabel
 --- !u!114 &998674294
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1257,3 +1288,4 @@ SceneRoots:
   - {fileID: 1458815570}
   - {fileID: 1185700341}
   - {fileID: 1131298179}
+  - {fileID: 138061308}

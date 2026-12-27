@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="hud-root" class="hud-root">
+        <ui:VisualElement name="hud-status" class="panel hud-status">
+            <ui:VisualElement name="health-bar" class="bar">
+                <ui:VisualElement class="bar__fill bar__fill--health" />
+                <ui:Label class="bar__text" text="Health" />
+            </ui:VisualElement>
+            <ui:VisualElement name="xp-bar" class="bar">
+                <ui:VisualElement class="bar__fill bar__fill--xp" />
+                <ui:Label class="bar__text" text="Level 1" />
+            </ui:VisualElement>
+            <ui:Label name="money-text" class="text text--money" text="Money 0" />
+        </ui:VisualElement>
+        <ui:Label name="weapon-text" class="text hud-weapon" text="" />
+        <ui:Label name="respawn-text" class="hud-respawn" text="" />
+    </ui:VisualElement>
+</ui:UXML>

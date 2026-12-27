@@ -15,13 +15,18 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
 - [x] Phase 3 — Economy and saving (completed 2026-12-26)
   - [x] Money, enemy rewards, purchasing, character training upgrades, persistent save data (done during Phase 2 tasks 2.5-2.7)
   - [x] 3.1 Basic character experience and levels (XP from kills, level curve in a config asset)
-- [ ] Phase 4 — Inventory, equipment, and loot
+- [x] Phase 4 — Inventory, equipment, and loot (completed 2026-12-27)
   - [x] 4.1 Weapon definitions and weapon instances (id, rarity, item level, rolled stats); three starter weapon types
   - [x] 4.2 Loot: enemy drop tables, rarity rolls, world pickups, simple inventory list
   - [x] 4.3 Equipping a weapon (primary slot) so the player's shooting uses the equipped instance
   - [x] 4.4 Selling items for money; item locking
-  - [~] 4.5 Saving inventory and equipped items
-- [ ] Phase 5 — Hybrid interface
+  - [x] 4.5 Saving inventory and equipped items
+- [ ] Phase 5 — Hybrid interface (UI Toolkit, proposed breakdown)
+  - [~] 5.1 UI foundation and combat HUD (PanelSettings, shared theme stylesheet, health / money / level bars)
+  - [ ] 5.2 Collapsible sidebar navigation and page switching (combat view stays playable)
+  - [ ] 5.3 Inventory and equipment screen (replaces the temporary I panel)
+  - [ ] 5.4 Character training and statistics screen (replaces the temporary B shop)
+  - [ ] 5.5 Remaining management page shells (settings, save management, placeholders for future pages)
 - [ ] Phase 6 — Automated shooting range
 - [ ] Visual development milestone (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.
 - [ ] Phase 7 — Character progression

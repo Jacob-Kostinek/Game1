@@ -87,3 +87,13 @@ Everything else in this document is still planned.
 - Nothing is silently discarded: unloadable weapon entries are preserved in the save (`preservedWeapons`) and retried on later loads (for example when a newer game version knows the weapon type).
 - Locks are saved as a list of weapon ids and restored for any id; only ids of existing weapons are written back.
 - The whole game state is still one atomic file write with verification and backups, so money, weapons and locks stay consistent (selling can never save the money without the weapon removal).
+
+## Interface architecture (Phase 5)
+- Technology: UI Toolkit for the HUD, sidebar, inventory, character, shops, automation, research and all management pages. World-space elements (floating damage numbers, enemy health bars) may use other Unity UI technologies where better suited.
+- Files: layout in UXML (`Assets/Game/UI/UXML`), look in one shared stylesheet (`Assets/Game/UI/USS/Theme.uss`), code in `Scripts/UI`. Colors, text sizes and spacing live only in `Theme.uss` as variables on the `.theme` class (applied to every document root by `UiToolkitSetup`). Rarity colors come from the Weapon Generation Config and are applied by code.
+- Views only present state: `HudView` reads existing gameplay objects each frame and updates elements only when a value changed. No gameplay calculation lives in UI code. Reusable parts: `StatBarView` (any `.bar` element), later list rows and tooltips.
+- Resolution: PanelSettings uses Scale With Screen Size, reference 1920x1080, so layouts are authored once and scale to other sizes and aspect ratios.
+- Input safety: display-only layers ignore the mouse; interactive documents get a `UiToolkitPointerGate` which reports to `UiPointer` so the weapon never fires through the interface. Keyboard shortcuts stay in input code, independent of any panel.
+- Numbers: all displayed money, health and XP use `NumberFormatter` (compatible with the large-number economy).
+- Navigation (5.2) must be data-driven: pages are registered in a list so adding a future page (skills, marketplace, research, ...) needs a new page definition, not changes to the navigation code. Opening a page must not pause passive income or automation; combat behavior is decided per page later.
+- Reusable tooltips are planned with the first screens that need them (5.2/5.3).

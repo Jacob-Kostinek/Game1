@@ -73,5 +73,11 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 ## Build lessons
 - Anything created at runtime must reference its materials from an asset (a scene, prefab or settings asset), never rely on built-in default materials: they work in the Editor but turn pink in a URP build.
 
+## Interface technology (2026-12-27)
+- UI Toolkit is the primary UI technology for all HUD and management screens. World-space elements may use other Unity UI technologies.
+- Phase 5 requirements: gameplay logic separate from presentation; shared stylesheets and reusable components; centralized colors, rarity colors, typography and spacing; different resolutions and aspect ratios; UI never triggers combat actions by accident; keyboard shortcuts keep working; expandable navigation; large-number-compatible displays; reusable tooltips where appropriate.
+- Management pages must not stop future passive income or automation. Combat behavior per page is decided later.
+- Future systems (skills, talents, pets, marketplace, crafting, salvaging, automation, research, collections, ...) are NOT built in Phase 5, only the navigation architecture is made expandable.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.
