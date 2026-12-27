@@ -48,7 +48,7 @@ namespace InfinityForge.UI
         }
 
         // In "virtual" units; OnGUI scales everything by UiTheme.ScaleFactor.
-        private static Rect VirtualRect => new Rect(20f, 170f, 700f, Screen.height / UiTheme.ScaleFactor - 190f);
+        private static Rect VirtualRect => new Rect(330f, 170f, 700f, Screen.height / UiTheme.ScaleFactor - 190f);
 
         private void Update()
         {

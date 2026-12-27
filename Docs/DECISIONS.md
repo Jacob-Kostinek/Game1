@@ -79,5 +79,11 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Management pages must not stop future passive income or automation. Combat behavior per page is decided later.
 - Future systems (skills, talents, pets, marketplace, crafting, salvaging, automation, research, collections, ...) are NOT built in Phase 5, only the navigation architecture is made expandable.
 
+## Navigation and combat behavior (2026-12-27)
+- Combat continues normally when only the sidebar is visible. Opening a management page pauses arena combat by default (player, shooting, enemies, spawning, bullets), configurable per page. No global Time.timeScale pause: passive income and automation always keep running.
+- Players who unlock automatic combat should later be able to keep farming while managing other pages (use `ContinueCombat` for those pages).
+- Pages may be locked behind progression later; the navigation supports locked pages, disabled buttons and unlock-hint tooltips. Requirements are not implemented yet.
+- Tab collapses the sidebar, Escape closes the current page.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

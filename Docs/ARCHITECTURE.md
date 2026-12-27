@@ -97,3 +97,12 @@ Everything else in this document is still planned.
 - Numbers: all displayed money, health and XP use `NumberFormatter` (compatible with the large-number economy).
 - Navigation (5.2) must be data-driven: pages are registered in a list so adding a future page (skills, marketplace, research, ...) needs a new page definition, not changes to the navigation code. Opening a page must not pause passive income or automation; combat behavior is decided per page later.
 - Reusable tooltips are planned with the first screens that need them (5.2/5.3).
+
+## Navigation and combat pause (Task 5.2)
+- Data: `NavigationConfig` lists the pages. Adding a page = a new `PageDefinition` entry (plus its UXML and code); the navigation code is not changed. Categories: Gameplay, Character, Economy, Automation, Progress, General (enum values are permanent).
+- Rules vs presentation: `NavigationState` (plain C#) holds the open page and sidebar state; `NavigationController` owns it and the key handling; `NavigationView` (sidebar) and `PageHost` (page area) only display it. Page content code subscribes to `PageHost.PageOpened/PageClosed` (used from 5.3).
+- Unlocking: the navigation asks `IPageAvailability`. The default reads `startsLocked`/`lockedHint` from the data; real progression rules later implement the interface and call `NavigationController.SetAvailabilityProvider`. Locked pages stay visible, greyed, with the reason as a tooltip.
+- Many pages: the sidebar list scrolls and each category can be folded by clicking its heading.
+- Combat pause: `CombatPause.Push/Pop` (counter, never Time.timeScale). Opening a page with `PauseCombat` (the default) stops player movement and shooting, enemy movement and attacks, enemy spawning and bullets. Passive income, future facility automation, saving and the UI are unaffected. With only the sidebar visible (no page) combat runs normally. The player respawn timer keeps counting. Pages can opt into `ContinueCombat` for later auto-farming.
+- Tooltips: one `TooltipController` per UI document; any view calls `Register(element, () => text)`.
+- Keys: Tab = sidebar, Escape = close page; per-page shortcuts are data (none set yet, B and I still belong to the temporary panels until 5.3/5.4).

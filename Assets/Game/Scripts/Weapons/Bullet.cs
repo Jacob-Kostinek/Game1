@@ -1,4 +1,5 @@
 using InfinityForge.Combat;
+using InfinityForge.Core;
 using UnityEngine;
 
 namespace InfinityForge.Weapons
@@ -28,6 +29,8 @@ namespace InfinityForge.Weapons
 
         private void Update()
         {
+            if (CombatPause.IsPaused) return; // bullets freeze while arena combat is paused
+
             float step = Mathf.Min(speed * Time.deltaTime, remainingRange);
 
             if (Physics.SphereCast(transform.position, radius, direction, out RaycastHit hit, step,

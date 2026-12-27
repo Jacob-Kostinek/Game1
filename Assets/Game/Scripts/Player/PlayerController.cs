@@ -1,3 +1,4 @@
+using InfinityForge.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,8 +21,8 @@ namespace InfinityForge.Player
 
         private int inputBlockers;
 
-        /// <summary>False while anything (death, a menu) is blocking player input.</summary>
-        public bool InputEnabled => inputBlockers == 0;
+        /// <summary>False while anything (death, a menu) is blocking player input, or arena combat is paused.</summary>
+        public bool InputEnabled => inputBlockers == 0 && !CombatPause.IsPaused;
 
         /// <summary>Blocks movement, aiming and shooting. Every call must be matched by one UnblockInput call.</summary>
         public void BlockInput() => inputBlockers++;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using InfinityForge.Combat;
+using InfinityForge.Core;
 using InfinityForge.Player;
 using UnityEngine;
 
@@ -19,6 +20,8 @@ namespace InfinityForge.Enemies
 
         private readonly List<float> pendingSpawnTimes = new List<float>();
         private Transform player;
+        private bool wasPaused;
+        private float pausedSince;
 
         private void Start()
         {
@@ -37,6 +40,23 @@ namespace InfinityForge.Enemies
 
         private void Update()
         {
+            // While arena combat is paused nothing spawns. Waiting spawns are pushed back by the paused time.
+            if (CombatPause.IsPaused)
+            {
+                if (!wasPaused)
+                {
+                    wasPaused = true;
+                    pausedSince = Time.time;
+                }
+                return;
+            }
+            if (wasPaused)
+            {
+                wasPaused = false;
+                float pausedFor = Time.time - pausedSince;
+                for (int i = 0; i < pendingSpawnTimes.Count; i++) pendingSpawnTimes[i] += pausedFor;
+            }
+
             for (int i = pendingSpawnTimes.Count - 1; i >= 0; i--)
             {
                 if (Time.time >= pendingSpawnTimes[i] && TrySpawn()) pendingSpawnTimes.RemoveAt(i);

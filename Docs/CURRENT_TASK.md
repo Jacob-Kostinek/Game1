@@ -1,18 +1,20 @@
 # Current Task
 
 ## Objective
-Phase 5, Task 5.1 — UI foundation and combat HUD (approved; code written, awaiting verification).
+Phase 5, Task 5.2 — Collapsible sidebar, page switching, per-page combat pause, tooltips (approved; code written, awaiting verification).
 
 ## Scope
-- UI Toolkit foundation: `Theme.uss` (shared look), `Hud.uxml`, a PanelSettings asset (scale with screen size, 1920x1080), `UiToolkitSetup`, `StatBarView`, `UiToolkitPointerGate`.
-- Combat HUD (`HudView`): health bar, level and XP bar, money, equipped weapon (rarity color), respawn countdown.
-- Remove the old IMGUI health, respawn, money and level labels from the Player.
+- Data-driven navigation (`NavigationConfig`), sidebar by category (Tab collapses, click a heading to fold), selected page highlighted, Escape closes a page, locked-page support with tooltips, reusable tooltips.
+- `CombatPause` (no Time.timeScale), configurable per page, default PauseCombat.
+- Temporary B and I panels keep working.
 
 ## Out of scope
-Sidebar and navigation (5.2), inventory screen (5.3), training screen (5.4), other pages (5.5), tooltips, final art.
+Real page contents (5.3 to 5.5), real unlock rules, saving sidebar state, final art and icons.
 
 ## Acceptance criteria
-- HUD shows live health, XP/level, money, equipped weapon and respawn countdown.
-- It scales correctly when the window is resized (including Game view aspect changes).
-- The HUD does not block shooting or movement; B and I panels still work.
-- No Console errors; saving and gameplay unchanged.
+- Sidebar lists pages; clicking opens a placeholder page; Combat entry or Escape returns to the arena.
+- Tab collapses/expands; collapsed buttons show name tooltips; the locked Research entry is greyed and shows its hint.
+- While a page is open: player, enemies, spawning and bullets are frozen; money from other sources is unaffected; closing resumes combat.
+- With only the sidebar visible, combat runs normally.
+- Clicking the sidebar or a page never fires the weapon; clicking the arena still shoots.
+- No Console errors; gameplay and saving unchanged.

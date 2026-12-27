@@ -1,6 +1,16 @@
 # Changelog
 
-## 2026-12-27 — Phase 5, Task 5.1: UI foundation and combat HUD (code written, awaiting verification)
+## 2026-12-27 — Phase 5, Task 5.2: sidebar navigation, page switching, combat pause, tooltips (code written, awaiting verification)
+- Navigation (data-driven): `NavigationConfig` (list of `PageDefinition`: id, name, category, icon text, shortcut, UXML content, combat behavior, locked flag and hint), `NavigationState` (plain rules), `NavigationController` (keys: Tab collapses, Escape closes the page, optional page shortcuts), `NavigationView` (scrolling sidebar by category, foldable sections, active highlight, locked buttons), `PageHost` (shows the open page; raises PageOpened/PageClosed for page code), `Navigation.uxml`, more styles in `Theme.uss`.
+- `IPageAvailability` / `DataPageAvailability`: where future unlock rules plug in; locked pages are greyed and explain why in a tooltip.
+- `TooltipController`: reusable `Register(element, () => text)` tooltip.
+- `CombatPause` (Core): pauses arena combat without Time.timeScale. Player movement and shooting (`PlayerController.InputEnabled`), `EnemyController`, `EnemySpawner` (pending spawns are pushed back by the paused time) and `Bullet` respect it. Production, saving and the UI keep running. Each page chooses PauseCombat (default) or ContinueCombat.
+- HUD moved right (left: 300px) and the temporary I panel moved right (x=330) to clear the sidebar. The B and I panels keep working and use no navigation keys.
+
+## 2026-12-27 — Cleanup
+- The old prototype `Pistol` WeaponConfig asset is no longer used (weapons come from WeaponDefinition assets since 4.3) and can be deleted. Leftover cleanup list: `WeaponConfig.cs`, the four IMGUI HUD label scripts (`DebugHealthLabel`, `DebugRespawnLabel`, `DebugMoneyLabel`, `DebugLevelLabel`).
+
+## 2026-12-27 — Phase 5, Task 5.1: UI foundation and combat HUD (verified by the game director)
 - UI Toolkit adopted as the primary UI technology. Added `Assets/Game/UI/USS/Theme.uss` (shared colors, sizes, spacing, bars, panels) and `Assets/Game/UI/UXML/Hud.uxml`.
 - Added UI scripts: `HudView` (health bar, level/XP bar, money, equipped weapon with rarity color, respawn countdown; reads gameplay state, changes nothing), `StatBarView` (reusable bar), `UiToolkitSetup` (applies the theme to any document, makes display-only layers non-interactive), `UiToolkitPointerGate` (tells gameplay when the mouse is over clickable UI, so it never fires the weapon).
 - The old IMGUI labels (`DebugHealthLabel`, `DebugRespawnLabel`, `DebugMoneyLabel`, `DebugLevelLabel`) are replaced by the HUD; remove their components from the Player. The script files are removed in a later task. The B shop and I inventory panels remain until 5.3 and 5.4.

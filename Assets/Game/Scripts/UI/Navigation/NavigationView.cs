@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace InfinityForge.UI
+{
+    /// <summary>
+    /// The collapsible sidebar. Builds one button per page from the NavigationConfig, grouped by category,
+    /// in a scrolling list so it stays usable with many pages. Only presents the NavigationState.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    [RequireComponent(typeof(NavigationController))]
+    [RequireComponent(typeof(TooltipController))]
+    public class NavigationView : MonoBehaviour
+    {
+        private class Entry
+        {
+            public PageDefinition page;
+            public VisualElement button;
+        }
+
+        [SerializeField] private StyleSheet theme;
+
+        private readonly List<Entry> entries = new List<Entry>();
+        private NavigationController navigation;
+        private TooltipController tooltips;
+        private VisualElement sidebar;
+        private Label collapseLabel;
+        private ScrollView list;
+        private float nextAvailabilityRefresh;
+
+        private void Start()
+        {
+            navigation = GetComponent<NavigationController>();
+            tooltips = GetComponent<TooltipController>();
+            if (navigation.Config == null) return;
+
+            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            UiToolkitSetup.ApplyTheme(root, theme);
+
+            sidebar = root.Q("sidebar");
+            list = root.Q<ScrollView>("nav-list");
+            list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            collapseLabel = root.Q<Label>("collapse-label");
+
+            VisualElement collapseButton = root.Q("collapse-button");
+            collapseButton.focusable = false;
+            collapseButton.RegisterCallback<ClickEvent>(_ => navigation.State.ToggleSidebar());
+            tooltips.Register(collapseButton, () => "Collapse or expand the sidebar (Tab)");
+
+            Build();
+            navigation.State.Changed += Refresh;
+            Refresh();
+        }
+
+        private void OnDestroy()
+        {
+            if (navigation != null) navigation.State.Changed -= Refresh;
+        }
+
+        private void Update()
+        {
+            // Unlock rules can change at any time, so re-check now and then (cheap).
+            if (entries.Count == 0 || Time.unscaledTime < nextAvailabilityRefresh) return;
+            nextAvailabilityRefresh = Time.unscaledTime + 0.25f;
+            RefreshLockedStyles();
+        }
+
+        private void Build()
+        {
+            foreach (NavigationCategory category in Enum.GetValues(typeof(NavigationCategory)))
+            {
+                VisualElement group = null;
+
+                foreach (PageDefinition page in navigation.Config.pages)
+                {
+                    if (page.category != category || string.IsNullOrWhiteSpace(page.id)) continue;
+
+                    if (group == null) group = CreateCategory(category);
+                    group.Add(CreateButton(page));
+                }
+
+                if (group != null) list.Add(group);
+            }
+        }
+
+        private VisualElement CreateCategory(NavigationCategory category)
+        {
+            var group = new VisualElement();
+            group.AddToClassList("nav-category");
+
+            var heading = new Label(category.ToString());
+            heading.AddToClassList("nav-heading");
+            heading.RegisterCallback<ClickEvent>(_ => group.ToggleInClassList("nav-category--folded")); // click to fold a section
+            group.Add(heading);
+            return group;
+        }
+
+        private VisualElement CreateButton(PageDefinition page)
+        {
+            var button = new VisualElement { focusable = false };
+            button.AddToClassList("nav-button");
+
+            string iconText = string.IsNullOrEmpty(page.iconText)
+                ? page.displayName.Substring(0, Math.Min(2, page.displayName.Length))
+                : page.iconText;
+
+            var icon = new Label(iconText) { pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("nav-button__icon");
+            var label = new Label(page.displayName) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("nav-button__label");
+            button.Add(icon);
+            button.Add(label);
+
+            button.RegisterCallback<ClickEvent>(_ => navigation.TryOpen(page));
+            tooltips.Register(button, () => TooltipFor(page));
+
+            entries.Add(new Entry { page = page, button = button });
+            return button;
+        }
+
+        private string TooltipFor(PageDefinition page)
+        {
+            PageAvailability availability = navigation.GetAvailability(page);
+            bool collapsed = navigation.State.SidebarCollapsed;
+
+            string text = collapsed ? page.displayName : string.Empty; // expanded buttons already show their name
+            if (page.shortcut != Key.None) text += (text.Length > 0 ? "  " : "") + $"[{page.shortcut}]";
+            if (!availability.IsUnlocked)
+            {
+                string reason = string.IsNullOrEmpty(availability.Reason) ? "Locked" : availability.Reason;
+                text += (text.Length > 0 ? "\n" : "") + reason;
+            }
+            return text;
+        }
+
+        private void Refresh()
+        {
+            NavigationState state = navigation.State;
+            sidebar.EnableInClassList("sidebar--collapsed", state.SidebarCollapsed);
+            collapseLabel.text = state.SidebarCollapsed ? ">" : "<";
+
+            foreach (Entry entry in entries)
+            {
+                bool active = entry.page.showsArena
+                    ? !state.IsPageOpen
+                    : state.CurrentPage != null && state.CurrentPage.id == entry.page.id;
+                entry.button.EnableInClassList("nav-button--active", active);
+            }
+            RefreshLockedStyles();
+        }
+
+        private void RefreshLockedStyles()
+        {
+            foreach (Entry entry in entries)
+                entry.button.EnableInClassList("nav-button--locked", !navigation.GetAvailability(entry.page).IsUnlocked);
+        }
+    }
+}

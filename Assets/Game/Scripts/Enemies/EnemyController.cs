@@ -1,4 +1,5 @@
 using InfinityForge.Combat;
+using InfinityForge.Core;
 using InfinityForge.Economy;
 using InfinityForge.Loot;
 using InfinityForge.Player;
@@ -75,7 +76,7 @@ namespace InfinityForge.Enemies
 
         private void FixedUpdate()
         {
-            if (config == null || target == null) return;
+            if (config == null || target == null || CombatPause.IsPaused) return;
 
             float dt = Time.fixedDeltaTime;
             attackCooldown = Mathf.Max(0f, attackCooldown - dt);

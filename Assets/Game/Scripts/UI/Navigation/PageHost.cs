@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace InfinityForge.UI
+{
+    /// <summary>
+    /// Shows the content of the open page next to the sidebar. A page's layout comes from its UXML; without
+    /// one a placeholder is shown. Page code (inventory, character, ...) listens to PageOpened / PageClosed to
+    /// fill its layout with data. Only presents the NavigationState.
+    /// </summary>
+    [RequireComponent(typeof(UIDocument))]
+    [RequireComponent(typeof(NavigationController))]
+    public class PageHost : MonoBehaviour
+    {
+        private readonly Dictionary<string, VisualElement> pageRoots = new Dictionary<string, VisualElement>();
+        private NavigationController navigation;
+        private VisualElement pageArea;
+        private Label title;
+        private VisualElement contentContainer;
+        private PageDefinition shown;
+
+        /// <summary>Raised when a page becomes visible, with the root element of its content.</summary>
+        public event Action<PageDefinition, VisualElement> PageOpened;
+
+        /// <summary>Raised when a page is closed.</summary>
+        public event Action<PageDefinition> PageClosed;
+
+        private void Start()
+        {
+            navigation = GetComponent<NavigationController>();
+            if (navigation.Config == null) return;
+
+            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+            pageArea = root.Q("page-area");
+            title = root.Q<Label>("page-title");
+            contentContainer = root.Q<ScrollView>("page-content").contentContainer;
+
+            VisualElement closeButton = root.Q("page-close");
+            closeButton.focusable = false;
+            closeButton.RegisterCallback<ClickEvent>(_ => navigation.State.Close());
+
+            pageArea.style.display = DisplayStyle.None;
+            navigation.State.Changed += Refresh;
+        }
+
+        private void OnDestroy()
+        {
+            if (navigation != null) navigation.State.Changed -= Refresh;
+        }
+
+        private void Refresh()
+        {
+            PageDefinition current = navigation.State.CurrentPage;
+            if (current == shown) return;
+
+            if (shown != null)
+            {
+                PageDefinition closed = shown;
+                shown = null;
+                contentContainer.Clear();
+                PageClosed?.Invoke(closed);
+            }
+
+            if (current == null)
+            {
+                pageArea.style.display = DisplayStyle.None;
+                return;
+            }
+
+            shown = current;
+            title.text = current.displayName;
+            VisualElement content = GetOrCreateContent(current);
+            contentContainer.Add(content);
+            pageArea.style.display = DisplayStyle.Flex;
+            PageOpened?.Invoke(current, content);
+        }
+
+        private VisualElement GetOrCreateContent(PageDefinition page)
+        {
+            if (pageRoots.TryGetValue(page.id, out VisualElement existing)) return existing;
+
+            VisualElement content;
+            if (page.content != null)
+            {
+                content = page.content.Instantiate();
+            }
+            else
+            {
+                content = new VisualElement();
+                var heading = new Label(page.displayName);
+                heading.AddToClassList("text");
+                var note = new Label("This page is not built yet. It will be added in a later task.");
+                note.AddToClassList("text");
+                note.AddToClassList("text--muted");
+                content.Add(heading);
+                content.Add(note);
+            }
+
+            pageRoots[page.id] = content;
+            return content;
+        }
+    }
+}

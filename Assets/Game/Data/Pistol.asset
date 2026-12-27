@@ -9,12 +9,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9301f975f0a3161428b8dc055a4ead8b, type: 3}
+  m_Script: {fileID: 11500000, guid: 059f734cfb392bf4686452f48244f8e2, type: 3}
   m_Name: Pistol
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Weapons.WeaponConfig
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Weapons.WeaponDefinition
+  id: weapon_pistol
   displayName: Pistol
-  damage: 10
-  shotsPerSecond: 4
+  category: 0
+  baseDamage: 10
+  baseShotsPerSecond: 4
   bulletSpeed: 30
   range: 40
   bulletPrefab: {fileID: 3335609497855984089, guid: 10d53c3213b82f54982e6ea1578f7d30, type: 3}
