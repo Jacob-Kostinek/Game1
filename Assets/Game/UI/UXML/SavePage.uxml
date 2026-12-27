@@ -1,0 +1,43 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:ScrollView name="save-scroll" class="character-scroll">
+        <ui:VisualElement class="save-page">
+            <ui:Label class="section-title" text="Save management" />
+            <ui:Label name="save-intro" class="text text--small text--muted save-intro" text="Your progress is saved automatically while you play and when you quit. Rotating backups are kept." />
+
+            <ui:VisualElement class="card save-card">
+                <ui:VisualElement name="row-last-save" class="stat-line">
+                    <ui:Label class="stat-line__label" text="Last successful save" />
+                    <ui:Label class="stat-line__value" text="" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-version" class="stat-line">
+                    <ui:Label class="stat-line__label" text="Save format version" />
+                    <ui:Label class="stat-line__value" text="" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-autosave" class="stat-line">
+                    <ui:Label class="stat-line__label" text="Automatic saving" />
+                    <ui:Label class="stat-line__value" text="" />
+                </ui:VisualElement>
+                <ui:VisualElement name="row-path" class="stat-line">
+                    <ui:Label class="stat-line__label" text="Save file (developer)" />
+                    <ui:Label class="stat-line__value stat-line__value--small" text="" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Label name="status-label" class="status" text=" " />
+
+            <ui:VisualElement class="button-row save-buttons">
+                <ui:Button name="save-button" class="button button--primary button--half" text="Save Now" />
+                <ui:Button name="reload-button" class="button button--half" text="Reload Last Save" />
+                <ui:Button name="delete-button" class="button button--half" text="Delete Save (developer)" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="confirm-card" class="card confirm-card">
+                <ui:Label name="confirm-text" class="text confirm-card__text" text="" />
+                <ui:VisualElement class="button-row">
+                    <ui:Button name="confirm-button" class="button button--danger button--half" text="Confirm" />
+                    <ui:Button name="cancel-button" class="button button--half" text="Cancel" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>

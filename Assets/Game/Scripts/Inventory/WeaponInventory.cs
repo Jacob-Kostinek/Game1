@@ -42,6 +42,14 @@ namespace InfinityForge.Inventory
             return false;
         }
 
+        /// <summary>Removes every weapon (used when a save is reloaded).</summary>
+        public void Clear()
+        {
+            if (items.Count == 0) return;
+            items.Clear();
+            Changed?.Invoke();
+        }
+
         public WeaponInstance Find(string id)
         {
             for (int i = 0; i < items.Count; i++)

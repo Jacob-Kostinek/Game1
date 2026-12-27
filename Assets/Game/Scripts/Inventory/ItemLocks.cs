@@ -20,6 +20,14 @@ namespace InfinityForge.Inventory
 
         public bool IsLocked(string weaponId) => weaponId != null && lockedIds.Contains(weaponId);
 
+        /// <summary>Removes every lock (used when a save is reloaded and the saved locks are applied).</summary>
+        public void Clear()
+        {
+            if (lockedIds.Count == 0) return;
+            lockedIds.Clear();
+            Changed?.Invoke();
+        }
+
         public void SetLocked(string weaponId, bool locked)
         {
             if (weaponId == null) return;

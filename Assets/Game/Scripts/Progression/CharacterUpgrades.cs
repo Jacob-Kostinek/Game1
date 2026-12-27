@@ -28,6 +28,13 @@ namespace InfinityForge.Progression
             return upgrade != null && levels.TryGetValue(upgrade.id, out int level) ? level : 0;
         }
 
+        /// <summary>Sets every upgrade back to level 0 (used when a save is reloaded).</summary>
+        public void ResetAll()
+        {
+            levels.Clear();
+            Changed?.Invoke();
+        }
+
         public void SetLevel(string id, int level)
         {
             if (string.IsNullOrEmpty(id)) return;

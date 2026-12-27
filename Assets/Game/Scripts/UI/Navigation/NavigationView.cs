@@ -19,6 +19,7 @@ namespace InfinityForge.UI
         {
             public PageDefinition page;
             public VisualElement button;
+            public Label badge;
         }
 
         [SerializeField] private StyleSheet theme;
@@ -111,13 +112,16 @@ namespace InfinityForge.UI
             icon.AddToClassList("nav-button__icon");
             var label = new Label(page.displayName) { pickingMode = PickingMode.Ignore };
             label.AddToClassList("nav-button__label");
+            var badge = new Label("Soon") { pickingMode = PickingMode.Ignore }; // only visible for Coming Soon pages (see Theme.uss)
+            badge.AddToClassList("nav-button__badge");
             button.Add(icon);
             button.Add(label);
+            button.Add(badge);
 
             button.RegisterCallback<ClickEvent>(_ => navigation.TryOpen(page));
             tooltips.Register(button, () => TooltipFor(page));
 
-            entries.Add(new Entry { page = page, button = button });
+            entries.Add(new Entry { page = page, button = button, badge = badge });
             return button;
         }
 
@@ -127,7 +131,13 @@ namespace InfinityForge.UI
             bool collapsed = navigation.State.SidebarCollapsed;
 
             string text = collapsed ? page.displayName : string.Empty; // expanded buttons already show their name
-            if (page.shortcut != Key.None) text += (text.Length > 0 ? "  " : "") + $"[{page.shortcut}]";
+            if (page.shortcut != Key.None)
+            {
+                string keys = page.alternateShortcut != Key.None ? $"{page.shortcut} / {page.alternateShortcut}" : page.shortcut.ToString();
+                text += (text.Length > 0 ? "  " : "") + $"[{keys}]";
+            }
+            if (availability.State == PageState.ComingSoon)
+                text += (text.Length > 0 ? "\n" : "") + (string.IsNullOrEmpty(availability.Reason) ? "Coming soon" : availability.Reason);
             if (!availability.IsUnlocked)
             {
                 string reason = string.IsNullOrEmpty(availability.Reason) ? "Locked" : availability.Reason;
@@ -155,7 +165,11 @@ namespace InfinityForge.UI
         private void RefreshLockedStyles()
         {
             foreach (Entry entry in entries)
-                entry.button.EnableInClassList("nav-button--locked", !navigation.GetAvailability(entry.page).IsUnlocked);
+            {
+                PageState state = navigation.GetAvailability(entry.page).State;
+                entry.button.EnableInClassList("nav-button--locked", state == PageState.Locked);
+                entry.button.EnableInClassList("nav-button--soon", state == PageState.ComingSoon);
+            }
         }
     }
 }

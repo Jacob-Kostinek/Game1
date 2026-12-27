@@ -82,7 +82,11 @@ namespace InfinityForge.UI
             if (pageRoots.TryGetValue(page.id, out VisualElement existing)) return existing;
 
             VisualElement content;
-            if (page.content != null)
+            if (page.comingSoon)
+            {
+                content = CreateComingSoon(page);
+            }
+            else if (page.content != null)
             {
                 content = page.content.Instantiate();
                 content.style.flexGrow = 1f; // the page layout fills the page area
@@ -100,6 +104,36 @@ namespace InfinityForge.UI
             }
 
             pageRoots[page.id] = content;
+            return content;
+        }
+
+        /// <summary>The shared page for features that do not exist yet. It never suggests the player can unlock it.</summary>
+        private static VisualElement CreateComingSoon(PageDefinition page)
+        {
+            var content = new VisualElement();
+            content.AddToClassList("coming-soon");
+
+            var heading = new Label(page.displayName);
+            heading.AddToClassList("card-title");
+
+            var badge = new Label("Coming Soon");
+            badge.AddToClassList("coming-soon__badge");
+
+            var text = new Label(string.IsNullOrWhiteSpace(page.comingSoonText)
+                ? "This feature is planned for a future update."
+                : page.comingSoonText);
+            text.AddToClassList("text");
+            text.AddToClassList("text--muted");
+
+            var note = new Label("It is not available yet, and there is nothing to unlock for it right now.");
+            note.AddToClassList("text");
+            note.AddToClassList("text--small");
+            note.AddToClassList("text--muted");
+
+            content.Add(heading);
+            content.Add(badge);
+            content.Add(text);
+            content.Add(note);
             return content;
         }
     }

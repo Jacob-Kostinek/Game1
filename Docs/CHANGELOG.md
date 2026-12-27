@@ -1,6 +1,14 @@
 # Changelog
 
-## 2026-12-27 — Phase 5, Task 5.4: character training and statistics page (code written, awaiting verification)
+## 2026-12-27 — Phase 5, Task 5.5: settings, save management and page states (code written, awaiting verification)
+- Save management page (`SavePage.uxml`, `SavePageView`): last successful save time and save format version, automatic saving status, Save Now, Reload Last Save (confirmation that warns about discarded progress), Delete Save (Editor and development builds only, with confirmation). Results come from the real operation: failures show an error, never a success message.
+- `GameSaveController`: `SaveNow()`, `ReloadLastSave()` and `DeleteSaveAndSuppress()` return a `SaveActionResult`; new `LastSaveUnixSeconds`, `LastSaveVersion`, `SavingBlocked`, `StateChanged`. Reload reads and checks the save file BEFORE changing the live game; if the file cannot be read nothing changes. A reload that fails part-way switches saving off so the file is never overwritten by a half-loaded game. Save format unchanged (v2). F5 and F9 still work (F5 now reports failures).
+- New helpers for reload: `WeaponInventory.Clear`, `ItemLocks.Clear`, `CharacterUpgrades.ResetAll`, `PlayerEquipment.ResetToStarter`.
+- Settings page (`SettingsPage.uxml`, `SettingsPageView`) with reusable `SettingsRow` / `SettingsSection`: Audio, Video and Gameplay say "coming later" (nothing to configure yet); Controls lists the shortcuts as a read-only reference.
+- Three page states: Available, Locked (real progression requirement, `startsLocked`) and Coming Soon (`comingSoon`, `comingSoonText`). Coming Soon pages show a "Soon" badge, open a shared Coming Soon page, never pause combat and cannot be unlocked. Default pages added: Marketplace, Research, Robots, Statistics (Coming Soon) and Save. `NavigationConfig` context menu "Add Missing Default Pages" updates an existing asset.
+- Phase 5 regression audit and play-test checklist: `Docs/PHASE5_REGRESSION.md`.
+
+## 2026-12-27 — Phase 5, Task 5.4: character training and statistics page (done, verified)
 - New UI Toolkit page `CharacterPage.uxml` + `CharacterPageView` (presentation only) replacing the temporary IMGUI B shop (`DebugUpgradeShop`, remove its component).
 - Statistics: level, XP bar and XP to next level, health, money, damage and fire rate multipliers, equipped weapon, base weapon DPS and DPS with training (shown separately).
 - Training: upgrade cards generated from the upgrade definitions (name, description, level, current and next-level bonus, cost, Buy). Disabled when unaffordable or maxed; refreshes right after buying and when money changes. Clearly labelled as permanent character upgrades, not weapon upgrades. Purchase logic, costs and scaling unchanged.

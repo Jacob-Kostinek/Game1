@@ -58,6 +58,13 @@ namespace InfinityForge.UI
         public bool startsLocked;
 
         [TextArea] public string lockedHint;
+
+        [Tooltip("The feature does not exist yet. The page shows 'Coming Soon' and cannot be unlocked. " +
+                 "Use 'Starts Locked' instead for real features that are locked behind a progression requirement.")]
+        public bool comingSoon;
+
+        [Tooltip("Optional text for the Coming Soon page, describing what the feature will be.")]
+        [TextArea] public string comingSoonText;
     }
 
     /// <summary>
@@ -74,8 +81,15 @@ namespace InfinityForge.UI
             new PageDefinition { id = "combat", displayName = "Combat", category = NavigationCategory.Gameplay, iconText = "CB", showsArena = true },
             new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "IN", shortcut = Key.I },
             new PageDefinition { id = "character", displayName = "Character", category = NavigationCategory.Character, iconText = "CH", shortcut = Key.C, alternateShortcut = Key.B },
-            new PageDefinition { id = "research", displayName = "Research", category = NavigationCategory.Automation, iconText = "RS",
-                startsLocked = true, lockedHint = "Unlocked later in the game. (This entry is an example of a locked page.)" },
+            new PageDefinition { id = "marketplace", displayName = "Marketplace", category = NavigationCategory.Economy, iconText = "MK", comingSoon = true,
+                comingSoonText = "Buy and sell gear with other traders." },
+            new PageDefinition { id = "research", displayName = "Research", category = NavigationCategory.Automation, iconText = "RS", comingSoon = true,
+                comingSoonText = "Spend resources on long-term research that improves production and automation." },
+            new PageDefinition { id = "robots", displayName = "Robots", category = NavigationCategory.Automation, iconText = "RB", comingSoon = true,
+                comingSoonText = "Build and manage robots that fight and produce for you." },
+            new PageDefinition { id = "statistics", displayName = "Statistics", category = NavigationCategory.Progress, iconText = "SX", comingSoon = true,
+                comingSoonText = "Lifetime statistics and records." },
+            new PageDefinition { id = "save", displayName = "Save", category = NavigationCategory.General, iconText = "SV" },
             new PageDefinition { id = "settings", displayName = "Settings", category = NavigationCategory.General, iconText = "ST" },
         };
 
@@ -85,6 +99,36 @@ namespace InfinityForge.UI
                 if (pages[i].id == id) return pages[i];
             return null;
         }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// Editor helper (right-click this asset's header in the Inspector): adds any default page that is
+        /// missing and marks the future-feature pages as Coming Soon. Existing pages keep their layout and settings.
+        /// </summary>
+        [ContextMenu("Add Missing Default Pages")]
+        private void AddMissingDefaultPages()
+        {
+            foreach (PageDefinition fresh in DefaultPages())
+            {
+                PageDefinition existing = Find(fresh.id);
+                if (existing == null)
+                {
+                    pages.Add(fresh);
+                    continue;
+                }
+
+                if (fresh.comingSoon)
+                {
+                    existing.comingSoon = true;
+                    existing.startsLocked = false;
+                    if (string.IsNullOrWhiteSpace(existing.comingSoonText)) existing.comingSoonText = fresh.comingSoonText;
+                }
+            }
+
+            UnityEditor.EditorUtility.SetDirty(this);
+            Debug.Log($"{name}: default pages added or updated.", this);
+        }
+#endif
 
         private void OnValidate()
         {

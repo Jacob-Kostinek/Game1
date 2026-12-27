@@ -498,6 +498,8 @@ GameObject:
   - component: {fileID: 799102220}
   - component: {fileID: 799102227}
   - component: {fileID: 799102228}
+  - component: {fileID: 799102230}
+  - component: {fileID: 799102229}
   m_Layer: 0
   m_Name: Navigation
   m_TagString: Untagged
@@ -633,6 +635,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.CharacterPageView
   pageId: character
+--- !u!114 &799102229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799102219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 778a5d4144b7a994a8cbf6a2e07e1b38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.SettingsPageView
+  pageId: settings
+--- !u!114 &799102230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799102219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d024b5db554cdc548a6503744ee037fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.SavePageView
+  pageId: save
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0

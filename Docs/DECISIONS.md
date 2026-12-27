@@ -94,5 +94,11 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Character stats shown: level, XP, health, money, damage and fire rate multipliers, base and effective weapon DPS. Base weapon stats and effective player stats are shown separately.
 - C and B both open and close the character page. Bulk purchase options and upgrade categories are planned for later.
 
+## Save management and page states (2026-12-27)
+- Player progression is permanent and can take thousands of hours, so save actions never report success they did not achieve, reload only changes the game after the save file was read successfully, and a reload that fails part-way turns saving off to protect the file.
+- Reload warns that progress since the last save is discarded and requires confirmation. Delete Save exists only in the Editor and development builds and also requires confirmation.
+- Pages have three states: Available, Locked (real progression requirement) and Coming Soon (not implemented yet; never looks unlockable, never pauses combat).
+- Settings only contain things that work. Audio, Video and Gameplay stay "coming later" until there is something to configure.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

@@ -13,8 +13,8 @@ namespace InfinityForge.UI
 
         public bool IsPageOpen => CurrentPage != null;
 
-        /// <summary>True while an open page asks for arena combat to be paused.</summary>
-        public bool CurrentPageStopsCombat => CurrentPage != null && CurrentPage.combatBehavior == CombatBehavior.PauseCombat;
+        /// <summary>True while an open page asks for arena combat to be paused. Coming Soon pages have nothing to manage, so they never pause.</summary>
+        public bool CurrentPageStopsCombat => CurrentPage != null && !CurrentPage.comingSoon && CurrentPage.combatBehavior == CombatBehavior.PauseCombat;
 
         public event Action Changed;
 

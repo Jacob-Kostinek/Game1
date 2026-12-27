@@ -119,3 +119,9 @@ Everything else in this document is still planned.
 - Rules reused, never duplicated: `CharacterUpgrades.TryPurchase/CanPurchase/NextCost`, `WeaponController.DamageMultiplier/FireRateMultiplier/EffectiveStats`, `PlayerEquipment.BaseStats`, `CharacterLevel`.
 - The page redraws when upgrades, wallet or equipment raise `Changed`, and when a cheap signature (money, XP, health) changes while it is open.
 - Training is character-wide and not applied to robots; per-weapon upgrades will be a separate, cheaper system attached to weapon instances.
+
+## Save management, settings and page states (Task 5.5)
+- `GameSaveController` is the only code that touches the save service from the UI. `SavePageView` asks it to save, reload or delete and shows the returned `SaveActionResult`. Reload order: read and check the file, then clear the live state, then apply. Locks, inventory, equipment (starter weapon), upgrades and preserved weapons are cleared; money and XP are set from the save.
+- Reload does not restore health, position, enemies or ground loot (not saved).
+- `PageAvailability.State` is `Available`, `Locked` or `ComingSoon`. `IsUnlocked` is false only for `Locked`. `DataPageAvailability` reads `comingSoon` first, then `startsLocked`; future progression systems replace it through `IPageAvailability` and return `Locked` with a reason. Coming Soon is data only (`PageDefinition.comingSoon`) because those features have no requirement to unlock.
+- Settings: `SettingsRow.Create(label, description, control)` is the single way to add a setting row; real settings will also need a settings service for storage and applying values.

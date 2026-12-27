@@ -608,3 +608,143 @@
 .upgrade-card .text {
     white-space: normal;
 }
+
+/* ---- Page states: Coming Soon badge in the sidebar and the Coming Soon page ---- */
+
+.nav-button__badge {
+    display: none;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.14);
+    color: var(--color-text-muted);
+    font-size: 14px;
+}
+
+.nav-button--soon {
+    opacity: 0.65;
+}
+
+.nav-button--soon .nav-button__badge {
+    display: flex;
+}
+
+.sidebar--collapsed .nav-button--soon .nav-button__badge {
+    display: none;
+}
+
+.coming-soon {
+    flex-grow: 1;
+    align-items: flex-start;
+    padding: var(--space-m);
+}
+
+.coming-soon__badge {
+    margin: 10px 0 14px 0;
+    padding: 4px 14px;
+    border-radius: 14px;
+    background-color: var(--color-accent-dim);
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    -unity-font-style: bold;
+}
+
+/* ---- Settings page ---- */
+
+.settings-list {
+    max-width: 900px;
+}
+
+.settings-section {
+    margin-bottom: 12px;
+}
+
+.settings-row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom-width: 1px;
+    border-color: var(--color-border);
+}
+
+.settings-row__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.settings-row__label {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+}
+
+.settings-row__description {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    white-space: normal;
+}
+
+.settings-row__value {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+    -unity-font-style: bold;
+}
+
+.settings-note {
+    margin-top: 6px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+    white-space: normal;
+}
+
+/* ---- Save page ---- */
+
+.save-page {
+    max-width: 900px;
+}
+
+.save-intro {
+    margin-top: 4px;
+    margin-bottom: 10px;
+    white-space: normal;
+}
+
+.save-card {
+    margin-bottom: 10px;
+}
+
+.stat-line__value--small {
+    font-size: var(--font-size-small);
+    white-space: normal;
+    max-width: 60%;
+}
+
+.status {
+    min-height: 24px;
+    margin-bottom: 8px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body);
+    white-space: normal;
+}
+
+.status--ok {
+    color: var(--color-better);
+}
+
+.status--error {
+    color: var(--color-worse);
+}
+
+.save-buttons {
+    margin-bottom: 10px;
+}
+
+.confirm-card {
+    display: none;
+    border-color: var(--color-worse);
+}
+
+.confirm-card__text {
+    margin-bottom: 10px;
+    white-space: normal;
+}

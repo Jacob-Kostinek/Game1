@@ -24,6 +24,8 @@ MonoBehaviour:
     combatBehavior: 0
     startsLocked: 0
     lockedHint: 
+    comingSoon: 0
+    comingSoonText: 
   - id: inventory
     displayName: Inventory & Equipment
     category: 1
@@ -35,6 +37,8 @@ MonoBehaviour:
     combatBehavior: 0
     startsLocked: 0
     lockedHint: 
+    comingSoon: 0
+    comingSoonText: 
   - id: character
     displayName: Character
     category: 1
@@ -46,6 +50,8 @@ MonoBehaviour:
     combatBehavior: 0
     startsLocked: 0
     lockedHint: 
+    comingSoon: 0
+    comingSoonText: 
   - id: research
     displayName: Research
     category: 3
@@ -55,8 +61,10 @@ MonoBehaviour:
     showsArena: 0
     content: {fileID: 0}
     combatBehavior: 0
-    startsLocked: 1
+    startsLocked: 0
     lockedHint: Unlocked later in the game. (This entry is an example of a locked page.)
+    comingSoon: 1
+    comingSoonText: Spend resources on long-term research that improves production and automation.
   - id: settings
     displayName: Settings
     category: 5
@@ -64,7 +72,61 @@ MonoBehaviour:
     shortcut: 0
     alternateShortcut: 0
     showsArena: 0
+    content: {fileID: 9197481963319205126, guid: f28696e6b92e7cd4196237a4149a65a7, type: 3}
+    combatBehavior: 0
+    startsLocked: 0
+    lockedHint: 
+    comingSoon: 0
+    comingSoonText: 
+  - id: marketplace
+    displayName: Marketplace
+    category: 2
+    iconText: MK
+    shortcut: 0
+    alternateShortcut: 0
+    showsArena: 0
     content: {fileID: 0}
     combatBehavior: 0
     startsLocked: 0
     lockedHint: 
+    comingSoon: 1
+    comingSoonText: Buy and sell gear with other traders.
+  - id: robots
+    displayName: Robots
+    category: 3
+    iconText: RB
+    shortcut: 0
+    alternateShortcut: 0
+    showsArena: 0
+    content: {fileID: 0}
+    combatBehavior: 0
+    startsLocked: 0
+    lockedHint: 
+    comingSoon: 1
+    comingSoonText: Build and manage robots that fight and produce for you.
+  - id: statistics
+    displayName: Statistics
+    category: 4
+    iconText: SX
+    shortcut: 0
+    alternateShortcut: 0
+    showsArena: 0
+    content: {fileID: 0}
+    combatBehavior: 0
+    startsLocked: 0
+    lockedHint: 
+    comingSoon: 1
+    comingSoonText: Lifetime statistics and records.
+  - id: save
+    displayName: Save
+    category: 5
+    iconText: SV
+    shortcut: 0
+    alternateShortcut: 0
+    showsArena: 0
+    content: {fileID: 9197481963319205126, guid: 52c3088d357fe2741a7f5d9330362df6, type: 3}
+    combatBehavior: 0
+    startsLocked: 0
+    lockedHint: 
+    comingSoon: 0
+    comingSoonText: 

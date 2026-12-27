@@ -45,6 +45,9 @@ namespace InfinityForge.Inventory
             if (Slots != null) Slots.Changed -= Refresh;
         }
 
+        /// <summary>Equips the fixed starter weapon again (used when a save is reloaded, before saved equipment is applied).</summary>
+        public void ResetToStarter() => GiveStarterWeapon();
+
         public bool TryEquip(string weaponId) => WeaponEquipper.TryEquip(playerInventory.Inventory, Slots, weaponId);
 
         private void GiveStarterWeapon()

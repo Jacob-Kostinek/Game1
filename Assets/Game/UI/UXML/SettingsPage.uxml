@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:ScrollView name="settings-scroll" class="character-scroll">
+        <ui:VisualElement name="settings-list" class="settings-list" />
+    </ui:ScrollView>
+</ui:UXML>

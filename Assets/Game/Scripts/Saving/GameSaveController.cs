@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using InfinityForge.Economy;
 using InfinityForge.Inventory;
@@ -7,9 +8,30 @@ using UnityEngine;
 
 namespace InfinityForge.Saving
 {
+    /// <summary>The outcome of a save, reload or delete request. Success is only true when it really happened.</summary>
+    public readonly struct SaveActionResult
+    {
+        public readonly bool Success;
+        public readonly string Message;
+
+        public SaveActionResult(bool success, string message)
+        {
+            Success = success;
+            Message = message;
+        }
+
+        public static SaveActionResult Ok(string message) => new SaveActionResult(true, message);
+        public static SaveActionResult Fail(string message) => new SaveActionResult(false, message);
+    }
+
     /// <summary>
-    /// Connects the save file to the live game: loads on start, autosaves on a timer and when the game quits.
+    /// Connects the save file to the live game: loads on start, autosaves on a timer and when the game quits,
+    /// and offers Save Now / Reload Last Save to the interface.
     /// For now it lives on the Player next to the wallet and upgrades; it will move under the Bootstrap later.
+    ///
+    /// Progression is permanent and can take thousands of hours, so every action reports honestly:
+    /// a failed save or reload never claims success, and a reload only changes the live game AFTER the save
+    /// file was read and checked successfully.
     /// </summary>
     [RequireComponent(typeof(PlayerWallet))]
     [RequireComponent(typeof(PlayerCharacterUpgrades))]
@@ -26,6 +48,23 @@ namespace InfinityForge.Saving
         private readonly List<SavedWeapon> preservedWeapons = new List<SavedWeapon>();
         private float timer;
         private bool savingBlocked;
+        private string blockedReason;
+
+        /// <summary>Unix time (seconds, UTC) of the last successful save or loaded save. 0 = none yet.</summary>
+        public long LastSaveUnixSeconds { get; private set; }
+
+        /// <summary>Save format version of the last successful save or loaded save. 0 = none yet.</summary>
+        public int LastSaveVersion { get; private set; }
+
+        /// <summary>True when saving is switched off (newer save version, missing config, or after a dev delete).</summary>
+        public bool SavingBlocked => savingBlocked;
+        public string SavingBlockedReason => blockedReason;
+
+        public float AutosaveIntervalSeconds => config != null ? config.autosaveIntervalSeconds : 0f;
+        public string SaveFilePath => service != null ? service.MainPath : null;
+
+        /// <summary>Raised when the last save time, version or blocked state changed.</summary>
+        public event Action StateChanged;
 
         private void Awake()
         {
@@ -38,7 +77,7 @@ namespace InfinityForge.Saving
             if (config == null)
             {
                 Debug.LogError("GameSaveController: no SaveConfig assigned. Saving is disabled.", this);
-                savingBlocked = true;
+                Block("No Save Config is assigned, so saving is switched off.");
                 return;
             }
 
@@ -61,10 +100,19 @@ namespace InfinityForge.Saving
 
         private void OnApplicationQuit() => SaveNow();
 
-        public void SaveNow()
+        private void Block(string reason)
+        {
+            savingBlocked = true;
+            blockedReason = reason;
+            StateChanged?.Invoke();
+        }
+
+        /// <summary>Saves the game now. The result says whether the save really succeeded.</summary>
+        public SaveActionResult SaveNow()
         {
             timer = 0f;
-            if (savingBlocked || service == null) return;
+            if (service == null || savingBlocked)
+                return SaveActionResult.Fail(blockedReason ?? "Saving is switched off.");
 
             try
             {
@@ -75,23 +123,96 @@ namespace InfinityForge.Saving
                     characterUpgradeLevels = new Dictionary<string, int>(upgrades.State.Levels)
                 };
                 CaptureWeapons(data);
-                service.Save(data);
+                service.Save(data); // also verifies the written file before replacing the old save
+
+                LastSaveUnixSeconds = data.lastSavedUnixSeconds;
+                LastSaveVersion = data.version;
+                StateChanged?.Invoke();
+                return SaveActionResult.Ok("Game saved.");
             }
-            catch (System.Exception e)
+            catch (Exception e)
             {
                 Debug.LogError($"Save failed: {e.Message}", this);
+                return SaveActionResult.Fail($"Save failed: {e.Message} Your previous save was not changed.");
             }
         }
 
-        /// <summary>Developer tool: removes the save files and stops saving until the game restarts.</summary>
-        public void DeleteSaveAndSuppress()
+        /// <summary>
+        /// Replaces the live game with the last save. The save file is read and checked FIRST; if it cannot be
+        /// read, nothing in the live game is touched. Progress made since the last save is discarded.
+        /// </summary>
+        public SaveActionResult ReloadLastSave()
         {
-            if (service == null) return;
+            if (service == null)
+                return SaveActionResult.Fail("Saving is not set up, so there is nothing to reload.");
 
-            service.DeleteAll();
-            savingBlocked = true;
-            Debug.LogWarning("Save files deleted. Saving is switched off until the game restarts.");
+            LoadResult result;
+            try
+            {
+                result = service.Load();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Reload failed: {e.Message}", this);
+                return SaveActionResult.Fail($"Reload failed: {e.Message} Your current progress was not changed.");
+            }
+
+            switch (result.Status)
+            {
+                case LoadStatus.NoSave:
+                    return SaveActionResult.Fail("There is no save file to reload. Your current progress was not changed.");
+                case LoadStatus.Corrupt:
+                    return SaveActionResult.Fail("The save files could not be read. Your current progress was not changed.");
+                case LoadStatus.NewerVersion:
+                    return SaveActionResult.Fail("The save was made by a newer version of the game and cannot be loaded. Your current progress was not changed.");
+            }
+
+            try
+            {
+                ClearLiveState();
+                Apply(result.Data);
+            }
+            catch (Exception e)
+            {
+                // The save file itself is untouched. Do not save over it with a half-loaded game.
+                Debug.LogError($"Reload failed part-way: {e}", this);
+                Block("A reload failed part-way. Saving is switched off so your save file is not overwritten. Restart the game.");
+                return SaveActionResult.Fail("The reload failed part-way. Saving was switched off to protect your save file. Please restart the game.");
+            }
+
+            timer = 0f;
+            LastSaveUnixSeconds = result.Data.lastSavedUnixSeconds;
+            LastSaveVersion = result.Data.version;
+            StateChanged?.Invoke();
+
+            return result.Status == LoadStatus.LoadedFromBackup
+                ? SaveActionResult.Ok("Your main save was damaged, so a backup was loaded instead.")
+                : SaveActionResult.Ok("Reloaded your last save.");
         }
+
+#if UNITY_EDITOR || DEBUG
+        /// <summary>Developer tool: removes the save files and stops saving until the game restarts.</summary>
+        public SaveActionResult DeleteSaveAndSuppress()
+        {
+            if (service == null) return SaveActionResult.Fail("Saving is not set up.");
+
+            try
+            {
+                service.DeleteAll();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Delete failed: {e.Message}", this);
+                return SaveActionResult.Fail($"Deleting the save failed: {e.Message}");
+            }
+
+            LastSaveUnixSeconds = 0L;
+            LastSaveVersion = 0;
+            Block("The save was deleted. Saving is switched off until the game restarts.");
+            Debug.LogWarning("Save files deleted. Saving is switched off until the game restarts.");
+            return SaveActionResult.Ok("Save files deleted. Saving is switched off until the game restarts.");
+        }
+#endif
 
         private void LoadGame()
         {
@@ -103,6 +224,9 @@ namespace InfinityForge.Saving
                 case LoadStatus.Loaded:
                 case LoadStatus.LoadedFromBackup:
                     Apply(result.Data);
+                    LastSaveUnixSeconds = result.Data.lastSavedUnixSeconds;
+                    LastSaveVersion = result.Data.version;
+                    StateChanged?.Invoke();
                     break;
 
                 case LoadStatus.Corrupt:
@@ -111,10 +235,25 @@ namespace InfinityForge.Saving
                     break;
 
                 case LoadStatus.NewerVersion:
-                    savingBlocked = true;
+                    Block("The save was made by a newer version of the game. Saving is switched off so it is not overwritten.");
                     Debug.LogError("The save is from a newer game version. Saving is switched off so it is not overwritten.");
                     break;
             }
+        }
+
+        /// <summary>Puts the live game back to a blank starting state, ready for a save to be applied.</summary>
+        private void ClearLiveState()
+        {
+            preservedWeapons.Clear();
+
+            if (WeaponsAvailable)
+            {
+                playerInventory.Inventory.Clear();
+                playerInventory.Locks.Clear();
+                playerEquipment.ResetToStarter();
+            }
+
+            upgrades.State.ResetAll();
         }
 
         private void Apply(SaveData data)

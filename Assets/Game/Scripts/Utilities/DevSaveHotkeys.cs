@@ -27,8 +27,9 @@ namespace InfinityForge.Utilities
 
             if (save)
             {
-                controller.SaveNow();
-                Debug.Log("Dev: saved.");
+                SaveActionResult result = controller.SaveNow();
+                if (result.Success) Debug.Log("Dev: saved.");
+                else Debug.LogWarning($"Dev: save did not happen. {result.Message}");
             }
             if (delete) controller.DeleteSaveAndSuppress();
         }
