@@ -1,9 +1,18 @@
 # Changelog
 
-## 2026-12-26 — Phase 2, Task 2.7: saving (code written, awaiting verification)
+## 2026-12-26 — Phase 3, Task 3.1: character XP and levels (code written, awaiting verification)
+- Added Progression: `ILevelCurve`, `LevelCurveConfig` (baseXp 100, growth 1.12, max level 100 — preliminary), `CharacterLevel` (plain C#; total XP is saved, level derived), `PlayerCharacterLevel`.
+- `EnemyConfig.xpReward` (Grunt 5); `EnemyController` grants XP on death.
+- `SaveData.totalXp` added (save version stays 1; older saves load with 0 XP). `GameSaveController` saves/loads it.
+- Added temporary `DebugLevelLabel` and dev-only `DevXpHotkey` (F3).
+
+## 2026-12-26 — Phase 2, Task 2.7: saving
 - Added `com.unity.nuget.newtonsoft-json` 3.2.1 to Packages/manifest.json.
 - Added Saving: `SaveData` (version 1), `SaveMigration`, `SaveService`, `SaveConfig`, `GameSaveController`, dev-only `DevSaveHotkeys`.
 - `Wallet.SetBalance` added for loading.
+- Assets: SaveConfig; Player has GameSaveController; DevTools has DevSaveHotkeys. Verified by the game director.
+- Dev tool symbols changed from the deprecated `DEVELOPMENT_BUILD` to `DEBUG`; `SaveData` no longer marked `[Serializable]`.
+- Shop panel no longer blocks movement: new `UiPointer` (Utilities) stops the weapon firing while the mouse is over the panel.
 
 ## 2026-12-26 — Phase 2, Task 2.6: character training upgrades
 - Added Progression: `CharacterStat`, `CharacterUpgradeDefinition`, `CharacterUpgrades`, `PlayerCharacterUpgrades`.

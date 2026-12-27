@@ -1,5 +1,4 @@
 using InfinityForge.Economy;
-using InfinityForge.Player;
 using InfinityForge.Progression;
 using InfinityForge.Utilities;
 using UnityEngine;
@@ -9,17 +8,15 @@ namespace InfinityForge.UI
 {
     /// <summary>
     /// TEMPORARY: a plain panel for buying character upgrades. Press B to open or close it.
-    /// While open it blocks player movement and shooting so clicks do not fire the weapon.
+    /// The player can still move while it is open; the weapon does not fire while the mouse is over the panel.
     /// Will be replaced by the real interface (UI Toolkit) in the interface phase.
     /// </summary>
     [RequireComponent(typeof(PlayerCharacterUpgrades))]
     [RequireComponent(typeof(PlayerWallet))]
-    [RequireComponent(typeof(PlayerController))]
     public class DebugUpgradeShop : MonoBehaviour
     {
         private PlayerCharacterUpgrades upgrades;
         private PlayerWallet playerWallet;
-        private PlayerController player;
         private bool open;
         private GUIStyle label;
         private GUIStyle button;
@@ -29,23 +26,33 @@ namespace InfinityForge.UI
         {
             upgrades = GetComponent<PlayerCharacterUpgrades>();
             playerWallet = GetComponent<PlayerWallet>();
-            player = GetComponent<PlayerController>();
         }
+
+        private static Rect PanelRect => new Rect(Screen.width - 520, 20, 500, Screen.height - 40);
 
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.bKey.wasPressedThisFrame) SetOpen(!open);
+            if (keyboard != null && keyboard.bKey.wasPressedThisFrame) open = !open;
+
+            UiPointer.IsOverUi = open && IsMouseOverPanel();
         }
 
-        private void OnDisable() => SetOpen(false);
-
-        private void SetOpen(bool value)
+        private void OnDisable()
         {
-            if (open == value || player == null) return;
-            open = value;
-            if (open) player.BlockInput();
-            else player.UnblockInput();
+            open = false;
+            UiPointer.IsOverUi = false;
+        }
+
+        private static bool IsMouseOverPanel()
+        {
+            Mouse mouse = Mouse.current;
+            if (mouse == null) return false;
+
+            Vector2 position = mouse.position.ReadValue();
+            // The input system measures from the bottom-left; the GUI measures from the top-left.
+            Vector2 guiPosition = new Vector2(position.x, Screen.height - position.y);
+            return PanelRect.Contains(guiPosition);
         }
 
         private void OnGUI()
@@ -60,7 +67,7 @@ namespace InfinityForge.UI
             }
 
             Wallet wallet = playerWallet.Wallet;
-            GUILayout.BeginArea(new Rect(Screen.width - 520, 20, 500, Screen.height - 40), GUI.skin.box);
+            GUILayout.BeginArea(PanelRect, GUI.skin.box);
             GUILayout.Label("Character Training", title);
             GUILayout.Label($"Money: {NumberFormatter.Format(wallet.Balance)}", label);
             GUILayout.Space(10);

@@ -1,5 +1,6 @@
 using InfinityForge.Player;
 using InfinityForge.Progression;
+using InfinityForge.Utilities;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -34,7 +35,7 @@ namespace InfinityForge.Weapons
             if (weapon == null || weapon.bulletPrefab == null) return;
 
             Mouse mouse = Mouse.current;
-            bool triggerHeld = player.InputEnabled && mouse != null && mouse.leftButton.isPressed;
+            bool triggerHeld = player.InputEnabled && !UiPointer.IsOverUi && mouse != null && mouse.leftButton.isPressed;
 
             // Permanent character upgrades apply on top of whatever weapon is equipped.
             float shotsPerSecond = weapon.shotsPerSecond * (float)FireRateMultiplier;

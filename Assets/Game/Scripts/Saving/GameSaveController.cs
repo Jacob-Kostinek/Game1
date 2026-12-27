@@ -18,6 +18,7 @@ namespace InfinityForge.Saving
         private SaveService service;
         private PlayerWallet playerWallet;
         private PlayerCharacterUpgrades upgrades;
+        private PlayerCharacterLevel playerLevel;
         private float timer;
         private bool savingBlocked;
 
@@ -25,6 +26,7 @@ namespace InfinityForge.Saving
         {
             playerWallet = GetComponent<PlayerWallet>();
             upgrades = GetComponent<PlayerCharacterUpgrades>();
+            playerLevel = GetComponent<PlayerCharacterLevel>(); // optional
 
             if (config == null)
             {
@@ -62,6 +64,7 @@ namespace InfinityForge.Saving
                 var data = new SaveData
                 {
                     money = playerWallet.Wallet.Balance,
+                    totalXp = playerLevel != null && playerLevel.Level != null ? playerLevel.Level.TotalXp : 0L,
                     characterUpgradeLevels = new Dictionary<string, int>(upgrades.State.Levels)
                 };
                 service.Save(data);
@@ -109,6 +112,7 @@ namespace InfinityForge.Saving
         private void Apply(SaveData data)
         {
             playerWallet.Wallet.SetBalance(data.money);
+            if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.SetTotalXp(data.totalXp);
 
             if (data.characterUpgradeLevels == null) return;
             foreach (KeyValuePair<string, int> entry in data.characterUpgradeLevels)

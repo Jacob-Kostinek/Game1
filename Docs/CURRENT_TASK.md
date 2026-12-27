@@ -1,26 +1,28 @@
 # Current Task
 
 ## Objective
-Phase 2, Task 2.7 — Basic saving (versioned JSON with backups).
+Phase 3, Task 3.1 — Basic character experience and levels.
 
 ## Scope (only this)
-- `SaveData` (plain C# class) with a `version` field: money, character upgrade levels (by permanent id), and the time of the last save.
-- `SaveService` (plain C#): write to a temp file then swap it in, keep rotating backups (e.g. 3), load with fallback to the newest valid backup if the main file is corrupt, and a migration hook for older versions.
-- Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`) for serialization.
-- A `GameSaveController` (MonoBehaviour) that loads on start, autosaves on an interval (setting in a config asset) and on quit, and applies/collects the Wallet and CharacterUpgrades state.
-- Dev tools (Editor/development only): a hotkey to force save, and one to delete the save file.
+- `LevelCurveConfig` (ScriptableObject): XP needed for each level via a formula (base XP, growth per level) and a max level; values editable without code.
+- Plain C# `CharacterLevel` rule: `long` XP, current level, XP into the level, `AddXp`, a `LevelUp` event, and no hard-coded numbers.
+- Enemies give XP on death (`EnemyConfig.xpReward`, Grunt = 5 as a starting value).
+- Temporary on-screen level / XP readout (IMGUI), numbers through `NumberFormatter`.
+- XP and level persist in the save file (SaveData version stays 1 unless the shape needs migration; add a migration step if it does).
+- Dev tool: hotkey to add XP (Editor/debug only).
 
 ## Out of scope
-Offline progression (later), inventory/equipment saving, cloud saves, a save-slot UI.
+Stat points, level-based stat bonuses, skills, talents, weapon mastery (Phase 7). Levels do nothing mechanically yet.
 
 ## Acceptance criteria
-- Money and character upgrade levels survive quitting and restarting Play Mode and a Windows build.
-- A corrupted main save falls back to a backup instead of crashing or wiping progress.
-- The save file contains a version number; no existing progression is ever discarded silently.
+- Killing enemies raises XP and levels using the configured curve; the readout updates.
+- XP and level survive restarting Play Mode.
+- Existing saves (money, upgrades) still load.
 - No Console errors; docs updated.
 
 ## Done recently
-- Task 2.6 — character training upgrades (2026-12-26). See CHANGELOG.md.
+- Phase 2 complete (movement, shooting, enemies, death/respawn, money, character training, saving).
+- Shop panel no longer blocks movement (2026-12-26).
 
 ## Known notes
-- Saves go to Application.persistentDataPath.
+- Also worth doing soon: a Windows build test of saving (Application.persistentDataPath).

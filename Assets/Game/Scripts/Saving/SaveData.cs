@@ -17,6 +17,9 @@ namespace InfinityForge.Saving
 
         public double money;
 
+        /// <summary>Total character XP. The level is derived from this using the current XP curve.</summary>
+        public long totalXp;
+
         /// <summary>Character upgrade levels keyed by each upgrade's permanent id.</summary>
         public Dictionary<string, int> characterUpgradeLevels = new Dictionary<string, int>();
     }

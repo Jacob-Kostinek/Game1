@@ -15,6 +15,9 @@ namespace InfinityForge.Enemies
         [Tooltip("Money paid to the player when this enemy dies.")]
         [Min(0f)] public double moneyReward = 10d;
 
+        [Tooltip("Character XP granted to the player when this enemy dies.")]
+        public long xpReward = 5L;
+
         [Tooltip("Movement speed in world units per second.")]
         [Min(0f)] public float moveSpeed = 3f;
 
