@@ -58,3 +58,11 @@ Everything else in this document is still planned.
 - Character training and future per-weapon upgrades are applied on top of the rolled values and never modify the instance's rolls. `WeaponConfig` (old prototype pistol) stays in use until Task 4.3 replaces it with equipped instances.
 - Future extension points (not built): more rolled stats (crit, magazine, reload, elemental), upgrade level, special attributes, lock flag, robot assignment, arena loot tables (they will choose rarity weights/item levels and call the generator).
 - `WeaponInstance` has one constructor with matching parameter names so Newtonsoft can load it in Task 4.5.
+
+## Loot and inventory (Task 4.2)
+- Drop flow: `EnemyController.OnDied` -> `LootSpawner.TryDrop(enemyConfig.lootTable, position)` -> chance roll -> `LootTableConfig.PickDefinition` -> `WeaponGenerator.GenerateRandom` -> `LootPickup` cube in the world -> player walks close -> `WeaponInventory.TryAdd`.
+- One `LootSpawner` per scene owns the random source and the generator (avoids identical random seeds per enemy).
+- `WeaponCatalog` is the single place that maps stored ids back to definitions and rarity colors; saves (4.5) and equipping (4.3) will use it.
+- `WeaponInventory` is plain C# (capacity, add/remove/find by weapon id, Changed event). `PlayerInventory` is the scene wrapper.
+- `UiPointer.ReportOver()`: any temporary panel calls it every frame while the mouse is over it; `IsOverUi` stays true for about one frame.
+- Pickups are collected by distance (no physics collider). Auto loot as an unlockable feature, loot filters, and salvage come later.

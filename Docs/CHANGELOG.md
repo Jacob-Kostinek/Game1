@@ -1,6 +1,14 @@
 # Changelog
 
-## 2026-12-26 — Phase 4, Task 4.1: weapon data foundation (code written, awaiting verification)
+## 2026-12-26 — Phase 4, Task 4.2: loot drops and simple inventory (code written, awaiting verification)
+- Added Loot: `LootTableConfig` (drop chance 5%, item level, weapon weights), `LootSpawner` (one per scene; rolls drops, makes cube pickups), `LootPickup` (collect by walking near; expires after 600 s by default).
+- Added Inventory: `InventoryConfig` (capacity 50), `WeaponInventory` (plain C#), `PlayerInventory`.
+- Added Weapons: `WeaponCatalog` (all definitions + generation config; id lookup and rarity colors).
+- Added temporary `DebugInventoryPanel` (I key) and dev-only `DevLootHotkey` (F7 drop one, Shift+F7 drop ten).
+- `EnemyConfig.lootTable`; `EnemyController` asks the `LootSpawner` for a drop on death.
+- `UiPointer` reworked so several panels can report the mouse being over them (`ReportOver()`); `DebugUpgradeShop` updated. Inventory is NOT saved yet (Task 4.5).
+
+## 2026-12-26 — Phase 4, Task 4.1: weapon data foundation (verified by the game director)
 - Added Weapons: `Rarity` (7 tiers, permanent ints), `WeaponCategory`, `WeaponDefinition` (ScriptableObject per weapon type), `WeaponGenerationConfig` (rarity table: drop weights, roll ranges, colors; item level growth), `WeaponInstance` (immutable rolled weapon with GUID), `WeaponGenerator` (plain C#, injectable `IRandomSource`).
 - Added Utilities: `IRandomSource`, `SystemRandomSource`.
 - Dev-only: `DevWeaponHotkeys` (F4 one weapon; F6 100k rarity rolls; Shift+F6 1M) and `RarityRollSimulator` (summary only, no instances).

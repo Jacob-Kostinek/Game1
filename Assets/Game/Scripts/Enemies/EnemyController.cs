@@ -1,5 +1,6 @@
 using InfinityForge.Combat;
 using InfinityForge.Economy;
+using InfinityForge.Loot;
 using InfinityForge.Player;
 using InfinityForge.Progression;
 using UnityEngine;
@@ -23,6 +24,7 @@ namespace InfinityForge.Enemies
         private Damageable selfHealth;
         private PlayerWallet wallet;
         private PlayerCharacterLevel playerLevel;
+        private LootSpawner lootSpawner;
         private float attackCooldown;
 
         private void Awake()
@@ -47,6 +49,7 @@ namespace InfinityForge.Enemies
 
             wallet = FindAnyObjectByType<PlayerWallet>();
             playerLevel = FindAnyObjectByType<PlayerCharacterLevel>();
+            lootSpawner = FindAnyObjectByType<LootSpawner>();
             selfHealth.Health.Died += OnDied;
 
             if (target == null)
@@ -67,6 +70,7 @@ namespace InfinityForge.Enemies
         {
             if (wallet != null) wallet.Wallet.Add(config.moneyReward);
             if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.AddXp(config.xpReward);
+            if (lootSpawner != null && config.lootTable != null) lootSpawner.TryDrop(config.lootTable, transform.position);
         }
 
         private void FixedUpdate()

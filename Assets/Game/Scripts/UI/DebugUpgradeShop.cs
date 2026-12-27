@@ -35,13 +35,12 @@ namespace InfinityForge.UI
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.bKey.wasPressedThisFrame) open = !open;
 
-            UiPointer.IsOverUi = open && IsMouseOverPanel();
+            if (open && IsMouseOverPanel()) UiPointer.ReportOver();
         }
 
         private void OnDisable()
         {
             open = false;
-            UiPointer.IsOverUi = false;
         }
 
         private static bool IsMouseOverPanel()

@@ -1,22 +1,20 @@
 # Current Task
 
 ## Objective
-Phase 4, Task 4.1 — Weapon data foundation (approved by the game director).
+Phase 4, Task 4.2 — Loot drops and a simple inventory (approved by the game director; code written, awaiting verification).
 
 ## Scope
-- `Rarity` (7 tiers), `WeaponCategory`, `WeaponDefinition` assets (Pistol, SMG, Assault Rifle), `WeaponGenerationConfig` (rarity weights, roll ranges, item level growth).
-- `WeaponInstance` (unique id, rarity, item level, rolled damage and fire rate, roll qualities) and `WeaponGenerator`.
-- Dev tools: F4 generates one weapon; F6 / Shift+F6 simulate 100,000 / 1,000,000 rarity rolls and log a summary.
+- `LootTableConfig` (ScriptableObject): per enemy, equipment drop chance per kill (Grunt: 5% preliminary), which weapon definitions can drop (weights), item level (Grunt: 1, Arena 1).
+- `Inventory` (plain C#): list of `WeaponInstance`, add/remove/find by id, capacity limit (configurable, 50 preliminary), `Changed` event. `PlayerInventory` wrapper.
+- Drop: on enemy death, roll drop chance, generate a weapon with the existing `WeaponGenerator`, spawn a simple world pickup (colored cube by rarity) at the death position.
+- Pickup: walk near to auto collect (pickup radius configurable). If the inventory is full the pickup stays on the ground.
+- Temporary IMGUI inventory list (I key, does not block movement) showing rarity color, name, item level, damage, fire rate.
 
 ## Out of scope
-Inventory, enemy drops, equipping, selling, saving weapons, upgrades per weapon, elemental, crits, magazine/reload, robots, arena loot tables.
+Equipping (4.3), selling/locking (4.4), saving items (4.5; inventory resets on restart for now), auto loot, filters, sorting, salvaging, other item types.
 
-## Acceptance criteria
-- Compiles without errors or warnings.
-- F4 logs weapons with varying rarity and stats. With "Force Rarity" on, Epic and Legendary of the same type and level show overlapping stats.
-- Simulation of 1,000,000 rolls matches expected percentages (Common ~60%, Divine ~0 to 10 hits).
-- Higher item level clearly raises damage; a Common at a high level beats a Legendary at level 1.
-- The game still plays exactly as before.
-
-## Known notes
-- Windows build save test still pending.
+## Acceptance criteria (draft)
+- Killing Grunts sometimes drops weapons; walking over them adds them to the list.
+- Rarity colors match the config; drop rate is configurable per enemy.
+- Full inventory leaves pickups on the ground.
+- No Console errors; existing features unchanged.

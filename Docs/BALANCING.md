@@ -56,3 +56,8 @@ Rolled stat = definition base x item level multiplier x rarity roll multiplier. 
 - Rule: a good roll of one rarity can beat a bad roll of the next (ranges overlap).
 - Starter weapon values to try: Pistol 10 dmg / 4 per s, SMG 5 / 10, Assault Rifle 14 / 6. Pistol is the only weapon the player starts with.
 - Drop weights apply when an equipment drop happens; actual drop chance per kill comes in Task 4.2 and later arena loot tables. Required progression must not depend on very rare drops (design doc: consider deterministic fragments/crafting).
+
+## Drops (Task 4.2, preliminary)
+- Grunt: 5% weapon drop chance per kill (about 1 per 20 kills), item level 1, equal weights for Pistol / SMG / Assault Rifle, rarity from the weapon generation weights.
+- Inventory capacity 50. Uncollected pickups expire after 600 s (configurable, 0 = never).
+- Production drop rates will be lower and arena specific. Use the F7 dev key to test.

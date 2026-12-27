@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2ec2eef595124b40b1f107f8d58a131, type: 3}
+  m_Name: GruntLoot
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Loot.LootTableConfig
+  equipmentDropChance: 0.05
+  itemLevel: 1
+  weapons:
+  - definition: {fileID: 11400000, guid: 84770c3492f830e4faf43d0b32c23553, type: 2}
+    weight: 1
+  - definition: {fileID: 11400000, guid: 8d64c26115b014b4eaef6b612f7abf01, type: 2}
+    weight: 1
+  - definition: {fileID: 11400000, guid: 2ece0ab4821403049aea1e008e7e268b, type: 2}
+    weight: 1

@@ -1,3 +1,4 @@
+using InfinityForge.Loot;
 using UnityEngine;
 
 namespace InfinityForge.Enemies
@@ -17,6 +18,9 @@ namespace InfinityForge.Enemies
 
         [Tooltip("Character XP granted to the player when this enemy dies.")]
         public long xpReward = 5L;
+
+        [Tooltip("What this enemy can drop. Leave empty for no drops.")]
+        public LootTableConfig lootTable;
 
         [Tooltip("Movement speed in world units per second.")]
         [Min(0f)] public float moveSpeed = 3f;

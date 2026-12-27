@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Enemies.EnemyConfig
   displayName: Grunt
   maxHealth: 30
+  moneyReward: 10
+  xpReward: 5
+  lootTable: {fileID: 11400000, guid: 85c955969774d6643bdde6a146067358, type: 2}
   moveSpeed: 3
   attackDamage: 5
   attacksPerSecond: 1
