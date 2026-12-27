@@ -1,10 +1,16 @@
 # Changelog
 
-## 2026-12-26 — Phase 2, Task 2.6: character training upgrades (code written, awaiting verification)
+## 2026-12-26 — Phase 2, Task 2.7: saving (code written, awaiting verification)
+- Added `com.unity.nuget.newtonsoft-json` 3.2.1 to Packages/manifest.json.
+- Added Saving: `SaveData` (version 1), `SaveMigration`, `SaveService`, `SaveConfig`, `GameSaveController`, dev-only `DevSaveHotkeys`.
+- `Wallet.SetBalance` added for loading.
+
+## 2026-12-26 — Phase 2, Task 2.6: character training upgrades
 - Added Progression: `CharacterStat`, `CharacterUpgradeDefinition`, `CharacterUpgrades`, `PlayerCharacterUpgrades`.
 - `WeaponController` applies character damage and fire-rate multipliers to any equipped weapon.
 - `PlayerController` input is now blocked via `BlockInput`/`UnblockInput` (replaces the `InputEnabled` setter); `PlayerDeathHandler` updated.
 - Added temporary `DebugUpgradeShop` (B key).
+- Assets: DamageTraining and RapidFire character upgrade definitions; Player has PlayerCharacterUpgrades + DebugUpgradeShop. The Editor wiring was done by Claude Code through the Unity plugin; verified by the game director in Play Mode.
 
 ## 2026-12-26 — Phase 2, Task 2.5: money
 - Added `Wallet`, `PlayerWallet` (Economy), `NumberFormatter` (Utilities), `DebugMoneyLabel` (temporary UI), `DevMoneyHotkey` (F2, dev only).

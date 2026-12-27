@@ -15,6 +15,15 @@ namespace InfinityForge.Economy
 
         public bool CanAfford(double amount) => amount >= 0d && Balance >= amount;
 
+        /// <summary>Sets the balance directly. Used only when loading a save. Invalid values become 0.</summary>
+        public void SetBalance(double amount)
+        {
+            if (double.IsNaN(amount) || double.IsInfinity(amount) || amount < 0d) amount = 0d;
+
+            Balance = amount;
+            Changed?.Invoke(Balance);
+        }
+
         public void Add(double amount)
         {
             if (amount <= 0d || double.IsNaN(amount) || double.IsInfinity(amount)) return;

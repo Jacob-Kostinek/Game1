@@ -560,6 +560,9 @@ GameObject:
   - component: {fileID: 998674285}
   - component: {fileID: 998674288}
   - component: {fileID: 998674287}
+  - component: {fileID: 998674290}
+  - component: {fileID: 998674289}
+  - component: {fileID: 998674291}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -770,6 +773,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d86d3f6cb0a347540b1242a27cafb90b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Economy.PlayerWallet
+--- !u!114 &998674289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5c2ad4e5df9a28429ebdda02a85f09d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugUpgradeShop
+--- !u!114 &998674290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b92e41d687fdc4940b77835e47e02459, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Progression.PlayerCharacterUpgrades
+  definitions:
+  - {fileID: 11400000, guid: 751c8a4fd37cfd843bc4f9f57643b903, type: 2}
+  - {fileID: 11400000, guid: aca93440cadd3894eb436335549f4aec, type: 2}
+--- !u!114 &998674291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0acf9ae3d5ada9e49990c3aeab8ab26b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Saving.GameSaveController
+  config: {fileID: 11400000, guid: e37fb792d5a4fb24db454feae7e202af, type: 2}
 --- !u!1 &1185700339
 GameObject:
   m_ObjectHideFlags: 0
@@ -780,6 +823,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1185700341}
   - component: {fileID: 1185700340}
+  - component: {fileID: 1185700342}
   m_Layer: 0
   m_Name: DevTools
   m_TagString: EditorOnly
@@ -799,7 +843,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6107fa3a7c84474681de967742bfe7e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevMoneyHotkey
-  amountPerPress: 1000
+  amountPerPress: 10000000000000
 --- !u!4 &1185700341
 Transform:
   m_ObjectHideFlags: 0
@@ -815,6 +859,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1185700342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185700339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ef80a78af1fb742ad614aaa041a856, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevSaveHotkeys
 --- !u!1 &1215125363
 GameObject:
   m_ObjectHideFlags: 0

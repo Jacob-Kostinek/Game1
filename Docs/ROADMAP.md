@@ -10,7 +10,7 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 2.3 One enemy type that chases and attacks; player health
   - [x] 2.4 Player death/respawn (5s) and continuous enemy respawning
   - [x] 2.5 Money rewards and a basic money display
-  - [~] 2.6 Permanent character training upgrades (Damage Training, Rapid Fire) and a temporary shop
+  - [x] 2.6 Permanent character training upgrades (Damage Training, Rapid Fire) and a temporary shop
   - [ ] 2.7 Basic saving (versioned JSON)
 - [ ] Phase 3 — Economy and saving
 - [ ] Phase 4 — Inventory, equipment, and loot
