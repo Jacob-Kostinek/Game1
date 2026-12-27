@@ -70,5 +70,8 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Selling shows the value first, refuses locked and equipped weapons, prevents duplicate transactions, and needs confirmation for Epic and higher (configurable). Pending confirmation resets when the selection changes or the inventory closes.
 - Selling is one part of the economy; salvaging for materials and robot assignment for passive income come later.
 
+## Build lessons
+- Anything created at runtime must reference its materials from an asset (a scene, prefab or settings asset), never rely on built-in default materials: they work in the Editor but turn pink in a URP build.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

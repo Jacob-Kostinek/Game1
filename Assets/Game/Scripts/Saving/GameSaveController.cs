@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using InfinityForge.Economy;
+using InfinityForge.Inventory;
 using InfinityForge.Progression;
+using InfinityForge.Weapons;
 using UnityEngine;
 
 namespace InfinityForge.Saving
@@ -19,6 +21,9 @@ namespace InfinityForge.Saving
         private PlayerWallet playerWallet;
         private PlayerCharacterUpgrades upgrades;
         private PlayerCharacterLevel playerLevel;
+        private PlayerInventory playerInventory;
+        private PlayerEquipment playerEquipment;
+        private readonly List<SavedWeapon> preservedWeapons = new List<SavedWeapon>();
         private float timer;
         private bool savingBlocked;
 
@@ -27,6 +32,8 @@ namespace InfinityForge.Saving
             playerWallet = GetComponent<PlayerWallet>();
             upgrades = GetComponent<PlayerCharacterUpgrades>();
             playerLevel = GetComponent<PlayerCharacterLevel>(); // optional
+            playerInventory = GetComponent<PlayerInventory>(); // optional
+            playerEquipment = GetComponent<PlayerEquipment>(); // optional
 
             if (config == null)
             {
@@ -67,6 +74,7 @@ namespace InfinityForge.Saving
                     totalXp = playerLevel != null && playerLevel.Level != null ? playerLevel.Level.TotalXp : 0L,
                     characterUpgradeLevels = new Dictionary<string, int>(upgrades.State.Levels)
                 };
+                CaptureWeapons(data);
                 service.Save(data);
             }
             catch (System.Exception e)
@@ -114,11 +122,118 @@ namespace InfinityForge.Saving
             playerWallet.Wallet.SetBalance(data.money);
             if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.SetTotalXp(data.totalXp);
 
+            RestoreWeapons(data);
+
             if (data.characterUpgradeLevels == null) return;
             foreach (KeyValuePair<string, int> entry in data.characterUpgradeLevels)
             {
                 upgrades.State.SetLevel(entry.Key, entry.Value); // unknown ids are kept so nothing is lost
             }
+        }
+
+        // ---- Weapons, equipment and locks (save version 2) ----
+
+        private bool WeaponsAvailable => playerInventory != null && playerEquipment != null && playerEquipment.Slots != null;
+
+        private void CaptureWeapons(SaveData data)
+        {
+            if (!WeaponsAvailable) return;
+
+            var knownIds = new HashSet<string>();
+
+            data.inventoryWeapons = new List<SavedWeapon>();
+            foreach (WeaponInstance weapon in playerInventory.Inventory.Items)
+            {
+                data.inventoryWeapons.Add(WeaponSaveMapper.ToSaved(weapon));
+                knownIds.Add(weapon.Id);
+            }
+
+            WeaponInstance equipped = playerEquipment.Slots.PrimaryWeapon;
+            data.equippedWeapon = equipped != null ? WeaponSaveMapper.ToSaved(equipped) : null;
+            if (equipped != null) knownIds.Add(equipped.Id);
+
+            data.preservedWeapons = new List<SavedWeapon>(preservedWeapons);
+            foreach (SavedWeapon saved in preservedWeapons)
+                if (saved != null && saved.id != null) knownIds.Add(saved.id);
+
+            // Only keep locks for weapons that still exist (owned or preserved).
+            data.lockedWeaponIds = new List<string>();
+            foreach (string id in playerInventory.Locks.LockedIds)
+                if (knownIds.Contains(id)) data.lockedWeaponIds.Add(id);
+        }
+
+        private void RestoreWeapons(SaveData data)
+        {
+            if (!WeaponsAvailable)
+            {
+                // Nothing to restore into: remember everything so the next save does not lose it.
+                if (data.equippedWeapon != null) preservedWeapons.Add(data.equippedWeapon);
+                if (data.inventoryWeapons != null) preservedWeapons.AddRange(data.inventoryWeapons);
+                if (data.preservedWeapons != null) preservedWeapons.AddRange(data.preservedWeapons);
+                return;
+            }
+
+            WeaponCatalog catalog = playerInventory.Catalog;
+            var usedIds = new HashSet<string>();
+            int restored = 0;
+            bool restoredEquipped = false;
+
+            // Equipped weapon first, then the inventory, then entries preserved by an earlier load.
+            if (data.equippedWeapon != null && TryRestore(data.equippedWeapon, catalog, usedIds, true)) restoredEquipped = true;
+            restored += RestoreList(data.inventoryWeapons, catalog, usedIds);
+            restored += RestoreList(data.preservedWeapons, catalog, usedIds);
+            if (restoredEquipped) restored++;
+
+            if (data.lockedWeaponIds != null)
+                foreach (string id in data.lockedWeaponIds) playerInventory.Locks.SetLocked(id, true);
+
+            Debug.Log($"Restored {restored} weapon(s){(restoredEquipped ? " (equipped weapon restored)" : "")}; {preservedWeapons.Count} kept aside unloaded.");
+        }
+
+        private int RestoreList(List<SavedWeapon> list, WeaponCatalog catalog, HashSet<string> usedIds)
+        {
+            if (list == null) return 0;
+
+            int count = 0;
+            foreach (SavedWeapon saved in list)
+                if (TryRestore(saved, catalog, usedIds, false)) count++;
+            return count;
+        }
+
+        /// <summary>Puts one saved weapon into the game. Anything that cannot be loaded is kept in preservedWeapons.</summary>
+        private bool TryRestore(SavedWeapon saved, WeaponCatalog catalog, HashSet<string> usedIds, bool asEquipped)
+        {
+            if (saved == null) return false;
+
+            bool Exists(string definitionId) => catalog != null && catalog.TryGetDefinition(definitionId, out _);
+
+            if (!WeaponSaveMapper.TryFromSaved(saved, Exists, out WeaponInstance weapon, out string problem))
+            {
+                Debug.LogWarning($"Weapon in save kept aside, not loaded: {problem}.");
+                preservedWeapons.Add(saved);
+                return false;
+            }
+
+            if (usedIds.Contains(weapon.Id))
+            {
+                Debug.LogWarning($"Weapon {weapon.Id} appears twice in the save. The extra copy was kept aside.");
+                preservedWeapons.Add(saved);
+                return false;
+            }
+
+            if (asEquipped)
+            {
+                playerEquipment.Slots.SetPrimaryWeapon(weapon);
+            }
+            else if (!playerInventory.Inventory.TryAdd(weapon))
+            {
+                Debug.LogWarning($"No room in the inventory for weapon {weapon.Id}. It was kept aside.");
+                preservedWeapons.Add(saved);
+                return false;
+            }
+
+            usedIds.Add(weapon.Id);
+            return true;
         }
     }
 }

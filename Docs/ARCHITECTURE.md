@@ -80,3 +80,10 @@ Everything else in this document is still planned.
 - Sell value = `SellValueConfig.baseValues[rarity] x itemLevelGrowth^(level-1)`, rounded. Later roll quality and weapon upgrades may add to it (not implemented).
 - IMGUI note: temporary panels queue button actions and apply them in `Update` so the control list never changes between Layout and Repaint.
 - Other uses of a weapon (salvage for materials, robot assignment for passive income) are planned; selling is one part of the economy.
+
+## Saving weapons (Task 4.5)
+- Saves store each weapon's exact rolled values (not a recipe), so rebalancing never changes owned weapons. Rarity is saved as its permanent integer.
+- The equipped weapon is saved separately from the inventory list; load rejects duplicate ids so a weapon can never exist twice.
+- Nothing is silently discarded: unloadable weapon entries are preserved in the save (`preservedWeapons`) and retried on later loads (for example when a newer game version knows the weapon type).
+- Locks are saved as a list of weapon ids and restored for any id; only ids of existing weapons are written back.
+- The whole game state is still one atomic file write with verification and backups, so money, weapons and locks stay consistent (selling can never save the money without the weapon removal).

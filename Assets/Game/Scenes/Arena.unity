@@ -929,6 +929,7 @@ MonoBehaviour:
   pickupRadius: 1.5
   pickupLifetimeSeconds: 600
   pickupSize: 0.45
+  pickupMaterial: {fileID: 2100000, guid: da8c25d5778e39d4ba36b2739b45b164, type: 2}
 --- !u!4 &1131298179
 Transform:
   m_ObjectHideFlags: 0
@@ -960,7 +961,7 @@ GameObject:
   - component: {fileID: 1185700345}
   m_Layer: 0
   m_Name: DevTools
-  m_TagString: EditorOnly
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

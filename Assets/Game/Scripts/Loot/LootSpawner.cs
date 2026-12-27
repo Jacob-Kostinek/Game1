@@ -20,8 +20,12 @@ namespace InfinityForge.Loot
 
         [SerializeField, Min(0.1f)] private float pickupSize = 0.45f;
 
+        [Tooltip("Material for pickup cubes (use a URP Lit material). Needed for builds: the automatic default material turns pink there. The rarity color is applied on top.")]
+        [SerializeField] private Material pickupMaterial;
+
         private IRandomSource random;
         private WeaponGenerator generator;
+        private MaterialPropertyBlock colorBlock;
 
         private void Awake()
         {
@@ -30,6 +34,9 @@ namespace InfinityForge.Loot
                 Debug.LogError("LootSpawner: assign a Weapon Catalog that has a Generation Config.", this);
                 return;
             }
+            if (pickupMaterial == null)
+                Debug.LogWarning("LootSpawner: no Pickup Material assigned. Pickups will look pink in builds.", this);
+
             random = new SystemRandomSource();
             generator = new WeaponGenerator(catalog.generationConfig, random);
         }
@@ -52,6 +59,16 @@ namespace InfinityForge.Loot
             return weapon;
         }
 
+        // Sets the color per pickup without creating a new material for each one.
+        private void ApplyColor(Renderer target, Color color)
+        {
+            if (colorBlock == null) colorBlock = new MaterialPropertyBlock();
+            target.GetPropertyBlock(colorBlock);
+            colorBlock.SetColor("_BaseColor", color); // URP shaders
+            colorBlock.SetColor("_Color", color);     // other shaders
+            target.SetPropertyBlock(colorBlock);
+        }
+
         private void CreatePickup(WeaponInstance weapon, WeaponDefinition definition, Vector3 position)
         {
             RarityTier tier = catalog.FindTier(weapon.Rarity);
@@ -70,7 +87,11 @@ namespace InfinityForge.Loot
             if (collider != null) Destroy(collider); // collected by distance, no physics needed
 
             Renderer pickupRenderer = pickup.GetComponent<Renderer>();
-            if (pickupRenderer != null && tier != null) pickupRenderer.material.color = tier.color;
+            if (pickupRenderer != null)
+            {
+                if (pickupMaterial != null) pickupRenderer.sharedMaterial = pickupMaterial;
+                if (tier != null) ApplyColor(pickupRenderer, tier.color);
+            }
 
             pickup.AddComponent<LootPickup>().Initialize(weapon, label, pickupRadius, pickupLifetimeSeconds);
         }

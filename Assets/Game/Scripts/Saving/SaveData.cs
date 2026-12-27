@@ -8,7 +8,7 @@ namespace InfinityForge.Saving
     /// </summary>
     public class SaveData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         public int version = CurrentVersion;
 
@@ -22,5 +22,22 @@ namespace InfinityForge.Saving
 
         /// <summary>Character upgrade levels keyed by each upgrade's permanent id.</summary>
         public Dictionary<string, int> characterUpgradeLevels = new Dictionary<string, int>();
+
+        // --- Added in version 2 ---
+
+        /// <summary>Weapons in the inventory (not the equipped one).</summary>
+        public List<SavedWeapon> inventoryWeapons = new List<SavedWeapon>();
+
+        /// <summary>The equipped primary weapon. Null means none was saved (the starter weapon is used).</summary>
+        public SavedWeapon equippedWeapon;
+
+        /// <summary>Unique ids of locked weapons.</summary>
+        public List<string> lockedWeaponIds = new List<string>();
+
+        /// <summary>
+        /// Weapon entries that could not be loaded (unknown type, bad numbers, duplicate id, no room).
+        /// They are written back unchanged on every save so nothing is lost, and tried again on each load.
+        /// </summary>
+        public List<SavedWeapon> preservedWeapons = new List<SavedWeapon>();
     }
 }

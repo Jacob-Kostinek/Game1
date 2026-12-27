@@ -19,7 +19,12 @@ namespace InfinityForge.Saving
             {
                 switch (version)
                 {
-                    // case 1: migrate version 1 -> 2 here when version 2 exists.
+                    case 1:
+                        // Version 2 only ADDS fields (weapons, equipment, locks). Missing fields keep their defaults.
+                        root["version"] = 2;
+                        version = 2;
+                        break;
+
                     default:
                         return false;
                 }

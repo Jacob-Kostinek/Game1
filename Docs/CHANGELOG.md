@@ -1,6 +1,17 @@
 # Changelog
 
-## 2026-12-27 — Phase 4, Task 4.4: selling and locking (code written, awaiting verification)
+## 2026-12-27 — Phase 4, Task 4.5: saving inventory, equipment and locks (code written, awaiting verification)
+- Save version 2 (`SaveData.CurrentVersion = 2`): `inventoryWeapons`, `equippedWeapon`, `lockedWeaponIds`, `preservedWeapons`. `SaveMigration` upgrades version 1 files (no data lost; the new fields start empty, the starter pistol is used).
+- Added Saving: `SavedWeapon` (exact rolled values, rarity as its permanent number), `WeaponSaveMapper` (convert and validate).
+- `GameSaveController` captures and restores weapons, the equipped weapon and locks. Entries that cannot be loaded (unknown type or rarity, bad numbers, duplicate id, no room) are kept in `preservedWeapons` and written back on every save, and retried on each load. Locks are saved only for weapons that still exist.
+- Ground pickups are not saved.
+
+## 2026-12-27 — Fix: pink loot pickups in Windows builds
+- Cause: runtime-created primitive cubes use Unity's built-in default material, whose shader is not available to a URP build (magenta). The editor hid this.
+- `LootSpawner` now takes a `Pickup Material` (URP Lit asset) and applies the rarity color with a `MaterialPropertyBlock` (no per-pickup materials). Logs a warning if the material is missing.
+- Verified in a Windows build by the game director: gameplay, loot, equipping, selling and locking work.
+
+## 2026-12-27 — Phase 4, Task 4.4: selling and locking (verified by the game director)
 - Added Inventory: `SellValueConfig` (base sell value per rarity, item level growth 1.15, confirmation threshold Epic), `ItemLocks` (locked weapon ids, independent of where the weapon is), `WeaponSeller` (the single sell rule: refuses equipped and locked weapons, removes before paying), `PlayerWeaponTrading` (scene wrapper). `PlayerInventory.Locks`.
 - Reworked temporary `DebugInventoryPanel`: Equip / Lock / Sell buttons, sell value display, `[L]` marker, confirmation click for Epic+ (reset on selection change or closing the panel). Button clicks are queued and applied in `Update` so the list never changes mid-draw.
 - Lock state is not saved yet (Task 4.5). No salvaging, bulk or automatic selling.
