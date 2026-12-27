@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-27 — Phase 6, Task 6.1: production simulation core (code written, awaiting verification)
+- `Scripts/Automation`: `TargetDefinition` (id, name, health, reward, respawn, unlock cost) and `TargetCatalog` (asset; "Add Default Targets" creates Paper 50 hp / 2 / 2 s / free, Wooden 250 / 15 / 3 s / 10,000, Steel 1,000 / 100 / 5 s / 50,000).
+- `ProductionCalculator`: expected-value production of one robot on one target: whole hits to kill (ceil, with a floating point guard), overkill, shots fired = hits / accuracy, time to kill = shots / fire rate, cycle = time to kill + respawn, money per second = reward / cycle. `ProductionResult` (with `MoneyOver(seconds)`, linear in time so online and offline use the same rate), `ProductionModifiers` (hook for facility upgrades, robot bonuses, weapon upgrades; default changes nothing; character training is not part of it), `TargetRanking` (best target for a weapon and robot).
+- Dev tools: `ProductionSelfTest` (43 checks against hand-computed values, runs when play starts and on Ctrl+F8), `DevRangeHotkeys` (F8 table for the equipped weapon, Shift+F8 benchmark of all weapons, rarities and item levels).
+- No saving, scenes or UI yet (Tasks 6.2 onward).
+
 ## 2026-12-27 — Phase 5, Task 5.5: settings, save management and page states (done, verified; Phase 5 complete)
 - Save management page (`SavePage.uxml`, `SavePageView`): last successful save time and save format version, automatic saving status, Save Now, Reload Last Save (confirmation that warns about discarded progress), Delete Save (Editor and development builds only, with confirmation). Results come from the real operation: failures show an error, never a success message.
 - `GameSaveController`: `SaveNow()`, `ReloadLastSave()` and `DeleteSaveAndSuppress()` return a `SaveActionResult`; new `LastSaveUnixSeconds`, `LastSaveVersion`, `SavingBlocked`, `StateChanged`. Reload reads and checks the save file BEFORE changing the live game; if the file cannot be read nothing changes. A reload that fails part-way switches saving off so the file is never overwritten by a half-loaded game. Save format unchanged (v2). F5 and F9 still work (F5 now reports failures).

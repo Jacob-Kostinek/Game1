@@ -1144,6 +1144,7 @@ GameObject:
   - component: {fileID: 1185700343}
   - component: {fileID: 1185700344}
   - component: {fileID: 1185700345}
+  - component: {fileID: 1185700346}
   m_Layer: 0
   m_Name: DevTools
   m_TagString: Untagged
@@ -1239,6 +1240,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevLootHotkey
   lootTable: {fileID: 11400000, guid: 85c955969774d6643bdde6a146067358, type: 2}
+--- !u!114 &1185700346
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185700339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26c671f2cd40bb74895ebd234f513f27, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevRangeHotkeys
+  targetCatalog: {fileID: 11400000, guid: 42b5d5bde2a8ee048966533a7e9ab87b, type: 2}
+  accuracies:
+  - 0.5
+  - 0.75
+  - 1
+  benchmarkAccuracy: 0.75
 --- !u!1 &1215125363
 GameObject:
   m_ObjectHideFlags: 0

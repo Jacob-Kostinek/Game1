@@ -1,17 +1,19 @@
 # Current Task
 
 ## Objective
-Phase 6 — Automated shooting range. PROPOSED breakdown, awaiting approval. No code until approved.
+Phase 6, Task 6.1 — Production simulation core (approved; code written, awaiting verification).
 
-## Proposed breakdown
-- 6.1 Production simulation core: target definitions (data) and an expected-value production calculator (weapon damage, fire rate, accuracy, target health, respawn time) plus a dev simulator. Plain C#, no scenes.
-- 6.2 Facility and ownership: facility unlock, lanes, robots, purchase costs, saving (save version 3 with migration).
-- 6.3 Robot weapon assignment: give an owned weapon to a robot; it is removed from the inventory list but stays owned, and is protected from selling, equipping and double assignment.
-- 6.4 Passive income runtime: timestamp-based production added to the wallet, running while pages are open and while you fight.
-- 6.5 Offline production: saved timestamps, 12 h cap (configurable), return summary.
-- 6.6 Range management page (UI Toolkit): facility overview, lanes, robots, weapon assignment, target selection, income per second. First real use of the Locked page state.
-- 6.7 Facility upgrades: data-driven, expensive, grindy upgrades (more lanes and robots, accuracy, fire rate, rewards, respawn speed).
-- 6.8 Optional visual range: a simple 3D room that only displays the simulation and never awards rewards itself.
+## Scope
+- Target definitions and catalog (data), production calculator (expected values, whole shots, overkill, accuracy, respawn), modifier hooks, target ranking.
+- Developer tools: self-test, F8 report for the equipped weapon, Shift+F8 benchmark.
 
 ## Out of scope
-Mining, crafting, research, additional robot tiers, robot XP and mastery, per-weapon upgrades, energy systems.
+Facility, robots, lanes, saving, wallet payouts, UI, visuals (Tasks 6.2 to 6.8).
+
+## Acceptance criteria
+- The self-test log at play start says "Production self-test: N passed, 0 failed".
+- F8 and Shift+F8 print sensible numbers that match the BALANCING.md findings.
+- No Console errors or warnings.
+
+## Open question for the director
+With the preliminary target values Steel is the best target for every weapon. Decide how to get weapon-dependent target choice before Task 6.2 (see the 6.1 report).

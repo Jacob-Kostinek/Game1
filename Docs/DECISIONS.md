@@ -100,5 +100,16 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Pages have three states: Available, Locked (real progression requirement) and Coming Soon (not implemented yet; never looks unlockable, never pauses combat).
 - Settings only contain things that work. Audio, Video and Gameplay stay "coming later" until there is something to configure.
 
+## Shooting range (2026-12-27, director-approved)
+- Unlock: character level 10 and a one-time 25,000 money cost; gives one lane and one Basic Training Bot (no weapon). Paper Target available immediately. All requirements configurable.
+- Targets (preliminary): Paper 50 hp / 2 money / 2 s / free; Wooden 250 / 15 / 3 s / 10,000; Steel 1,000 / 100 / 5 s / 50,000. Higher tiers should not be automatically best for every weapon.
+- Production: expected value per robot using weapon damage, fire rate, robot accuracy, target health, reward and respawn, with whole shots and overkill. Expandable for reload, critical hits, weapon upgrades, robot bonuses and facility upgrades. Online and offline use the same calculation.
+- Each active robot needs its own lane and weapon; robots without a weapon produce nothing. A weapon is in one ownership location at a time (inventory, equipped or robot). Ids, rarity, rolls and locks are preserved; assigned weapons cannot be sold or double-assigned; a full inventory must not lose weapons.
+- Character training never affects robots. Individual weapon upgrades will.
+- Preliminary expansion costs: extra Basic Training Bot 25,000; extra lane 50,000; accuracy upgrade 5,000; fire rate 7,500; target reward 15,000; target respawn 10,000. Costs, scaling, bonuses and max levels configurable.
+- Offline: configurable 12 h cap (upgradeable later); passive production independent of combat and UI, continues while the character is dead; no duplicate offline payouts; settle accrued production before changing weapons, targets or production upgrades; save timestamps and awarded income consistently.
+- The visual range is optional and separate: visual bullets and destroyed targets never award money; the whole facility is manageable from the interface.
+- Out of scope for Phase 6: energy, maintenance fees, weapon durability, more robot tiers, robot mastery, mining, crafting, research.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

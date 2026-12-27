@@ -125,3 +125,9 @@ Everything else in this document is still planned.
 - Reload does not restore health, position, enemies or ground loot (not saved).
 - `PageAvailability.State` is `Available`, `Locked` or `ComingSoon`. `IsUnlocked` is false only for `Locked`. `DataPageAvailability` reads `comingSoon` first, then `startsLocked`; future progression systems replace it through `IPageAvailability` and return `Locked` with a reason. Coming Soon is data only (`PageDefinition.comingSoon`) because those features have no requirement to unlock.
 - Settings: `SettingsRow.Create(label, description, control)` is the single way to add a setting row; real settings will also need a settings service for storage and applying values.
+
+## Shooting range production core (Task 6.1)
+- `Scripts/Automation`: `TargetDefinition`/`TargetCatalog` (data), `ProductionCalculator` (the only production formula), `ProductionResult`, `ProductionModifiers`, `TargetRanking`. Plain C#, no scene or save dependencies, so the simulation can run with or without the visual range and while the arena is paused.
+- Future mechanics extend the calculator in one place: reload (time added to the shot cycle), critical hits (expected damage per shot), weapon upgrades, robot bonuses and facility upgrades (through `ProductionModifiers`). Robot accuracy comes from the robot (Task 6.2); character training is never passed in.
+- Production is a rate (money per second). Runtime (6.4) and offline (6.5) will accumulate `MoneyOver(seconds)` and settle before any change that alters the rate.
+- Dev tools (`ProductionSelfTest`, `DevRangeHotkeys`) are compiled only in the Editor and development builds.

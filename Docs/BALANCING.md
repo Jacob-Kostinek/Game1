@@ -76,3 +76,25 @@ Rolled stat = definition base x item level multiplier x rarity roll multiplier. 
 - Item level multiplier: x1.15 per level above 1 (configurable). Weapon damage grows x1.10 per level, so value outpaces power on purpose; rebalance later.
 - Sales of Epic and above need a confirmation click (configurable).
 - Rebalance from real drop rates, combat speed and income. Roll quality and upgrades may influence value later.
+
+## Shooting range production (Task 6.1, preliminary, director-approved values)
+Targets (all configurable in the Target Catalog asset):
+| Target | Health | Reward | Respawn | Unlock |
+|---|---:|---:|---:|---:|
+| Paper | 50 | 2 | 2 s | free |
+| Wooden | 250 | 15 | 3 s | 10,000 |
+| Steel | 1,000 | 100 | 5 s | 50,000 |
+
+Model (one robot, one target; expected values):
+- hits = ceil(target health / damage per shot); overkill = hits x damage - health (wasted).
+- shots fired = hits / accuracy; time to kill = shots fired / fire rate; cycle = time to kill + respawn.
+- money per second = reward / cycle. Online and offline production use this same number.
+- Robots use the weapon's BASE stats. Permanent character training does not apply to robots.
+
+Findings with the preliminary values (60% accuracy, average rolls, money per hour per robot, from an independent reference model):
+- Level 1 weapons: Paper 1.6k to 2.3k/h, Wooden 3.7k to 6.3k/h, Steel 7.0k to 13.2k/h. The 25,000 unlock repays in roughly 15 hours with Paper only (about 1.6k/h); Steel (another 50,000) earns 7k to 13k/h at item level 1.
+- Steel is the best target for EVERY weapon (Pistol, SMG and Assault Rifle at item levels 1 to 100). Reason: reward per health rises with tier (0.04, 0.06, 0.10 money per hp) and so does reward per respawn second (1, 5, 20), so no weapon prefers a lower tier. Whole shots and overkill reduce income by a few percent to 50% for one-shot kills, but never change the order.
+- Income per lane saturates at about reward / respawn (1, 5 and 20 money per second, 3.6k, 18k and 72k per hour) once a weapon kills a target in one shot (around item level 50 for an average Common weapon on Steel). After that only reward, respawn and lane/robot upgrades, or new target tiers, increase income.
+- The director wants higher tiers NOT to be better for every weapon. See the options in the Task 6.1 report (retune rewards, or add a per-target hook such as armor later). No values were changed in 6.1.
+- Crossover rule for retuning: target A beats target B above an effective DPS of D* = (R_b H_a - R_a H_b) / (R_a S_b - R_b S_a) (R reward, H health, S respawn seconds, effective DPS = damage x fire rate x accuracy, ignoring whole-shot effects). A crossover only exists when the lower tier has the higher reward per health and the higher tier has the higher reward per respawn second.
+- Use F8 (equipped weapon) and Shift+F8 (benchmark) to see real numbers.

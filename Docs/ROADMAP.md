@@ -27,7 +27,15 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 5.3 Inventory and equipment screen (replaces the temporary I panel)
   - [x] 5.4 Character training and statistics screen (replaces the temporary B shop)
   - [x] 5.5 Remaining management page shells (settings, save management, placeholders for future pages)
-- [ ] Phase 6 — Automated shooting range
+- [~] Phase 6 — Automated shooting range (approved breakdown, director decisions in DECISIONS.md)
+  - [~] 6.1 Production simulation core (targets, expected-value production calculator, ranking, dev tools)
+  - [ ] 6.2 Facility and ownership (unlock, lanes, robots, saving v3)
+  - [ ] 6.3 Robot weapon assignment
+  - [ ] 6.4 Passive income runtime
+  - [ ] 6.5 Offline production
+  - [ ] 6.6 Range management page
+  - [ ] 6.7 Facility upgrades
+  - [ ] 6.8 Optional visual shooting range
 - [ ] Visual development milestone (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.
 - [ ] Phase 7 — Character progression
 - [ ] Phase 8 — Arenas, dimensions, and bosses
