@@ -19,3 +19,4 @@ MonoBehaviour:
   baseShotsPerSecond: 6
   bulletSpeed: 40
   range: 50
+  bulletPrefab: {fileID: 3335609497855984089, guid: 10d53c3213b82f54982e6ea1578f7d30, type: 3}

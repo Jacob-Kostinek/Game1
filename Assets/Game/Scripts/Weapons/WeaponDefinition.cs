@@ -28,11 +28,14 @@ namespace InfinityForge.Weapons
         [Tooltip("Shots per second at item level 1 with an average roll.")]
         public double baseShotsPerSecond = 4d;
 
-        [Tooltip("Bullet speed in world units per second. Not rolled in this task.")]
+        [Tooltip("Bullet speed in world units per second. Not rolled.")]
         [Min(0.1f)] public float bulletSpeed = 30f;
 
-        [Tooltip("Maximum bullet travel distance. Not rolled in this task.")]
+        [Tooltip("Maximum bullet travel distance. Not rolled.")]
         [Min(0.1f)] public float range = 40f;
+
+        [Tooltip("Prefab with a Bullet component (and no collider). Placeholder art is fine.")]
+        public Bullet bulletPrefab;
 
         private void OnValidate()
         {

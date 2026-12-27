@@ -1,6 +1,13 @@
 # Changelog
 
-## 2026-12-26 — Phase 4, Task 4.2: loot drops and simple inventory (code written, awaiting verification)
+## 2026-12-27 — Phase 4, Task 4.3: equipping a primary weapon (code written, awaiting verification)
+- Added Inventory: `EquipmentSlots` (primary weapon slot, separate from the inventory list), `WeaponEquipper` (swap rule, works with a full inventory, rolls back on failure), `PlayerEquipment` (starter weapon: Common item level 1, average-roll Pistol; caches base stats).
+- Added Weapons: `WeaponStats` (base vs effective stats, Dps = damage x fire rate, `WithMultipliers` returns a new value), `WeaponComparison` (Better/Worse/Same). `WeaponGenerator.GenerateWithQualities`. `WeaponDefinition.bulletPrefab`.
+- `WeaponController` now fires the equipped weapon: base stats x character training, recalculated every frame. The fire rate limiter stays on the controller, so swapping cannot reset the cooldown. `WeaponConfig` is retired (unused).
+- Reworked temporary `DebugInventoryPanel`: select a weapon, comparison table (green/red), Equip button, scaled with screen height. Added `UiTheme` (shared colors and scale).
+- Equipment is not saved yet (Task 4.5).
+
+## 2026-12-26 — Phase 4, Task 4.2: loot drops and simple inventory (verified by the game director)
 - Added Loot: `LootTableConfig` (drop chance 5%, item level, weapon weights), `LootSpawner` (one per scene; rolls drops, makes cube pickups), `LootPickup` (collect by walking near; expires after 600 s by default).
 - Added Inventory: `InventoryConfig` (capacity 50), `WeaponInventory` (plain C#), `PlayerInventory`.
 - Added Weapons: `WeaponCatalog` (all definitions + generation config; id lookup and rarity colors).

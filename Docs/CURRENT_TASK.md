@@ -1,20 +1,20 @@
 # Current Task
 
 ## Objective
-Phase 4, Task 4.2 — Loot drops and a simple inventory (approved by the game director; code written, awaiting verification).
+Phase 4, Task 4.3 — Equipping a primary weapon (approved with clarifications; code written, awaiting verification).
 
 ## Scope
-- `LootTableConfig` (ScriptableObject): per enemy, equipment drop chance per kill (Grunt: 5% preliminary), which weapon definitions can drop (weights), item level (Grunt: 1, Arena 1).
-- `Inventory` (plain C#): list of `WeaponInstance`, add/remove/find by id, capacity limit (configurable, 50 preliminary), `Changed` event. `PlayerInventory` wrapper.
-- Drop: on enemy death, roll drop chance, generate a weapon with the existing `WeaponGenerator`, spawn a simple world pickup (colored cube by rarity) at the death position.
-- Pickup: walk near to auto collect (pickup radius configurable). If the inventory is full the pickup stays on the ground.
-- Temporary IMGUI inventory list (I key, does not block movement) showing rarity color, name, item level, damage, fire rate.
+- `PlayerEquipment` (plain C# `EquipmentSlots` + MonoBehaviour wrapper): one Primary Weapon slot holding a `WeaponInstance`.
+- Starter weapon: a new game gives a fixed Common Pistol (item level 1, average rolls: quality 0.5), already equipped.
+- Equipping from the I panel (click to select, then press the Equip button; a comparison of selected vs equipped is shown): the equipped weapon moves back into the inventory, the clicked one moves into the slot. The equipped weapon is NOT in the inventory list (so it can never be sold or given to a robot while equipped). The panel shows the equipped weapon at the top.
+- `WeaponController` fires using the equipped instance: damage and fire rate = rolled values x character training multipliers; bullet speed, range and bullet prefab come from the weapon's definition (adds `bulletPrefab` to `WeaponDefinition`).
+- The old prototype `WeaponConfig` is retired (kept in the project, unused).
 
 ## Out of scope
-Equipping (4.3), selling/locking (4.4), saving items (4.5; inventory resets on restart for now), auto loot, filters, sorting, salvaging, other item types.
+Secondary weapon and armor slots, selling and locking (4.4), saving equipment (4.5; starter pistol is recreated each run until then), weapon upgrades, robots.
 
 ## Acceptance criteria (draft)
-- Killing Grunts sometimes drops weapons; walking over them adds them to the list.
-- Rarity colors match the config; drop rate is configurable per enemy.
-- Full inventory leaves pickups on the ground.
-- No Console errors; existing features unchanged.
+- Game starts with the starter Pistol equipped and shooting like before.
+- Equipping an SMG visibly changes fire rate and damage; training bonuses still apply on top.
+- Swapping returns the old weapon to the inventory; works even when the inventory is full.
+- No Console errors.

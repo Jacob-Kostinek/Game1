@@ -42,14 +42,22 @@ namespace InfinityForge.Weapons
             => Generate(definition, RollRarity(), itemLevel);
 
         public WeaponInstance Generate(WeaponDefinition definition, Rarity rarity, int itemLevel)
+            => GenerateWithQualities(definition, rarity, itemLevel, random.NextDouble(), random.NextDouble());
+
+        /// <summary>
+        /// Generates a weapon with chosen roll qualities (0 = worst, 1 = best within the rarity).
+        /// Used for fixed weapons such as the starter pistol (0.5 = average roll).
+        /// </summary>
+        public WeaponInstance GenerateWithQualities(WeaponDefinition definition, Rarity rarity, int itemLevel,
+            double damageQuality, double fireRateQuality)
         {
             if (definition == null) throw new ArgumentNullException(nameof(definition));
 
             int level = config.ClampItemLevel(itemLevel);
             RarityTier tier = config.GetTier(rarity);
 
-            double damageQuality = random.NextDouble();
-            double fireRateQuality = random.NextDouble();
+            damageQuality = Math.Max(0d, Math.Min(1d, damageQuality));
+            fireRateQuality = Math.Max(0d, Math.Min(1d, fireRateQuality));
 
             double damageRoll = Lerp(tier.minRollMultiplier, tier.maxRollMultiplier, damageQuality);
             double fireRateRawRoll = Lerp(tier.minRollMultiplier, tier.maxRollMultiplier, fireRateQuality);

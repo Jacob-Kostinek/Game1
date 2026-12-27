@@ -567,6 +567,7 @@ GameObject:
   - component: {fileID: 998674293}
   - component: {fileID: 998674295}
   - component: {fileID: 998674294}
+  - component: {fileID: 998674296}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -698,7 +699,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d30d7187633d324489bc8c107a0bec6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Weapons.WeaponController
-  weapon: {fileID: 11400000, guid: 5103945f54fd1f84f93130d10fb8d206, type: 2}
   muzzleDistance: 1
 --- !u!114 &998674283
 MonoBehaviour:
@@ -868,6 +868,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Inventory.PlayerInventory
   config: {fileID: 11400000, guid: 8b9c40b775fac8a4993fc021f9d58d4f, type: 2}
   catalog: {fileID: 11400000, guid: 847dedf778f674b47a26a06f9c33d532, type: 2}
+--- !u!114 &998674296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 353928073c1de9141a1d012fe46d00c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Inventory.PlayerEquipment
+  catalog: {fileID: 11400000, guid: 847dedf778f674b47a26a06f9c33d532, type: 2}
+  starterWeapon: {fileID: 11400000, guid: 84770c3492f830e4faf43d0b32c23553, type: 2}
 --- !u!1 &1131298177
 GameObject:
   m_ObjectHideFlags: 0

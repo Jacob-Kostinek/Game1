@@ -58,5 +58,12 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Initial weapon types: Pistol, SMG, Assault Rifle. More added later.
 - Bulk rarity simulation (100k / 1M rolls) is a dev tool, to verify rare drop rates.
 
+## Equipment and interface (2026-12-27)
+- The player starts with a fixed basic Common Pistol (item level 1, average rolls). The primary weapon slot is separate from the inventory.
+- Weapon swapping works with a full inventory, keeps each weapon's id and rolled stats, cannot bypass the shooting cooldown, duplicate items, or stack character bonuses.
+- Inventory UI: select a weapon, then press a separate Equip button. A comparison shows name, rarity, item level, damage, fire rate, base DPS (damage x fire rate for now), bullet speed and range, with green/red for better/worse.
+- Base weapon stats stay separate from effective stats; character bonuses are calculated dynamically.
+- Interface principles and a dedicated visual development milestone after Phase 6 (see ARCHITECTURE.md, ROADMAP.md). Temporary interfaces are not polished before then.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

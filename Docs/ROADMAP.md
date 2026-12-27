@@ -17,12 +17,13 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 3.1 Basic character experience and levels (XP from kills, level curve in a config asset)
 - [ ] Phase 4 — Inventory, equipment, and loot
   - [x] 4.1 Weapon definitions and weapon instances (id, rarity, item level, rolled stats); three starter weapon types
-  - [~] 4.2 Loot: enemy drop tables, rarity rolls, world pickups, simple inventory list
-  - [ ] 4.3 Equipping a weapon (primary slot) so the player's shooting uses the equipped instance
+  - [x] 4.2 Loot: enemy drop tables, rarity rolls, world pickups, simple inventory list
+  - [~] 4.3 Equipping a weapon (primary slot) so the player's shooting uses the equipped instance
   - [ ] 4.4 Selling items for money; item locking
   - [ ] 4.5 Saving inventory and equipped items
 - [ ] Phase 5 — Hybrid interface
 - [ ] Phase 6 — Automated shooting range
+- [ ] Visual development milestone (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.
 - [ ] Phase 7 — Character progression
 - [ ] Phase 8 — Arenas, dimensions, and bosses
 - [ ] Phase 9 — Crafting and additional automation

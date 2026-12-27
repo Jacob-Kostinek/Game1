@@ -66,3 +66,9 @@ Everything else in this document is still planned.
 - `WeaponInventory` is plain C# (capacity, add/remove/find by weapon id, Changed event). `PlayerInventory` is the scene wrapper.
 - `UiPointer.ReportOver()`: any temporary panel calls it every frame while the mouse is over it; `IsOverUi` stays true for about one frame.
 - Pickups are collected by distance (no physics collider). Auto loot as an unlockable feature, loot filters, and salvage come later.
+
+## Equipment (Task 4.3)
+- Three layers of numbers: (1) the instance's rolled values (permanent, immutable), (2) `WeaponStats.FromInstance` = base stats with the definition's bullet speed and range, (3) effective stats = `WeaponStats.WithMultipliers(characterDamage, characterFireRate)`, built fresh each time by `WeaponController`. Bonuses cannot stack or modify the weapon because each calculation starts from the base values.
+- `EquipmentSlots` holds the equipped weapon outside the inventory list, so an equipped weapon cannot be sold or assigned elsewhere. `WeaponEquipper.TryEquip` removes the chosen weapon first, then returns the old one to the inventory (works when full), and rolls back on failure. Weapon ids stay unique.
+- `WeaponController` owns the `FireRateLimiter`; changing weapons never resets or bypasses the cooldown.
+- UI principles (director, 2026-12-27): UI presentation is separate from gameplay logic; comparison and stat rules live in plain C# (`WeaponComparison`, `WeaponStats`); shared colors/scale in `UiTheme`, rarity colors in the Weapon Generation Config; placeholder models and icons must be easy to replace; support different resolutions. Final UI is one 3D arena plus a collapsible management sidebar (UI Toolkit, Phase 5). A visual development milestone follows Phase 6.
