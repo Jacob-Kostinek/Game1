@@ -62,10 +62,10 @@ namespace InfinityForge.Weapons
             for (int i = 0; i < shots; i++) Fire(bulletPrefab, stats);
         }
 
-        private double DamageMultiplier =>
+        public double DamageMultiplier =>
             characterUpgrades != null ? characterUpgrades.State.GetMultiplier(CharacterStat.Damage) : 1d;
 
-        private double FireRateMultiplier =>
+        public double FireRateMultiplier =>
             characterUpgrades != null ? characterUpgrades.State.GetMultiplier(CharacterStat.FireRate) : 1d;
 
         private void Fire(Bullet bulletPrefab, WeaponStats stats)

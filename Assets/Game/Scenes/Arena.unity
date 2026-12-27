@@ -497,6 +497,7 @@ GameObject:
   - component: {fileID: 799102221}
   - component: {fileID: 799102220}
   - component: {fileID: 799102227}
+  - component: {fileID: 799102228}
   m_Layer: 0
   m_Name: Navigation
   m_TagString: Untagged
@@ -619,6 +620,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.InventoryPageView
   pageId: inventory
+--- !u!114 &799102228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799102219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe0151759ee08cf408d01ab00dd31a16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.CharacterPageView
+  pageId: character
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -779,7 +793,6 @@ GameObject:
   - component: {fileID: 998674286}
   - component: {fileID: 998674288}
   - component: {fileID: 998674290}
-  - component: {fileID: 998674289}
   - component: {fileID: 998674291}
   - component: {fileID: 998674292}
   - component: {fileID: 998674295}
@@ -958,18 +971,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d86d3f6cb0a347540b1242a27cafb90b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Economy.PlayerWallet
---- !u!114 &998674289
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998674276}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e5c2ad4e5df9a28429ebdda02a85f09d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.DebugUpgradeShop
 --- !u!114 &998674290
 MonoBehaviour:
   m_ObjectHideFlags: 0

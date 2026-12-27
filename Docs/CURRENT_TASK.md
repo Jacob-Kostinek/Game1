@@ -1,16 +1,19 @@
 # Current Task
 
 ## Objective
-Phase 5, Task 5.3 — Inventory and equipment page (approved with additions; code written, awaiting verification).
+Phase 5, Task 5.4 — Character training and statistics page (approved; code written, awaiting verification).
 
-## Scope
-- UI Toolkit inventory page replacing the IMGUI I panel: equipped card, weapon list with roll quality and capacity, sorting, details and comparison, Equip/Lock/Sell with the existing safety rules and Epic+ confirmation, tooltips, `I` shortcut.
+## Proposed scope
+- New UI Toolkit page `CharacterPage.uxml` + `CharacterPageView` (presentation only) on the existing "character" navigation entry; replaces the temporary IMGUI B shop (`DebugUpgradeShop`).
+- Training section: one card per `CharacterUpgradeDefinition` (name, level, total bonus, next-level bonus, cost, Buy button disabled when unaffordable or maxed). Uses existing `CharacterUpgrades.TryPurchase` and `Wallet`; costs and numbers via `NumberFormatter`. Shows money. Cards are generated from data, so new upgrades appear automatically.
+- Statistics section (read-only): character level, XP progress and XP to next level, damage and fire-rate multipliers, equipped weapon base DPS vs DPS with training, current money.
+- Tooltips on stats and upgrades; shared styles from `Theme.uss`.
+- Shortcut: C and B both open and close the page (set in navigation data). Page pauses arena combat (default).
 
 ## Out of scope
-Filtering, searching, bulk actions, automatic loot management, armor/accessories/secondary weapons, upgrades, salvaging, robot assignment, item icons.
+Per-weapon upgrades, robot upgrades, respec, new stats or new upgrade types, lifetime statistics (kills, playtime), skill trees.
 
 ## Acceptance criteria
-- All actions of the old panel work: select, compare, equip (also when full), lock/unlock (also the equipped weapon), sell with confirmation; confirmation resets on selection change or closing.
-- Buttons are disabled when unavailable; the page updates immediately after equip, sell, lock, unlock and when loot is picked up.
-- Sorting changes only the displayed order; roll quality shows in list and details.
-- `I` opens and closes the page; arena combat pauses; no Console errors; saving unchanged.
+- Buying works exactly like the old B shop (cost growth 25%, +5% per level), the wallet and HUD update immediately, and the weapon's effective DPS changes.
+- Buttons are disabled when unaffordable; money changes while the page is open refresh the buttons.
+- Saving and loading keep levels. No Console errors. B shop removed.

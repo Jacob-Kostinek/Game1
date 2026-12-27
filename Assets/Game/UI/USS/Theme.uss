@@ -542,3 +542,69 @@
     margin-top: 10px;
     margin-bottom: 10px;
 }
+
+/* ---- Character page ---- */
+
+.character-scroll {
+    flex-grow: 1;
+}
+
+.character-page {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.character-left {
+    width: 38%;
+    margin-right: 20px;
+}
+
+.character-right {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.stats-card {
+    margin-top: 8px;
+}
+
+.card-title--small {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.weapon-title {
+    margin-top: 18px;
+}
+
+.stat-line {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom-width: 1px;
+    border-color: var(--color-border);
+}
+
+.stat-line__label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-body);
+}
+
+.stat-line__value {
+    color: var(--color-text);
+    font-size: var(--font-size-body);
+}
+
+.training-note {
+    margin-top: 4px;
+    margin-bottom: 10px;
+    white-space: normal;
+}
+
+.upgrade-card {
+    margin-bottom: 10px;
+}
+
+.upgrade-card .text {
+    white-space: normal;
+}

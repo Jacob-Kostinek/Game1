@@ -1,6 +1,14 @@
 # Changelog
 
-## 2026-12-27 — Phase 5, Task 5.3: inventory and equipment page (code written, awaiting verification)
+## 2026-12-27 — Phase 5, Task 5.4: character training and statistics page (code written, awaiting verification)
+- New UI Toolkit page `CharacterPage.uxml` + `CharacterPageView` (presentation only) replacing the temporary IMGUI B shop (`DebugUpgradeShop`, remove its component).
+- Statistics: level, XP bar and XP to next level, health, money, damage and fire rate multipliers, equipped weapon, base weapon DPS and DPS with training (shown separately).
+- Training: upgrade cards generated from the upgrade definitions (name, description, level, current and next-level bonus, cost, Buy). Disabled when unaffordable or maxed; refreshes right after buying and when money changes. Clearly labelled as permanent character upgrades, not weapon upgrades. Purchase logic, costs and scaling unchanged.
+- `CharacterUpgradeDefinition.description` (optional; an automatic description is used when empty). `WeaponController.DamageMultiplier` / `FireRateMultiplier` are now public so the UI reuses the real calculation.
+- `PageDefinition.alternateShortcut`: a page can have a second key. Character page: C and B. Page content scrolls itself.
+- Bulk buying (x5, x10, x100, Max), categories, new upgrade types and weapon upgrades are intentionally not implemented.
+
+## 2026-12-27 — Phase 5, Task 5.3: inventory and equipment page (done, verified)
 - New UI Toolkit page `InventoryPage.uxml` + `InventoryPageView` (presentation only) replacing the temporary IMGUI I panel: equipped card (base DPS and DPS with training, shown separately), owned-weapon list with capacity, rarity-colored rows with `[L]` and roll quality %, sort chips, details with roll quality bar, comparison table (green/red with +/- differences), sell value, Equip / Lock / Sell buttons (disabled when unavailable, confirmation for Epic+).
 - Plain rules added: `InventorySorter` (display-only sorting: Newest, Rarity, Level, DPS, Roll, Value; ascending/descending; stable, never changes the inventory), `SaleConfirmation`, `WeaponRollQuality` (average of damage and fire rate roll quality, within the weapon's rarity).
 - Reusable UI parts: `WeaponListRow`, `UiFormat`, shared styles for cards, buttons, chips, rows and stat tables in `Theme.uss`.

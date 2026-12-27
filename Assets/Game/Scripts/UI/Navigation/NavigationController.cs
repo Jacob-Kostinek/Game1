@@ -47,8 +47,9 @@ namespace InfinityForge.UI
 
             foreach (PageDefinition page in config.pages)
             {
-                if (page.shortcut == Key.None) continue;
-                if (keyboard[page.shortcut].wasPressedThisFrame) TryOpen(page);
+                bool pressed = (page.shortcut != Key.None && keyboard[page.shortcut].wasPressedThisFrame)
+                               || (page.alternateShortcut != Key.None && keyboard[page.alternateShortcut].wasPressedThisFrame);
+                if (pressed) TryOpen(page);
             }
         }
 

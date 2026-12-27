@@ -1,0 +1,55 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:ScrollView name="character-scroll" class="character-scroll">
+        <ui:VisualElement class="character-page">
+
+            <ui:VisualElement class="character-left">
+                <ui:Label class="section-title" text="Character statistics" />
+                <ui:VisualElement class="card stats-card">
+                    <ui:Label name="stat-level" class="card-title" text="Level 1" />
+                    <ui:VisualElement name="xp-bar" class="bar">
+                        <ui:VisualElement class="bar__fill bar__fill--xp" />
+                        <ui:Label class="bar__text" text="" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="row-health" class="stat-line">
+                        <ui:Label class="stat-line__label" text="Health" />
+                        <ui:Label class="stat-line__value" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-money" class="stat-line">
+                        <ui:Label class="stat-line__label" text="Money" />
+                        <ui:Label class="stat-line__value text--money" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-damage-mult" class="stat-line">
+                        <ui:Label class="stat-line__label" text="Damage multiplier" />
+                        <ui:Label class="stat-line__value" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-fire-mult" class="stat-line">
+                        <ui:Label class="stat-line__label" text="Fire rate multiplier" />
+                        <ui:Label class="stat-line__value" text="" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Label class="section-title weapon-title" text="Equipped weapon" />
+                <ui:VisualElement class="card stats-card">
+                    <ui:Label name="stat-weapon" class="card-title card-title--small" text="-" />
+                    <ui:VisualElement name="row-base-dps" class="stat-line">
+                        <ui:Label class="stat-line__label" text="Base weapon DPS" />
+                        <ui:Label class="stat-line__value" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-effective-dps" class="stat-line">
+                        <ui:Label class="stat-line__label" text="DPS with your training" />
+                        <ui:Label class="stat-line__value" text="" />
+                    </ui:VisualElement>
+                    <ui:Label class="text text--small text--muted" text="Training never changes the weapon itself. It is applied on top while you fight." />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="character-right">
+                <ui:Label class="section-title" text="Character training" />
+                <ui:Label class="text text--small text--muted training-note" text="Permanent upgrades for YOUR CHARACTER. They apply to every weapon you equip, are expensive long-term investments, and are never lost. They are not weapon upgrades." />
+                <ui:VisualElement name="upgrade-list" class="upgrade-list" />
+            </ui:VisualElement>
+
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>

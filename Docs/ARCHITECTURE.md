@@ -113,3 +113,9 @@ Everything else in this document is still planned.
 - Roll quality = average of damage and fire rate roll quality, each inside the weapon's rarity range. "Newest" order is inventory order (an unequipped weapon counts as newly added).
 - Sorting only changes the displayed order. Sort choice is page state and is not saved yet.
 - Expandable: the page layout (UXML) is a left column (equipment and list) and a right column (details/actions); future armor, accessories, secondary weapon, upgrade, salvage and robot-assignment sections are added as new elements or sections there, using the shared styles (`card`, `button`, `chip`, `stat-row`).
+
+## Character page (Task 5.4)
+- `CharacterPageView` binds to `CharacterPage.uxml` when the "character" page opens. Upgrade cards are created from `PlayerCharacterUpgrades.Definitions`, so adding an upgrade asset adds a card. Category grouping (Combat, Survival, Economy, Utility) and bulk buying can be added later around the card list without touching purchase rules.
+- Rules reused, never duplicated: `CharacterUpgrades.TryPurchase/CanPurchase/NextCost`, `WeaponController.DamageMultiplier/FireRateMultiplier/EffectiveStats`, `PlayerEquipment.BaseStats`, `CharacterLevel`.
+- The page redraws when upgrades, wallet or equipment raise `Changed`, and when a cheap signature (money, XP, health) changes while it is open.
+- Training is character-wide and not applied to robots; per-weapon upgrades will be a separate, cheaper system attached to weapon instances.

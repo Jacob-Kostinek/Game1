@@ -18,6 +18,7 @@ MonoBehaviour:
     category: 0
     iconText: CB
     shortcut: 0
+    alternateShortcut: 0
     showsArena: 1
     content: {fileID: 0}
     combatBehavior: 0
@@ -28,6 +29,7 @@ MonoBehaviour:
     category: 1
     iconText: IN
     shortcut: 23
+    alternateShortcut: 0
     showsArena: 0
     content: {fileID: 9197481963319205126, guid: 4d4e47b113c172c40871cc4b055cad28, type: 3}
     combatBehavior: 0
@@ -37,9 +39,10 @@ MonoBehaviour:
     displayName: Character
     category: 1
     iconText: CH
-    shortcut: 0
+    shortcut: 17
+    alternateShortcut: 16
     showsArena: 0
-    content: {fileID: 0}
+    content: {fileID: 9197481963319205126, guid: e5271338ccd7ed548b7ef88d7ddca18f, type: 3}
     combatBehavior: 0
     startsLocked: 0
     lockedHint: 
@@ -48,6 +51,7 @@ MonoBehaviour:
     category: 3
     iconText: RS
     shortcut: 0
+    alternateShortcut: 0
     showsArena: 0
     content: {fileID: 0}
     combatBehavior: 0
@@ -58,6 +62,7 @@ MonoBehaviour:
     category: 5
     iconText: ST
     shortcut: 0
+    alternateShortcut: 0
     showsArena: 0
     content: {fileID: 0}
     combatBehavior: 0

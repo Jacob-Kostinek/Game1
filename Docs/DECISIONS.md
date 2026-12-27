@@ -89,5 +89,10 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - The inventory page shows name, rarity, item level, overall roll quality, lock status, damage, fire rate, base DPS, bullet speed, range and sell value. Basic sorting (rarity, item level, base DPS, roll quality, sell value, recently acquired; ascending and descending) is included now; filtering, searching, bulk actions and automatic loot management come later.
 - The inventory page pauses arena combat (page default) while production keeps running.
 
+## Character page (2026-12-27)
+- Permanent character training is presented as expensive, long-term, character-wide upgrades, clearly separate from (cheaper) future per-weapon upgrades.
+- Character stats shown: level, XP, health, money, damage and fire rate multipliers, base and effective weapon DPS. Base weapon stats and effective player stats are shown separately.
+- C and B both open and close the character page. Bulk purchase options and upgrade categories are planned for later.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

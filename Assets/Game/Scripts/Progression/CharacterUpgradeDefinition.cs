@@ -16,6 +16,9 @@ namespace InfinityForge.Progression
 
         public string displayName = "Upgrade";
 
+        [Tooltip("Shown on the character page. Leave empty to use an automatic description.")]
+        [TextArea] public string description;
+
         public CharacterStat stat;
 
         [Tooltip("Cost of the first level.")]
