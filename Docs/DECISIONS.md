@@ -34,6 +34,13 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Grunt pays 10 money. First minor upgrade ~250; significant weapon upgrades 1,000+; repeatable upgrades +25% cost per level. All configurable. See BALANCING.md.
 - Developer tools are built in the Editor/development builds only (compiled out with #if and objects tagged EditorOnly).
 
+## Progression systems: character vs weapon upgrades (2026-12-26)
+- **Permanent character upgrades** (training) are character-wide, benefit every weapon the player equips, are expensive, and do NOT automatically apply to robots.
+- **Individual weapon upgrades** (later task) belong to a specific weapon instance, are cheaper (basic weapon damage upgrades start around 250), and travel with the weapon, including when it is assigned to an automated shooting robot. Their cost will scale with item level, rarity and existing upgrade level.
+- The current Pistol is only the first prototype weapon, not the player's permanent weapon.
+- Character training, weapon upgrades, marketplace, skills, talents, research, automation and arena/dimension progression are separate but interconnected systems.
+- Task 2.6 implements character training: Damage Training and Rapid Fire. Bonuses are additive within each upgrade; costs scale 25% per level.
+
 ## Permanent rule
 - No prestige, ascension, rebirth, or mandatory progression resets. Permanent long-term progression is a fundamental requirement.
 

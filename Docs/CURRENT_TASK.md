@@ -1,28 +1,29 @@
 # Current Task
 
 ## Objective
-Phase 2, Task 2.6 — A simple upgrade shop for weapon stats.
+Phase 2, Task 2.6 — Permanent character training upgrades and a temporary shop.
 
 ## Scope (only this)
-- `UpgradeDefinition` ScriptableObjects: id, name, which stat it improves, base cost, cost growth per level (default 1.25), bonus per level, optional max level.
-- Plain C# `UpgradeState` rule: current level per upgrade id, cost of next level, `TryPurchase(wallet)`.
-- Two starter upgrades (all numbers in assets, preliminary):
-  - Damage Training (minor): base cost 250, +10% pistol damage per level.
-  - Rapid Fire (significant): base cost 1,000, +10% fire rate per level.
-- `WeaponController` applies upgrade bonuses on top of the WeaponConfig values.
-- Temporary shop panel (IMGUI), toggled with the B key, listing upgrades, level, cost and a Buy button.
+- `CharacterUpgradeDefinition` assets: permanent id, name, stat, base cost, cost growth (1.25), bonus per level, max level.
+- Plain C# `CharacterUpgrades` rule: levels by id, next cost, purchase via the Wallet, additive multipliers.
+- Two upgrades (preliminary values, all in assets):
+  - Damage Training: 2,500 base cost, +5% damage per level.
+  - Rapid Fire: 5,000 base cost, +5% fire rate per level.
+- Character multipliers apply to whichever weapon is equipped (not weapon-specific).
+- Temporary shop panel (IMGUI) toggled with B.
 
 ## Out of scope
-Permanent saving of upgrade levels (2.7), inventory, loot, new weapons, final UI.
+Per-weapon upgrades (later: attached to weapon instances, cheaper, ~250 start), applying character upgrades to robots (they must NOT apply automatically), saving of upgrade levels (Task 2.7), inventory, loot, final UI.
 
 ## Acceptance criteria
-- Buying deducts money, raises the level, and increases the cost by the configured growth (250, 313, 391, ...).
-- Damage/fire rate visibly change after purchase (enemies die in fewer hits / faster fire).
-- Cannot buy without enough money; money never goes negative.
-- All costs and bonuses come from assets. No Console errors; docs updated.
+- Buying deducts money, raises the level, and the next cost follows 2,500 -> 3,125 -> 3,906 ...
+- Damage and fire rate noticeably increase after buying; cannot buy without enough money.
+- While the shop is open the player cannot move or shoot; closing it restores control.
+- All values come from assets. No Console errors; docs updated.
 
 ## Done recently
 - Task 2.5 — money (2026-12-26). See CHANGELOG.md.
 
 ## Known notes
 - Upgrade levels are not saved yet (Task 2.7).
+- Test with the F2 dev hotkey (adds 1,000 money).

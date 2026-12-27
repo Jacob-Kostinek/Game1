@@ -51,7 +51,7 @@ namespace InfinityForge.Player
         private IEnumerator RespawnRoutine()
         {
             IsRespawning = true;
-            player.InputEnabled = false;
+            player.BlockInput();
             RemainingSeconds = config.respawnDelaySeconds;
 
             while (RemainingSeconds > 0f)
@@ -67,7 +67,7 @@ namespace InfinityForge.Player
             controller.enabled = true;
 
             damageable.Health.RestoreFull();
-            player.InputEnabled = true;
+            player.UnblockInput();
             IsRespawning = false;
         }
     }

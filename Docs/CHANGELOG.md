@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Phase 2, Task 2.6: character training upgrades (code written, awaiting verification)
+- Added Progression: `CharacterStat`, `CharacterUpgradeDefinition`, `CharacterUpgrades`, `PlayerCharacterUpgrades`.
+- `WeaponController` applies character damage and fire-rate multipliers to any equipped weapon.
+- `PlayerController` input is now blocked via `BlockInput`/`UnblockInput` (replaces the `InputEnabled` setter); `PlayerDeathHandler` updated.
+- Added temporary `DebugUpgradeShop` (B key).
+
 ## 2026-12-26 — Phase 2, Task 2.5: money
 - Added `Wallet`, `PlayerWallet` (Economy), `NumberFormatter` (Utilities), `DebugMoneyLabel` (temporary UI), `DevMoneyHotkey` (F2, dev only).
 - `EnemyConfig.moneyReward` (10); `EnemyController` pays the reward to the player's wallet on death.

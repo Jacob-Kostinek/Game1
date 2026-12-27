@@ -18,8 +18,18 @@ namespace InfinityForge.Player
         private InputAction moveAction;
         private float verticalVelocity;
 
-        /// <summary>When false (for example while dead) the player ignores movement and aiming input.</summary>
-        public bool InputEnabled { get; set; } = true;
+        private int inputBlockers;
+
+        /// <summary>False while anything (death, a menu) is blocking player input.</summary>
+        public bool InputEnabled => inputBlockers == 0;
+
+        /// <summary>Blocks movement, aiming and shooting. Every call must be matched by one UnblockInput call.</summary>
+        public void BlockInput() => inputBlockers++;
+
+        public void UnblockInput()
+        {
+            if (inputBlockers > 0) inputBlockers--;
+        }
 
         /// <summary>Direction the player is aiming (flat, normalized). Other systems (weapons) will read this later.</summary>
         public Vector3 AimDirection { get; private set; } = Vector3.forward;

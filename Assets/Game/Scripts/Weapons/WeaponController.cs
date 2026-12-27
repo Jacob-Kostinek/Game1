@@ -1,4 +1,5 @@
 using InfinityForge.Player;
+using InfinityForge.Progression;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,10 +18,12 @@ namespace InfinityForge.Weapons
 
         private readonly FireRateLimiter limiter = new FireRateLimiter();
         private PlayerController player;
+        private PlayerCharacterUpgrades characterUpgrades;
 
         private void Awake()
         {
             player = GetComponent<PlayerController>();
+            characterUpgrades = GetComponent<PlayerCharacterUpgrades>(); // optional
 
             if (weapon == null) Debug.LogError("WeaponController: no WeaponConfig assigned.", this);
             else if (weapon.bulletPrefab == null) Debug.LogError("WeaponController: the weapon has no bullet prefab.", this);
@@ -33,9 +36,17 @@ namespace InfinityForge.Weapons
             Mouse mouse = Mouse.current;
             bool triggerHeld = player.InputEnabled && mouse != null && mouse.leftButton.isPressed;
 
-            int shots = limiter.Tick(Time.deltaTime, triggerHeld, weapon.shotsPerSecond);
+            // Permanent character upgrades apply on top of whatever weapon is equipped.
+            float shotsPerSecond = weapon.shotsPerSecond * (float)FireRateMultiplier;
+            int shots = limiter.Tick(Time.deltaTime, triggerHeld, shotsPerSecond);
             for (int i = 0; i < shots; i++) Fire();
         }
+
+        private double DamageMultiplier =>
+            characterUpgrades != null ? characterUpgrades.State.GetMultiplier(CharacterStat.Damage) : 1d;
+
+        private double FireRateMultiplier =>
+            characterUpgrades != null ? characterUpgrades.State.GetMultiplier(CharacterStat.FireRate) : 1d;
 
         private void Fire()
         {
@@ -43,7 +54,7 @@ namespace InfinityForge.Weapons
             Vector3 position = transform.position + direction * muzzleDistance;
 
             Bullet bullet = Instantiate(weapon.bulletPrefab, position, Quaternion.LookRotation(direction));
-            bullet.Launch(direction, weapon.bulletSpeed, weapon.damage, weapon.range, transform);
+            bullet.Launch(direction, weapon.bulletSpeed, weapon.damage * DamageMultiplier, weapon.range, transform);
         }
     }
 }
