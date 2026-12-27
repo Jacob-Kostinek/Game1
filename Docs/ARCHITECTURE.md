@@ -50,3 +50,11 @@ See Assets/Game/ (Scripts by system, Scenes, Prefabs, Data, Models, Materials, T
 - Input: Input System, actions created in code for now (WASD/arrows, mouse position).
 - Scenes: `Bootstrap` (build index 0), `Arena` (index 1).
 Everything else in this document is still planned.
+
+## Weapon data (Task 4.1)
+- `WeaponDefinition` (ScriptableObject, permanent string id) is the template of a weapon type. `WeaponInstance` is one generated weapon (GUID id, definition id, rarity, item level, rolled damage and shots/s, roll qualities). Instances are immutable: rolled values stay permanently attached to the weapon.
+- `WeaponGenerator` (plain C#) = definition base x item level multiplier x rarity roll multiplier. Randomness comes from `IRandomSource` so it can be tested with a fixed seed.
+- Rarity and item level are independent. Item level scales exponentially (damage x1.10 per level, fire rate x1.01 per level); rarity only adds a bounded roll multiplier. Adjacent rarity roll ranges overlap. The config warns if they do not.
+- Character training and future per-weapon upgrades are applied on top of the rolled values and never modify the instance's rolls. `WeaponConfig` (old prototype pistol) stays in use until Task 4.3 replaces it with equipped instances.
+- Future extension points (not built): more rolled stats (crit, magazine, reload, elemental), upgrade level, special attributes, lock flag, robot assignment, arena loot tables (they will choose rarity weights/item levels and call the generator).
+- `WeaponInstance` has one constructor with matching parameter names so Newtonsoft can load it in Task 4.5.

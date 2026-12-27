@@ -852,6 +852,7 @@ GameObject:
   - component: {fileID: 1185700340}
   - component: {fileID: 1185700342}
   - component: {fileID: 1185700343}
+  - component: {fileID: 1185700344}
   m_Layer: 0
   m_Name: DevTools
   m_TagString: EditorOnly
@@ -912,6 +913,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevXpHotkey
   xpPerPress: 1000000
+--- !u!114 &1185700344
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185700339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3179b9ed72665714d8f0b6dcbb644956, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevWeaponHotkeys
+  generationConfig: {fileID: 11400000, guid: b33235c88e3ec38498056042f366f3ed, type: 2}
+  definitions:
+  - {fileID: 11400000, guid: 84770c3492f830e4faf43d0b32c23553, type: 2}
+  - {fileID: 11400000, guid: 8d64c26115b014b4eaef6b612f7abf01, type: 2}
+  - {fileID: 11400000, guid: 2ece0ab4821403049aea1e008e7e268b, type: 2}
+  testItemLevel: 1
+  forceRarity: 0
+  forcedRarity: 4
+  simulationRolls: 100000
+  bigSimulationRolls: 1000000
 --- !u!1 &1215125363
 GameObject:
   m_ObjectHideFlags: 0

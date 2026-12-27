@@ -37,3 +37,22 @@ Supersedes the earlier 250 / 1,000 placeholder, which now belongs to future per-
 
 ## Future
 Economy simulation tools to estimate progression time and find imbalances.
+
+## Weapon rarity and item level (Task 4.1, preliminary)
+Rolled stat = definition base x item level multiplier x rarity roll multiplier. Everything is in `WeaponGenerationConfig`.
+
+| Rarity | Drop weight (%) | Roll multiplier range |
+|---|---:|---|
+| Common | 60 | 0.80 - 1.00 |
+| Uncommon | 25 | 0.90 - 1.15 |
+| Rare | 10 | 1.00 - 1.30 |
+| Epic | 4 | 1.15 - 1.50 |
+| Legendary | 0.9 | 1.30 - 1.75 |
+| Mythic | 0.099 | 1.50 - 2.10 |
+| Divine | 0.001 | 1.75 - 2.60 |
+
+- Item level: damage x1.10 per level above 1; fire rate x1.01 per level. Fire rate roll strength 0.25 (fire rate varies a quarter as much as damage).
+- Rule: a Common at item level 10 (damage x2.36, worst roll 0.80 = x1.89) beats a Legendary at item level 1 (best roll x1.75). Keep it that way when tuning.
+- Rule: a good roll of one rarity can beat a bad roll of the next (ranges overlap).
+- Starter weapon values to try: Pistol 10 dmg / 4 per s, SMG 5 / 10, Assault Rifle 14 / 6. Pistol is the only weapon the player starts with.
+- Drop weights apply when an equipment drop happens; actual drop chance per kill comes in Task 4.2 and later arena loot tables. Required progression must not depend on very rare drops (design doc: consider deterministic fragments/crafting).

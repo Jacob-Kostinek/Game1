@@ -1,0 +1,68 @@
+using System;
+using InfinityForge.Utilities;
+
+namespace InfinityForge.Weapons
+{
+    /// <summary>
+    /// Plain C# generator for weapon instances. All balance numbers come from WeaponGenerationConfig,
+    /// all randomness from the injected IRandomSource.
+    /// Rolled value = definition base * item level multiplier * rarity roll multiplier.
+    /// </summary>
+    public sealed class WeaponGenerator
+    {
+        private readonly WeaponGenerationConfig config;
+        private readonly IRandomSource random;
+
+        public WeaponGenerator(WeaponGenerationConfig config, IRandomSource random)
+        {
+            this.config = config ?? throw new ArgumentNullException(nameof(config));
+            this.random = random ?? throw new ArgumentNullException(nameof(random));
+        }
+
+        /// <summary>Picks a rarity using the configured drop weights.</summary>
+        public Rarity RollRarity()
+        {
+            double total = config.TotalDropWeight();
+            if (total <= 0d) throw new InvalidOperationException("All rarity drop weights are zero.");
+
+            double pick = random.NextDouble() * total;
+            RarityTier last = null;
+            for (int i = 0; i < config.tiers.Count; i++)
+            {
+                RarityTier tier = config.tiers[i];
+                if (tier.dropWeight <= 0d) continue;
+                last = tier;
+                pick -= tier.dropWeight;
+                if (pick < 0d) return tier.rarity;
+            }
+            return last.rarity; // only reached through floating point rounding
+        }
+
+        public WeaponInstance GenerateRandom(WeaponDefinition definition, int itemLevel)
+            => Generate(definition, RollRarity(), itemLevel);
+
+        public WeaponInstance Generate(WeaponDefinition definition, Rarity rarity, int itemLevel)
+        {
+            if (definition == null) throw new ArgumentNullException(nameof(definition));
+
+            int level = config.ClampItemLevel(itemLevel);
+            RarityTier tier = config.GetTier(rarity);
+
+            double damageQuality = random.NextDouble();
+            double fireRateQuality = random.NextDouble();
+
+            double damageRoll = Lerp(tier.minRollMultiplier, tier.maxRollMultiplier, damageQuality);
+            double fireRateRawRoll = Lerp(tier.minRollMultiplier, tier.maxRollMultiplier, fireRateQuality);
+            double fireRateRoll = Math.Max(0.1d, 1d + (fireRateRawRoll - 1d) * config.fireRateRollStrength);
+
+            double damage = definition.baseDamage * config.DamageLevelMultiplier(level) * damageRoll;
+            double shotsPerSecond = definition.baseShotsPerSecond * config.FireRateLevelMultiplier(level) * fireRateRoll;
+
+            return new WeaponInstance(
+                Guid.NewGuid().ToString("N"), definition.id, rarity, level,
+                damage, shotsPerSecond, damageQuality, fireRateQuality);
+        }
+
+        private static double Lerp(double a, double b, double t) => a + (b - a) * t;
+    }
+}

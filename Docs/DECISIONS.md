@@ -50,5 +50,13 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Manual vs automated farming balance (first clears and exclusive drops stay manual).
 - Game name.
 
+## Weapons and loot (2026-12-26)
+- Rarity and item level are separate progression factors. Item level is the main power driver (exponential), rarity adds a smaller bounded multiplier. A high level Common from an advanced arena can outperform a low level Legendary.
+- Roll ranges of adjacent rarities overlap.
+- Rolled stats are permanently attached to the weapon instance and stay separate from character bonuses and future per-weapon upgrades.
+- The player starts with only the basic Pistol. SMG and Assault Rifle come from drops or the marketplace later.
+- Initial weapon types: Pistol, SMG, Assault Rifle. More added later.
+- Bulk rarity simulation (100k / 1M rolls) is a dev tool, to verify rare drop rates.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

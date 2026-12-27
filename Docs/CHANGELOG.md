@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Phase 4, Task 4.1: weapon data foundation (code written, awaiting verification)
+- Added Weapons: `Rarity` (7 tiers, permanent ints), `WeaponCategory`, `WeaponDefinition` (ScriptableObject per weapon type), `WeaponGenerationConfig` (rarity table: drop weights, roll ranges, colors; item level growth), `WeaponInstance` (immutable rolled weapon with GUID), `WeaponGenerator` (plain C#, injectable `IRandomSource`).
+- Added Utilities: `IRandomSource`, `SystemRandomSource`.
+- Dev-only: `DevWeaponHotkeys` (F4 one weapon; F6 100k rarity rolls; Shift+F6 1M) and `RarityRollSimulator` (summary only, no instances).
+- No gameplay change: combat still uses the existing Pistol WeaponConfig. No drops, inventory or equipping yet.
+
 ## 2026-12-26 — Phase 3, Task 3.1: character XP and levels
 - Added Progression: `ILevelCurve`, `LevelCurveConfig` (baseXp 100, growth 1.12, max level 100 — preliminary), `CharacterLevel` (plain C#; total XP is saved, level derived), `PlayerCharacterLevel`.
 - `EnemyConfig.xpReward` (Grunt 5); `EnemyController` grants XP on death.
