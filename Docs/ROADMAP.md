@@ -12,10 +12,15 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 2.5 Money rewards and a basic money display
   - [x] 2.6 Permanent character training upgrades (Damage Training, Rapid Fire) and a temporary shop
   - [x] 2.7 Basic saving (versioned JSON)
-- [~] Phase 3 — Economy and saving
+- [x] Phase 3 — Economy and saving (completed 2026-12-26)
   - [x] Money, enemy rewards, purchasing, character training upgrades, persistent save data (done during Phase 2 tasks 2.5-2.7)
-  - [~] 3.1 Basic character experience and levels (XP from kills, level curve in a config asset)
+  - [x] 3.1 Basic character experience and levels (XP from kills, level curve in a config asset)
 - [ ] Phase 4 — Inventory, equipment, and loot
+  - [ ] 4.1 Weapon definitions and weapon instances (id, rarity, item level, rolled stats); three starter weapon types
+  - [ ] 4.2 Loot: enemy drop tables, rarity rolls, world pickups, simple inventory list
+  - [ ] 4.3 Equipping a weapon (primary slot) so the player's shooting uses the equipped instance
+  - [ ] 4.4 Selling items for money; item locking
+  - [ ] 4.5 Saving inventory and equipped items
 - [ ] Phase 5 — Hybrid interface
 - [ ] Phase 6 — Automated shooting range
 - [ ] Phase 7 — Character progression

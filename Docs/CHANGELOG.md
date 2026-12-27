@@ -1,10 +1,11 @@
 # Changelog
 
-## 2026-12-26 — Phase 3, Task 3.1: character XP and levels (code written, awaiting verification)
+## 2026-12-26 — Phase 3, Task 3.1: character XP and levels
 - Added Progression: `ILevelCurve`, `LevelCurveConfig` (baseXp 100, growth 1.12, max level 100 — preliminary), `CharacterLevel` (plain C#; total XP is saved, level derived), `PlayerCharacterLevel`.
 - `EnemyConfig.xpReward` (Grunt 5); `EnemyController` grants XP on death.
 - `SaveData.totalXp` added (save version stays 1; older saves load with 0 XP). `GameSaveController` saves/loads it.
 - Added temporary `DebugLevelLabel` and dev-only `DevXpHotkey` (F3).
+- Assets: LevelCurveConfig; Player has PlayerCharacterLevel + DebugLevelLabel; Grunt xpReward 5. Verified by the game director (XP, levels and save/load work).
 
 ## 2026-12-26 — Phase 2, Task 2.7: saving
 - Added `com.unity.nuget.newtonsoft-json` 3.2.1 to Packages/manifest.json.
