@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-27 — Phase 6, Task 6.1: production simulation core (code written, awaiting verification)
+## 2026-12-27 — Phase 6, Task 6.1: production simulation core (done, verified)
 - `Scripts/Automation`: `TargetDefinition` (id, name, health, reward, respawn, unlock cost) and `TargetCatalog` (asset; "Add Default Targets" creates Paper 50 hp / 2 / 2 s / free, Wooden 250 / 15 / 3 s / 10,000, Steel 1,000 / 100 / 5 s / 50,000).
 - `ProductionCalculator`: expected-value production of one robot on one target: whole hits to kill (ceil, with a floating point guard), overkill, shots fired = hits / accuracy, time to kill = shots / fire rate, cycle = time to kill + respawn, money per second = reward / cycle. `ProductionResult` (with `MoneyOver(seconds)`, linear in time so online and offline use the same rate), `ProductionModifiers` (hook for facility upgrades, robot bonuses, weapon upgrades; default changes nothing; character training is not part of it), `TargetRanking` (best target for a weapon and robot).
 - Dev tools: `ProductionSelfTest` (43 checks against hand-computed values, runs when play starts and on Ctrl+F8), `DevRangeHotkeys` (F8 table for the equipped weapon, Shift+F8 benchmark of all weapons, rarities and item levels).
