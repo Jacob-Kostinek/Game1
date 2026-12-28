@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89aeb45f2cba07d4bbefd82234f8d218, type: 3}
+  m_Name: Dim_Wasteland
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.StyleLab.VisualProfile
+  displayName: Wasteland (Industrial Weathered)
+  style: 10
+  ground: {r: 0.45, g: 0.36, b: 0.27, a: 1}
+  primary: {r: 0.55, g: 0.3, b: 0.18, a: 1}
+  secondary: {r: 0.38, g: 0.37, b: 0.36, a: 1}
+  accent: {r: 0.8, g: 0.5, b: 0.2, a: 1}
+  emissive: {r: 1, g: 0.6, b: 0.2, a: 1}
+  keyLightColor: {r: 1, g: 0.8, b: 0.6, a: 1}
+  keyLightIntensity: 1
+  keyLightEuler: {x: 35, y: -50, z: 0}
+  ambientColor: {r: 0.45, g: 0.4, b: 0.36, a: 1}
+  backgroundColor: {r: 0.72, g: 0.6, b: 0.48, a: 1}
+  fog: 1
+  fogColor: {r: 0.7, g: 0.6, b: 0.48, a: 1}
+  fogDensity: 0.014
+  faceting: 1
+  toonBands: 0
+  rimStrength: 0.2
+  emissionScale: 1
+  additionalLightStrength: 0.8
+  outlineWidth: 1
+  outlineStrength: 0
+  specialOutlineStrength: 1
+  smoothCharacters: 1
+  environmentEffectIntensity: 1
+  bloomIntensity: 0.1
+  vignetteIntensity: 0.18

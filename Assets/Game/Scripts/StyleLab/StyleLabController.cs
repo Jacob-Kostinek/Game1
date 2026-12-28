@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace InfinityForge.StyleLab
 {
     /// <summary>
-    /// Style Lab scene controller (Task V1.1). Keys: 1/2/3 = Faceted Clean / Industrial Moody / Toon Bold,
+    /// Style Lab scene controller (Task V1.1). Keys: 1/2/3/4 = Faceted Clean / Industrial Moody / Toon Bold / Faceted Natural,
     /// 0 = plain (no profile). Also carries the labels that the capture tool and performance recorder put in
     /// file names/metadata. Exists only in the Style Lab scene; never touches gameplay or saves.
     /// </summary>
@@ -33,6 +33,13 @@ namespace InfinityForge.StyleLab
             }
         }
 
+        /// <summary>Lets the lab stage put environment / preset / camera into capture file names.</summary>
+        public void SetLabels(string scenarioLabel, string cameraLabel)
+        {
+            scenario = scenarioLabel;
+            cameraPreset = cameraLabel;
+        }
+
         public void Configure(VisualProfile[] lab, ProfileApplier profileApplier)
         {
             profiles = lab;
@@ -52,6 +59,7 @@ namespace InfinityForge.StyleLab
             if (k.digit1Key.wasPressedThisFrame) SetStyle(1);
             if (k.digit2Key.wasPressedThisFrame) SetStyle(2);
             if (k.digit3Key.wasPressedThisFrame) SetStyle(3);
+            if (k.digit4Key.wasPressedThisFrame) SetStyle(4);
         }
 
         public void SetStyle(int index)
@@ -70,7 +78,7 @@ namespace InfinityForge.StyleLab
         private void OnGUI()
         {
             GUI.Label(new Rect(10, Screen.height - 28, 700, 24),
-                "Style Lab - [0] plain  [1] Faceted Clean  [2] Industrial Moody  [3] Toon Bold   |   active: " + StyleName);
+                "Style Lab - [0] plain  [1] Faceted Clean  [2] Industrial Moody  [3] Toon Bold  [4] Faceted Natural   |   active: " + StyleName);
         }
     }
 }

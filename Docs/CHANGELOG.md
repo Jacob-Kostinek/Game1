@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-27 - Faceted Natural + V1.3 UI boards and palette boards (implemented, untested in Unity)
+- Faceted Natural (profile 4): `_IF_SMOOTH` local keyword + `_IF_SmoothCharacters`, `_Special` outline flag + `_IF_OutlineSpecialStrength`; new `VisualProfile` fields (`smoothCharacters`, `specialOutlineStrength`, `environmentEffectIntensity`); selected-target special outline in the lab; tracers/flashes toned down; Industrial Moody bloom 0.5; style keys 0-4, environment 5/6, camera 7/8/9; menu "Reset visual profiles A-D to defaults".
+- V1.3 UI boards (`Scripts/StyleLab/UIBoards/`): `BoardTheme` (P1/P2 palettes, font pairings, contrast math), `IconLibrary` (original icons, Painter2D + SVG export), `BoardKit`, `BoardPages` (components, icons, fonts, cards, Inventory and Shooting Range mockups with mock data), `UIBoardsStage` (keys, side-by-side, frame sizes, UI capture). Menus: Build UI boards scene, Export icon SVGs.
+- V1.3 palette boards: `PaletteBoards.cs` (9 boards, per-board VisualProfile assets in Data/Visual/Dimensions, particles, swatch overlay) and menu "Build palette boards scene".
+- Docs: STYLE_LAB, new VISUAL_DIRECTION, DECISIONS, ROADMAP, ARCHITECTURE, CURRENT_TASK, ASSET_LICENSES (fonts pending), PERFORMANCE_BASELINE. No gameplay, economy, save or production UI changed.
+
+## 2026-12-27 - V1.2 Style Lab content (implemented, untested in Unity)
+- Added runtime-built Style Lab content in `Scripts/StyleLab/`: `LabBuild` (meshes/materials/parts), `LabModels` (Player, Swarmer, Brute, Spitter, Pistol, SMG, Assault Rifle with cosmetic animation), `LabEnvironments` (Grassland, Facility), `LabEffects` (pooled muzzle flash, tracers, spit, hit sparks, death bursts, IMGUI mock damage numbers), `LabLoot` (7 rarity loot visuals), `LabSimulation` (deterministic fixed-step mock combat, presets, showcase and inspect pedestal), `StyleLabStage` (environment/preset/camera control and lab panel).
+- `InfinityForge/Stylized` now supports point and spot lights (`_IF_AddLightStrength`, profile field `additionalLightStrength`); emission is a multi_compile variant for runtime-created materials.
+- `ProfileApplier`: environment base look + "same lighting for all styles" option; `StyleLabController.SetLabels`; baseline reports include the lab load.
+- Builder menu is now "Build Style Lab scene (V1.2)" and also creates three shader reference materials in Assets/Game/Materials/StyleLab.
+- Docs: STYLE_LAB, PERFORMANCE_BASELINE (dev PC specs, measurement plan), DECISIONS, ROADMAP, ARCHITECTURE. No gameplay, economy, save or existing asset changed.
+
 ## 2026-12-27 - V1.1 Visual foundation (implemented, untested in Unity)
 - Added `Scripts/StyleLab/`: `VisualProfile`, `VisualIntensity`, `ProfileApplier`, `StyleMaterialFactory`, `StyleLabController`, `DevVisualTools` (performance overlay + 30 s baseline recorder), `CaptureTool` (PNG capture 1920x1080 / 1280x720).
 - Added shaders `InfinityForge/Stylized` and `InfinityForge/Outline` (Assets/Game/Shaders/Stylized) derived from URP 17.7 Simple Lit, with URP Lit fallback in code.

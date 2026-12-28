@@ -111,7 +111,11 @@ void InitializeInputData(Varyings input, half3 normalTS, out InputData inputData
     inputData.normalWS = NormalizeNormalPerPixel(inputData.normalWS, UseNormalMap());
 
     // IF EDIT 2: faceted (flat-shaded) look from screen-space derivatives, switched by the Visual Profile.
+    #if defined(_IF_SMOOTH)
+    if (_IF_Faceting > 0.5 && _IF_SmoothCharacters < 0.5)
+    #else
     if (_IF_Faceting > 0.5)
+    #endif
     {
         half3 facetNormal = IFFacetNormal(input.positionWS);
         inputData.normalWS = dot(facetNormal, inputData.normalWS) < 0 ? -facetNormal : facetNormal;

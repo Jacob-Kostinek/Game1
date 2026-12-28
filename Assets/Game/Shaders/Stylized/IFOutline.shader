@@ -10,6 +10,7 @@ Shader "InfinityForge/Outline"
     {
         _OutlineColor("Outline Color", Color) = (0, 0, 0, 1)
         _OutlineWidth("Outline Width (object units)", Range(0, 0.1)) = 0.02
+        [Toggle] _Special("Special role (selected / interactable / important)", Float) = 0
     }
 
     SubShader
@@ -35,10 +36,12 @@ Shader "InfinityForge/Outline"
             CBUFFER_START(UnityPerMaterial)
                 half4 _OutlineColor;
                 float _OutlineWidth;
+                float _Special;
             CBUFFER_END
 
             float _IF_OutlineWidth;     // global: width multiplier from the profile
-            float _IF_OutlineStrength;  // global: 0 = hidden, 1 = full
+            float _IF_OutlineStrength;         // global: ordinary outlines (0 = hidden, 1 = full)
+            float _IF_OutlineSpecialStrength;  // global: special-role outlines (selected, interactable, important loot)
 
             struct Attributes
             {
@@ -59,17 +62,19 @@ Shader "InfinityForge/Outline"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
+                float strength = lerp(_IF_OutlineStrength, _IF_OutlineSpecialStrength, saturate(_Special));
                 float width = _OutlineWidth * _IF_OutlineWidth;
                 float3 posOS = input.positionOS.xyz + normalize(input.normalOS) * width;
                 output.positionCS = TransformObjectToHClip(posOS);
-                if (_IF_OutlineStrength <= 0.001)
+                if (strength <= 0.001)
                     output.positionCS = float4(0, 0, 0, 0); // degenerate -> nothing drawn
                 return output;
             }
 
             half4 frag(Varyings input) : SV_Target
             {
-                return half4(_OutlineColor.rgb * (half)saturate(_IF_OutlineStrength), 1);
+                float strength = lerp(_IF_OutlineStrength, _IF_OutlineSpecialStrength, saturate(_Special));
+                return half4(_OutlineColor.rgb * (half)saturate(strength), 1);
             }
             ENDHLSL
         }

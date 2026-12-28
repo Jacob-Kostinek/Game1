@@ -3,18 +3,38 @@
 STATUS: **NOT MEASURED YET.** No number below exists until the director runs the recorder (Shift+Home). Nothing may be quoted from this file as a result before then.
 
 ## Targets (preliminary, director 2026-12-27)
-1920x1080 primary, 1280x720 minimum, stable 60 FPS; min GTX 1050 Ti class, recommended GTX 1660 class; 8 GB min / 16 GB recommended RAM. 60-enemy swarm must be supportable.
+1920x1080 at a stable 60 FPS (support higher refresh rates where practical); 1280x720 minimum resolution; preliminary minimum GPU GTX 1050 Ti equivalent; preliminary recommended GPU GTX 1660 equivalent; minimum RAM 8 GB (16 GB recommended). A 60-enemy swarm must be supportable. These are not final Steam requirements.
 
-## Dev PC
-(director to provide: CPU, GPU, RAM, OS)
+## Dev PC (director, 2026-12-27)
+- CPU: Intel Core i7-14650HX
+- GPU: NVIDIA GeForce RTX 5060 Laptop GPU
+- RAM: 16 GB
+- OS: Windows
+This laptop is **significantly more powerful than the preliminary minimum and recommended targets**. Results measured here do NOT represent a GTX 1050 Ti or GTX 1660 class machine, and the system requirements stay PRELIMINARY until the project has been measured on weaker hardware.
 
 ## How to measure
 1. Prefer a Development Build; the Editor adds overhead (note which you used).
 2. Player Settings > Other Settings > enable "Frame Timing Stats" for GPU/CPU time.
-3. Scenarios: (a) Arena idle; (b) Arena with ~60 enemies (temporarily raise Max Alive in `Data/EnemySpawnerConfig.asset`, do NOT commit); (c) Shooting Range > Range View with 10 lanes; (d) Style Lab per style (1/2/3).
+3. Scenarios: (a) Arena idle; (b) Arena with ~60 enemies (temporarily raise Max Alive in `Data/EnemySpawnerConfig.asset`, do NOT commit); (c) Shooting Range > Range View with 10 lanes; (d) Style Lab (V1.2): for each environment (Grassland, Facility), each load preset (Light, Normal, Heavy, Extreme, Stress) and each style (1/2/3). In the lab use the panel button "Reset + settle 3 s + freeze" only for screenshots; for performance recordings leave the simulation RUNNING so effects, AI and animation are measured.
 4. Press Shift+Home, wait ~32 s; the report is written to `StyleLab/Baselines/`.
 
 ## Results
 | Date | Scenario | Build | Style | Avg ms | p99 ms | CPU ms | GPU ms | Draw calls | Report file |
 |---|---|---|---|---|---|---|---|---|---|
 | (none) | | | | | | | | | |
+
+## V1.2 measurement plan (requested from the director)
+Run these in a Development Build if possible (Editor numbers are indicative only), 1920x1080, VSync as you normally play, and send the `.md` reports (they include the lab load, style, environment and hardware):
+1. Grassland and Facility, preset **Heavy** (60 enemies), styles A, B and C: 6 reports.
+2. Facility, preset **Extreme**, style B (worst expected case: dark scene with point/spot lights + bloom): 1 report.
+3. Either environment, preset **Stress**, style A: 1 report (finds the breaking point, not a target).
+4. Optional: the same Heavy runs at 1280x720.
+Also note the pool-cap line in each report ("dropped spawns"): if it is above 0 the effect caps were hit, which is expected in Extreme/Stress.
+Damage numbers in the lab are drawn with IMGUI, so their CPU cost is an UPPER BOUND compared with the final implementation. Point/spot lights are only used in the Facility.
+
+
+## V1.3 additions (nothing measured yet)
+Outstanding measurements (unverified; NO numbers exist): the V1.2 plan above, plus
+- Faceted Natural (key 4) vs Plain (0) and Faceted Clean (1): Grassland and Facility, preset Heavy, one 30 s baseline each (Shift+Home).
+- Palette boards: Home overlay screenshot for Inferno, Cyberworld and Automation Facility (point lights + bloom are the expected worst cases) and one 30 s baseline for Cyberworld.
+- UI boards: Home overlay with the Inventory (120 cards) and Shooting Range (80 robots + 60 weapon cards) pages at 1920x1080 and 1280x720; note any hitch when switching palettes (the whole page is rebuilt on each switch, so that hitch is not representative of final UI).

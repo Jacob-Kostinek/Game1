@@ -304,6 +304,8 @@ namespace InfinityForge.StyleLab
                 md.Append("- Total used memory at end: ").Append(Read(usedMemory) / (1024 * 1024)).Append(" MB; GC used: ").Append(Read(gcMemory) / (1024 * 1024)).Append(" MB\n\n");
                 md.Append("## Objects at end of recording\n");
                 md.Append("- Enemies ").Append(enemyCount).Append(", pickups ").Append(pickupCount).Append(", bullets ").Append(bulletCount).Append('\n');
+                StyleLabStage stage = FindAnyObjectByType<StyleLabStage>();
+                if (stage != null) md.Append("\n## Style Lab load\n").Append(stage.DescribeLoad());
 
                 File.WriteAllText(Path.Combine(folder, baseName + ".md"), md.ToString());
 

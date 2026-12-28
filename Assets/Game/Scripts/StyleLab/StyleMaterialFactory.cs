@@ -13,7 +13,7 @@ namespace InfinityForge.StyleLab
         public const string OutlineShaderName = "InfinityForge/Outline";
         public const string FallbackShaderName = "Universal Render Pipeline/Lit";
 
-        public static Material CreateLit(string name, Color baseColor, Color emission, float rim)
+        public static Material CreateLit(string name, Color baseColor, Color emission, float rim, bool smooth = false)
         {
             Shader shader = Shader.Find(StylizedShaderName);
             if (shader != null && shader.isSupported)
@@ -22,18 +22,20 @@ namespace InfinityForge.StyleLab
                 m.SetColor("_BaseColor", baseColor);
                 m.SetColor("_SpecColor", new Color(1f, 1f, 1f, rim));
                 SetEmission(m, emission);
+                if (smooth) m.EnableKeyword("_IF_SMOOTH");
                 return m;
             }
             return CreateFallback(name, baseColor, emission);
         }
 
-        public static Material CreateOutline(string name, Color color, float width)
+        public static Material CreateOutline(string name, Color color, float width, bool special = false)
         {
             Shader shader = Shader.Find(OutlineShaderName);
             if (shader == null || !shader.isSupported) return null; // outline is optional
             Material m = new Material(shader) { name = name };
             m.SetColor("_OutlineColor", color);
             m.SetFloat("_OutlineWidth", width);
+            m.SetFloat("_Special", special ? 1f : 0f);
             return m;
         }
 

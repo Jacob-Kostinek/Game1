@@ -39,9 +39,10 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 6.8 Visual shooting range (Range View tab)
   - [x] Phase 6 regression check (Docs/PHASE6_REGRESSION.md, confirmed by the director 2026-12-27)
 - [ ] Visual development milestone (APPROVED 2026-12-27, Docs/VISUAL_MILESTONE_PROPOSAL.md; V1 scope Docs/V1_PROPOSAL.md approved) (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.
-  - [ ] V1.1 Foundation: perf overlay + baseline recorder, capture tool + contact sheets, Visual Profiles, Stylized/Outline shaders, Style Lab shell (IMPLEMENTED 2026-12-27, awaiting the director's Editor test)
-  - [ ] V1.2 Style Lab content: Grassland + Facility test environments, placeholder characters, swarm/projectile/loot stress tests, additional lights
-  - [ ] V1.3 UI boards, icons, fonts, P1/P2 palettes, rarity readability
+  - [x] V1.1 Foundation: perf overlay + baseline recorder, capture tool + contact sheets, Visual Profiles, Stylized/Outline shaders, Style Lab shell (confirmed done by the director 2026-12-27)
+  - [ ] V1.2 Style Lab content: Grassland + Facility test environments, placeholder characters/weapons/effects, stress presets, point/spot lights (IMPLEMENTED 2026-12-27, awaiting the director's Editor test, screenshots and performance reports)
+  - [x] Faceted Natural profile experiment (IMPLEMENTED 2026-12-27, awaiting visual comparison)
+  - [ ] V1.3 UI boards, icons, fonts, P1/P2 palettes, rarity readability, dimension palette boards (IMPLEMENTED 2026-12-27, awaiting compile, fonts, screenshots)
   - [ ] V1.4 Camera Lab (five presets)
   - [ ] V1.5 Final style guide after director approval
   - [ ] V2-V8 as in Docs/VISUAL_MILESTONE_PROPOSAL.md

@@ -7,7 +7,10 @@ namespace InfinityForge.StyleLab
     {
         FacetedClean = 1,
         IndustrialMoody = 2,
-        ToonBold = 3
+        ToonBold = 3,
+        FacetedNatural = 4,
+        // Dimension / facility profiles (V1.3 palette boards) use Custom
+        Custom = 10
     }
 
     /// <summary>
@@ -48,10 +51,19 @@ namespace InfinityForge.StyleLab
         [Range(0, 6)] public int toonBands = 0;
         [Range(0f, 2f)] public float rimStrength = 0.4f;
         [Range(0f, 4f)] public float emissionScale = 1f;
+        [Tooltip("Strength of point/spot lights in InfinityForge/Stylized. 0 = main light + ambient only (cheapest).")]
+        [Range(0f, 2f)] public float additionalLightStrength = 1f;
 
         [Header("Outline (InfinityForge/Outline)")]
         [Range(0f, 3f)] public float outlineWidth = 1f;
+        [Tooltip("Ordinary characters/enemies/objects. Faceted Natural keeps this at 0.")]
         [Range(0f, 1f)] public float outlineStrength = 0f;
+        [Tooltip("Reserved roles only: selected object, interactable, important loot.")]
+        [Range(0f, 1f)] public float specialOutlineStrength = 1f;
+        [Tooltip("Characters/weapons (materials with _IF_SMOOTH) keep natural smooth shading while the environment stays faceted.")]
+        public bool smoothCharacters = false;
+        [Tooltip("Multiplier for environmental particles and ambient effects (snow, embers, dust...).")]
+        [Range(0f, 1f)] public float environmentEffectIntensity = 1f;
 
         [Header("Post-processing (runtime volume)")]
         [Range(0f, 3f)] public float bloomIntensity = 0.3f;

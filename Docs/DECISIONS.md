@@ -211,3 +211,23 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - `InfinityForge/Stylized` is URP 17.7 "Simple Lit" (Unity Companion License, shipped with the package) with three marked edits (full include paths, faceted normals, stylized lighting). ShadowCaster/DepthOnly/DepthNormals passes are URP's own. Main light + ambient only in V1.1 (no additional point/spot lights yet).
 - No existing gameplay material is switched to the new shaders in V1.1.
 - Dev tooling (perf overlay, baseline recorder, capture) starts itself in any scene but only in the Editor and development builds (`#if UNITY_EDITOR || DEBUG`).
+
+
+## V1.2 decisions (director approval 2026-12-27)
+- Environments: Grassland and Facility, same art style but distinct identities; test environments only, not arenas. Characters: Player, Swarmer, Brute, Spitter as preliminary procedural models (silhouette first, readable at the 16.6 m gameplay distance). Weapons: Pistol, SMG, Assault Rifle. Effects: muzzle flash, tracer, hit spark, death burst, loot beam, mock damage numbers. All seven rarities shown in both environments.
+- Stress presets Light/Normal/Heavy/Extreme/Stress (10-300 enemies, 25-600 projectiles, 10-200 loot) are testing scenarios, not gameplay requirements; effects are pooled and capped; no visual effect is allowed to sacrifice performance just to show everything.
+- Point and spot lights added to InfinityForge/Stylized (profile field Additional Light Strength; 0 = main light + ambient only); URP Lit fallback kept.
+- Fair comparison: seeded RNG, fixed 60 Hz sim step, Reset/settle/freeze; "same lighting for all styles" default ON.
+- All V1.2 content isolated from the playable game; existing gameplay models are not replaced.
+- Dev PC recorded (i7-14650HX, RTX 5060 Laptop, 16 GB, Windows) as far stronger than the preliminary minimums; system requirements stay preliminary until weaker hardware is tested.
+- Damage numbers in the lab use IMGUI (upper-bound CPU cost); the real implementation comes in V5.
+
+
+## 2026-12-27 - Faceted Natural and V1.3 decisions
+- **Faceted Natural is a profile, not a shader** (keyword `_IF_SMOOTH` + `_Special` outline property on the existing shaders). Rationale: reuses all lab systems, Faceted Clean unchanged. Status: experiment awaiting the director's visual verdict (V1.5 decides).
+- **Reserved outlines:** ordinary outline strength 0 in the new profile; the selected auto-target uses the special outline. Occluded-character x-ray outline deferred.
+- **Ordinary tracers toned down** and Industrial Moody bloom 0.9 -> 0.5 after combat feedback. Effect limits are visual only (documented in VISUAL_DIRECTION.md).
+- **UI boards built at runtime in UI Toolkit** from role-based theme builders (no USS assets), so P1/P2 and font pairings can be shown side by side; icons are original code-defined shapes that can also be exported as SVG; fonts are loaded from `Resources/Fonts` and fall back to the default font.
+- **Preferred UI palette: P2** (stronger borders, 6.1:1 accent text, 5.17:1 button text); P1 kept for comparison. Rarity data colours unchanged; text-adjusted tints are a display-only layer.
+- **Dimension palette boards use `style = Custom` VisualProfiles** with `environmentEffectIntensity`; nine boards are vignettes, not environments. All values preliminary; final visual decisions in V1.5.
+- Comparison markers in the UI boards are ASCII (^ v =) because glyph coverage of the candidate fonts is unverified.

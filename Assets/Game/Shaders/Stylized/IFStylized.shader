@@ -44,7 +44,10 @@ Shader "InfinityForge/Stylized"
             #pragma vertex LitPassVertexSimple
             #pragma fragment LitPassFragmentSimple
 
-            #pragma shader_feature_local_fragment _EMISSION
+            // multi_compile (not shader_feature): lab materials are created at runtime, so the variant must exist in builds too
+            #pragma multi_compile_local_fragment _ _EMISSION
+            // _IF_SMOOTH: set on character materials; the profile's Smooth Characters switch decides whether they skip faceting
+            #pragma multi_compile_local_fragment _ _IF_SMOOTH
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN

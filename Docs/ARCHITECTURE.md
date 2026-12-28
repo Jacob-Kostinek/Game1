@@ -197,3 +197,17 @@ Everything else in this document is still planned.
 - **Shaders**: `InfinityForge/Stylized` (flat facets, optional toon bands, rim, emission; main light + ambient + shadows + fog; per-material `_BaseColor`, `_EmissionColor`, `_SpecColor.a` = rim amount) and `InfinityForge/Outline` (inverted hull in an extra material slot). Both only read globals. `StyleMaterialFactory` falls back to URP/Lit.
 - **VisualIntensity**: the single place later effect systems must read particle density, bloom, shake, flashing, damage number visibility, outline strength, UI scale and colour mode from. No UI yet.
 - **Measurement**: `DevVisualTools` (overlay + baseline recorder, reports in `StyleLab/Baselines/`), `CaptureTool` (PNGs in git-ignored `StyleLab/Captures/`), `Tools/StyleLab/make_contact_sheet.py`.
+
+
+## Style Lab content (V1.2)
+- `StyleLabStage` builds everything at runtime under one root (materials via `LabMaterials`, shared meshes via `LabMeshes`): `LabEnvironments` (two roots toggled with SetActive), `LabSimulation` (one loop for all enemies/loot/player; no per-enemy MonoBehaviours), `LabEffects` (fixed-capacity `FxPool`s stepped by one loop, drop-on-full), `LabLoot`/`LabModels` (procedural primitives).
+- Determinism: one seed (`LabEnvironments.Seed`), 60 Hz fixed step with an accumulator, `Reset()` restores t=0. Style switching only changes global shader properties/profile, never object placement.
+- `ProfileApplier` holds an environment base look; `UseProfileLighting` false means all styles share the environment's lighting.
+- Nothing in StyleLab is referenced by gameplay code; the only gameplay types it reads are in `DevVisualTools` (object counts).
+
+
+## Style Lab V1.3 additions
+- `Scripts/StyleLab/UIBoards/` (dev only, `#if UNITY_EDITOR || DEBUG`): `BoardTheme` (palette + fonts + icon style), `IconLibrary`, `BoardKit` (widget builders), `BoardPages` + `MockData` (pages), `UIBoardsStage` (UIDocument host). Scene `StyleLabUI.unity` built by `UIBoardsBuilder`.
+- `Scripts/StyleLab/PaletteBoards.cs`: `PaletteBoardStage` reuses `LabMaterials`, `LabModels`, `LabLoot`, `ProfileApplier`; scene `StyleLabPalettes.unity` built by `StyleLabBuilder.BuildPaletteBoards`.
+- Faceted Natural: `_IF_SMOOTH` keyword, `_IF_SmoothCharacters`, `_IF_OutlineSpecialStrength` globals; `LabOutlinePart`/`LabActor.SetOutline` for ordinary vs selected outlines.
+- Nothing in the production game references these classes.
