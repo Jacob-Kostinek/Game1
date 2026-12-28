@@ -27,7 +27,7 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 5.3 Inventory and equipment screen (replaces the temporary I panel)
   - [x] 5.4 Character training and statistics screen (replaces the temporary B shop)
   - [x] 5.5 Remaining management page shells (settings, save management, placeholders for future pages)
-- [~] Phase 6 — Automated shooting range (approved breakdown, director decisions in DECISIONS.md)
+- [x] Phase 6 — Automated shooting range (completed 2026-12-27; director decisions in DECISIONS.md)
   - [x] 6.1 Production simulation core (targets, expected-value production calculator, ranking, dev tools)
   - [x] 6.2 Facility and ownership (unlock, lanes, robots, armor, saving v3)
   - [x] 6.3 Robot weapon assignment
@@ -36,9 +36,15 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 6.6 Range management page
   - [x] 6.7A Shooting Range UI and quality-of-life (split panel, tabs, pinned overview)
   - [x] 6.7B Facility upgrades + shared comparison styles + inventory UI fixes
-  - [~] 6.8 Visual shooting range (Range View tab) — implemented, awaiting Editor test report
-  - [ ] Phase 6 regression check — checklist in Docs/PHASE6_REGRESSION.md; Phase 6 closes when the director confirms it
-- [ ] Visual development milestone (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.
+  - [x] 6.8 Visual shooting range (Range View tab)
+  - [x] Phase 6 regression check (Docs/PHASE6_REGRESSION.md, confirmed by the director 2026-12-27)
+- [ ] Visual development milestone (APPROVED 2026-12-27, Docs/VISUAL_MILESTONE_PROPOSAL.md; V1 scope Docs/V1_PROPOSAL.md approved) (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.
+  - [ ] V1.1 Foundation: perf overlay + baseline recorder, capture tool + contact sheets, Visual Profiles, Stylized/Outline shaders, Style Lab shell (IMPLEMENTED 2026-12-27, awaiting the director's Editor test)
+  - [ ] V1.2 Style Lab content: Grassland + Facility test environments, placeholder characters, swarm/projectile/loot stress tests, additional lights
+  - [ ] V1.3 UI boards, icons, fonts, P1/P2 palettes, rarity readability
+  - [ ] V1.4 Camera Lab (five presets)
+  - [ ] V1.5 Final style guide after director approval
+  - [ ] V2-V8 as in Docs/VISUAL_MILESTONE_PROPOSAL.md
 - [ ] Phase 7 — Character progression
 - [ ] Phase 8 — Arenas, dimensions, and bosses
 - [ ] Phase 9 — Crafting and additional automation

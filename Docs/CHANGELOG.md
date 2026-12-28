@@ -1,6 +1,14 @@
 # Changelog
 
-## 2026-12-27 — Inventory & Equipment layout bug fix (implemented, awaiting Editor verification)
+## 2026-12-27 - V1.1 Visual foundation (implemented, untested in Unity)
+- Added `Scripts/StyleLab/`: `VisualProfile`, `VisualIntensity`, `ProfileApplier`, `StyleMaterialFactory`, `StyleLabController`, `DevVisualTools` (performance overlay + 30 s baseline recorder), `CaptureTool` (PNG capture 1920x1080 / 1280x720).
+- Added shaders `InfinityForge/Stylized` and `InfinityForge/Outline` (Assets/Game/Shaders/Stylized) derived from URP 17.7 Simple Lit, with URP Lit fallback in code.
+- Added Editor menu Tools > Infinity Forge > Style Lab > Build Style Lab shell (V1.1) (`Scripts/Editor/StyleLabBuilder.cs`).
+- Added `Tools/StyleLab/make_contact_sheet.py`, `StyleLab/Baselines/` (committed), `.gitignore` entries for captures and contact sheets.
+- Docs: STYLE_LAB.md, PERFORMANCE_BASELINE.md (template, not measured), DECISIONS (V1 decisions), ROADMAP, ARCHITECTURE.
+- No gameplay, economy, save or existing asset changed. Dev tools run in Editor/development builds only.
+
+## 2026-12-27 — Inventory & Equipment layout bug fix (done)
 Root cause: UI Toolkit gives every flex item `flex-shrink: 1` by default. The inventory's left column (equipped card, "Owned weapons" header, sort chips, weapon list) and the page itself (title row above the page content) held items that could all shrink, and the weapon list's natural height (up to 50 rows) dwarfs everything else, so the layout engine squeezed the equipped card, header and chips (their text then overflowed visibly and overlapped) and even the page title row. Nothing clipped the overflow. A second contributor: the equipped name used a "wrap" class meant for a horizontal row (flex-basis 0) inside a vertical card, which can collapse its height.
 - Page shell: `.page-header` never shrinks (own 48 px row); `.page-content` sizes from the panel (flex-basis 0, min-height 0); `.page-panel` clips overflow so a page can never paint over the sidebar. This protects every page.
 - Inventory: equipped card, list header and sort chips are `no-shrink`; the weapon list has flex-basis 0, grows into what is left and has a 140 px minimum, so only the list scrolls and the sections above it never compress. The left column has a minimum width of 340 px and clips overflow.
@@ -8,7 +16,7 @@ Root cause: UI Toolkit gives every flex item `flex-shrink: 1` by default. The in
 - Owned weapons header: heading left (wraps), capacity right (never shrinks). Chips: no shrink, no text wrap, wrap onto further rows with even spacing. Weapon rows: no shrink, long names and subtitles wrap, quality never squeezed.
 - Right panel unchanged. Gameplay logic unchanged (only `RefreshEquipped` text and the new `equipped-dps` label).
 
-## 2026-12-27 — Phase 6, Task 6.8: Range View tab, the visual shooting range (implemented, awaiting Editor verification)
+## 2026-12-27 — Phase 6, Task 6.8: Range View tab, the visual shooting range (done; Phase 6 closed)
 - New fourth tab **Range View** on the Shooting Range page (Robots, Upgrades, Expansion stay). A small angled overhead 3D range is drawn inside the page by its own camera into a texture shown in the page. Mouse wheel over the picture, Zoom - / Zoom + and Reset view change the zoom. No walkable arena.
 - Lanes: up to **10 at a time** (`Visible Lanes` in the page's Range View Settings, 1-24). More lanes get **Previous / Next** buttons and the page shows "Lanes 11-14 of 14". Every lane is on exactly one group; nothing is permanently hidden. Objects are pooled per group (about 10 robots / targets at most), never per owned lane.
 - Placeholder primitives: lane floor, robot (pad, body, head), weapon (coloured by rarity), target. Paper (cream), Wooden (brown) and Steel (blue-grey) look different. Empty lanes show an empty pad. Robots without a weapon stand idle (dim, no weapon, no shooting). A lane list beside the picture names each lane's weapon, target and expected income.

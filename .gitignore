@@ -139,3 +139,7 @@ crashlytics-build.properties
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Style Lab generated captures and contact sheets (Task V1.1). Baseline reports in StyleLab/Baselines ARE committed.
+/StyleLab/Captures/
+/StyleLab/Contact/

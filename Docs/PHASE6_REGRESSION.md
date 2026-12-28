@@ -1,5 +1,7 @@
 # Phase 6 regression check (after Task 6.8)
 
+RESULT: confirmed passed by the director on 2026-12-27 (all ten self-tests green; sections A and C verified). Phase 6 is closed.
+
 Honest status: no Unity or C# compiler is available to the assistant. Section A was checked by reading the changes and searching the code. Sections B and C are for the Editor. Self-tests run at Play start (expect 10 green lines) and on Ctrl+F8.
 
 ## A. Verified by inspection (assistant)

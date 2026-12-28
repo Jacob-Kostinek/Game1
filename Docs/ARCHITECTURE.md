@@ -189,3 +189,11 @@ Everything else in this document is still planned.
 4. Text that can be long (names, notes) wraps (`white-space: normal`) and sits in an element that may shrink in width (`min-width: 0`), next to a `no-shrink` element for the short value.
 5. Narrow windows (< 1000 px page width) switch pages to a stacked layout with the `--narrow` class.
 
+
+
+## Visual foundation (V1.1)
+- `Scripts/StyleLab` (namespace `InfinityForge.StyleLab`) is isolated from gameplay: nothing in Combat/Economy/Saving/Automation references it. Dev tools are `#if UNITY_EDITOR || DEBUG`.
+- **Visual Profile** (`VisualProfile` ScriptableObject, `Data/Visual/`) = palette + lighting + atmosphere + shader switches + post-processing. `ProfileApplier` pushes it to the scene and to GLOBAL shader properties (`_IF_Faceting`, `_IF_ToonBands`, `_IF_RimStrength`, `_IF_EmissionScale`, `_IF_OutlineWidth`, `_IF_OutlineStrength`), restores everything on `Reset()`/disable.
+- **Shaders**: `InfinityForge/Stylized` (flat facets, optional toon bands, rim, emission; main light + ambient + shadows + fog; per-material `_BaseColor`, `_EmissionColor`, `_SpecColor.a` = rim amount) and `InfinityForge/Outline` (inverted hull in an extra material slot). Both only read globals. `StyleMaterialFactory` falls back to URP/Lit.
+- **VisualIntensity**: the single place later effect systems must read particle density, bloom, shake, flashing, damage number visibility, outline strength, UI scale and colour mode from. No UI yet.
+- **Measurement**: `DevVisualTools` (overlay + baseline recorder, reports in `StyleLab/Baselines/`), `CaptureTool` (PNGs in git-ignored `StyleLab/Captures/`), `Tools/StyleLab/make_contact_sheet.py`.

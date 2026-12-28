@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89aeb45f2cba07d4bbefd82234f8d218, type: 3}
+  m_Name: B_IndustrialMoody
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.StyleLab.VisualProfile
+  displayName: B - Industrial Moody
+  style: 2
+  ground: {r: 0.16, g: 0.18, b: 0.22, a: 1}
+  primary: {r: 0.8, g: 0.8, b: 0.85, a: 1}
+  secondary: {r: 0.4, g: 0.5, b: 0.65, a: 1}
+  accent: {r: 0.23, g: 0.51, b: 0.96, a: 1}
+  emissive: {r: 0.2, g: 0.7, b: 1, a: 1}
+  keyLightColor: {r: 0.75, g: 0.85, b: 1, a: 1}
+  keyLightIntensity: 0.8
+  keyLightEuler: {x: 55, y: 40, z: 0}
+  ambientColor: {r: 0.12, g: 0.15, b: 0.2, a: 1}
+  backgroundColor: {r: 0.05, g: 0.07, b: 0.1, a: 1}
+  fog: 1
+  fogColor: {r: 0.06, g: 0.08, b: 0.11, a: 1}
+  fogDensity: 0.02
+  faceting: 1
+  toonBands: 0
+  rimStrength: 0.6
+  emissionScale: 2.2
+  outlineWidth: 1
+  outlineStrength: 0.15
+  bloomIntensity: 0.9
+  vignetteIntensity: 0.35
