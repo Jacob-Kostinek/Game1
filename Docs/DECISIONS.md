@@ -128,5 +128,13 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Saving: optional per-robot `weapon` inside version 3; weapon ids stay unique across inventory, equipment and robots; invalid or duplicate saved weapons are preserved aside.
 - Later (not built): comparing potential income between weapons and targets on the management page; unlockable automatic weapon assignment and target optimization.
 
+## Passive income runtime (Task 6.4, director-approved 2026-12-27)
+- Income is credited in batches about every second (whole money units; fractions are carried and saved), computed from actual elapsed time on a monotonic unscaled clock, independent of frame rate. Uses the existing production calculator.
+- Passive income continues during combat, other pages, paused arena combat, and character death/respawn. Character training never affects robots; future per-weapon upgrades will.
+- Pending production is settled before any production-affecting change (weapon, target, robot purchase, future facility upgrades), at the previous rate.
+- UTC timestamps are kept for offline production, which is NOT awarded until Task 6.5.
+- HUD shows "Passive income +x/s" only once the range is bought; it will later show the combined income of all automation facilities.
+- Lifetime shooting range earnings are tracked and saved; further statistics (per robot, offline, kills, total automation) come later.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

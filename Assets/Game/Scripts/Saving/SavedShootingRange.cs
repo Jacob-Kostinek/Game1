@@ -11,6 +11,26 @@ namespace InfinityForge.Saving
         public List<string> unlockedTargetIds = new List<string>();
         public int additionalLanesPurchased;
         public int additionalRobotsPurchased;
+
+        /// <summary>Production bookkeeping (added in 6.4). Optional: older version 3 saves have none and start at zero.</summary>
+        public SavedRangeProduction production;
+
+        /// <summary>Lifetime statistics (added in 6.4). Optional.</summary>
+        public SavedRangeStatistics statistics;
+    }
+
+    public class SavedRangeProduction
+    {
+        /// <summary>Income earned but not yet paid (a fraction below one money unit after saving).</summary>
+        public double remainder;
+
+        /// <summary>UTC time (Unix seconds) production was last settled. Offline production (6.5) starts here.</summary>
+        public long lastSettledUnixSeconds;
+    }
+
+    public class SavedRangeStatistics
+    {
+        public double lifetimeEarnings;
     }
 
     public class SavedRangeRobot

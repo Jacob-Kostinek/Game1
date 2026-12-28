@@ -12,7 +12,7 @@ namespace InfinityForge.Automation
     /// Lives on the Player next to the wallet; it will move under the Bootstrap later.
     /// </summary>
     [RequireComponent(typeof(PlayerWallet))]
-    public class PlayerShootingRange : MonoBehaviour
+    public class PlayerShootingRange : MonoBehaviour, IPassiveIncomeSource
     {
         [SerializeField] private ShootingRangeConfig config;
 
@@ -21,7 +21,17 @@ namespace InfinityForge.Automation
         private PlayerInventory playerInventory;
         private PlayerEquipment playerEquipment;
 
+        private RangeProduction production;
+
         public ShootingRangeFacility Facility { get; private set; }
+
+        /// <summary>The passive income engine (created on first use, after the facility exists).</summary>
+        public RangeProduction Production => production ??= new RangeProduction(Facility, FindTarget, playerWallet.Wallet,
+            () => Time.unscaledTimeAsDouble, () => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+
+        // IPassiveIncomeSource: what the HUD shows.
+        public bool IsIncomeActive => Facility != null && Facility.IsUnlocked;
+        public double IncomeMoneyPerSecond => Facility != null ? Production.MoneyPerSecond : 0d;
         public ShootingRangeConfig Config => config;
         public TargetCatalog Targets => config != null ? config.targetCatalog : null;
 
@@ -50,9 +60,22 @@ namespace InfinityForge.Automation
             Facility.Changed += OnFacilityChanged;
         }
 
+        private void Update()
+        {
+            // Unscaled and independent of combat pauses, pages and the character being dead: only the clock matters.
+            if (Facility != null) Production.Tick();
+        }
+
+        /// <summary>Pays everything earned so far (whole units). Call before reading the wallet for a save.</summary>
+        public void FlushProduction()
+        {
+            if (Facility != null) Production.Flush();
+        }
+
         private void OnDestroy()
         {
             if (Facility != null) Facility.Changed -= OnFacilityChanged;
+            production?.Dispose();
         }
 
         private void OnFacilityChanged() => Changed?.Invoke();

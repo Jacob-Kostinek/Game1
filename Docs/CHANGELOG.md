@@ -1,6 +1,17 @@
 # Changelog
 
-## 2026-12-27 — Phase 6, Task 6.3: robot weapon assignment (implemented, awaiting Editor verification)
+## 2026-12-27 — Phase 6, Task 6.4: passive income runtime (implemented, awaiting Editor verification)
+- `RangeProduction` (plain C#): income per second = sum of every armed robot's expected income from the existing `ProductionCalculator` (the weapon's own rolled damage and fire rate, robot accuracy, the robot's target). Character training is never applied. Robots without a weapon (or on a locked target) produce nothing.
+- Time: a monotonic, unscaled clock (`Time.unscaledTimeAsDouble`); income = rate x ACTUAL elapsed time, so it is frame-rate independent. It runs from `PlayerShootingRange.Update`, so combat pauses, open pages and the character being dead/respawning do not stop it. One gap is capped at 60 s; negative, NaN, infinite or backwards time pays nothing (longer gaps are the business of offline production, 6.5).
+- Settling: when the facility changes (weapon assigned/replaced/unassigned, target selected, robot bought, state restored) the time since the last accrual is paid at the PREVIOUS rate before the new rate applies.
+- Payout: about once per second, in whole money units; the fractional remainder stays pending. `Flush()` pays all whole units and is called before every save, so the saved wallet already contains everything earned.
+- Saving (still version 3, optional fields): `production {remainder, lastSettledUnixSeconds}` and `statistics {lifetimeEarnings}` inside the shooting range section. Older v3 saves start at zero. Loading restarts the runtime clock, so nothing is paid for the gap and nothing is paid twice; the UTC timestamp is kept for offline production. Invalid numbers load as 0.
+- `RangeStatistics` holds lifetime shooting range earnings (more statistics later). `IPassiveIncomeSource` lets the HUD add up every automation facility (only the range exists).
+- HUD: a small "Passive income  +2.45/s" line under Money, hidden until the range is bought. Uses the shared money style and `UiFormat` (large numbers). `Hud.uxml` and `Theme.uss` got one label / one class.
+- Dev tools: F10 now prints income per second, pending money, lifetime range earnings and each robot's income per second. New `RangeProductionSelfTest` runs at Play start and on Ctrl+F8.
+- Not in this task: offline production, facility upgrades, the management page, visuals.
+
+## 2026-12-27 — Phase 6, Task 6.3: robot weapon assignment (done, verified)
 - `ShootingRangeFacility.TryAssignWeapon / TryUnassignWeapon` (free). Assigning moves a weapon from the inventory onto a robot; the weapon object keeps its id, rarity, item level, rolls, roll quality and lock (locks follow the weapon id). The equipped weapon cannot be assigned directly; a weapon on a robot cannot be assigned again. Locked weapons can be assigned and unassigned.
 - Replacing is one atomic step (`WeaponInventory.TrySwap`): the old weapon takes the new one's inventory slot, so it works with a full inventory. Unassigning needs a free slot, otherwise `InventoryFull` and nothing changes. A damaged state (the same id already in the inventory) is refused with `DuplicateWeaponId` and nothing changes. New `RangeResult` values: WeaponNotFound, WeaponIsEquipped, WeaponAlreadyAssigned, RobotHasNoWeapon, InventoryFull, DuplicateWeaponId.
 - Assigned weapons are not in the inventory list and do not use inventory capacity. They stay owned. `WeaponSeller` refuses them (`SellResult.Assigned`, wired through `PlayerWeaponTrading`). Character training is not applied to robots (the dev preview uses the weapon's own rolled stats).

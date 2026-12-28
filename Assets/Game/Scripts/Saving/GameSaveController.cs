@@ -121,6 +121,8 @@ namespace InfinityForge.Saving
 
             try
             {
+                if (RangeAvailable) shootingRange.FlushProduction(); // everything earned so far must be in the wallet before it is saved
+
                 var data = new SaveData
                 {
                     money = playerWallet.Wallet.Balance,
@@ -262,7 +264,11 @@ namespace InfinityForge.Saving
         {
             preservedWeapons.Clear();
             preservedShootingRange = null;
-            if (shootingRange != null && shootingRange.Facility != null) shootingRange.Facility.Reset();
+            if (shootingRange != null && shootingRange.Facility != null)
+            {
+                shootingRange.Facility.Reset();
+                shootingRange.Production.ImportSnapshot(ProductionSnapshot.Empty());
+            }
 
             if (WeaponsAvailable)
             {
@@ -297,7 +303,7 @@ namespace InfinityForge.Saving
         {
             // Without a facility component the saved section is written back unchanged, so nothing is lost.
             data.shootingRange = RangeAvailable
-                ? ShootingRangeSaveMapper.ToSaved(shootingRange.Facility.ExportState())
+                ? ShootingRangeSaveMapper.ToSaved(shootingRange.Facility.ExportState(), shootingRange.Production.ExportSnapshot())
                 : preservedShootingRange;
         }
 
@@ -319,7 +325,12 @@ namespace InfinityForge.Saving
             if (unloadable.Count > 0)
                 Debug.LogWarning($"{unloadable.Count} robot weapon(s) in the save could not be loaded and were kept aside.", this);
             preservedWeapons.AddRange(unloadable);
-            if (shootingRange.Facility.RestoreState(state, out string problem)) return;
+            if (shootingRange.Facility.RestoreState(state, out string problem))
+            {
+                // Pending remainder and lifetime earnings come back; the runtime clock restarts, so loading pays nothing extra.
+                shootingRange.Production.ImportSnapshot(ShootingRangeSaveMapper.ProductionFromSaved(data.shootingRange));
+                return;
+            }
 
             Debug.LogError($"The shooting range data in the save could not be loaded: {problem}", this);
             preservedShootingRange = data.shootingRange;

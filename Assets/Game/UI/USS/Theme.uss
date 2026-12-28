@@ -49,6 +49,13 @@
     color: var(--color-text-muted);
 }
 
+.text--income {
+    color: var(--color-money);
+    font-size: 12px;
+    opacity: 0.85;
+    display: none; /* shown by HudView once the shooting range is bought */
+}
+
 .text--money {
     color: var(--color-money);
 }

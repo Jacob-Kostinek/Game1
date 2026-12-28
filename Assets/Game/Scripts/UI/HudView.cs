@@ -1,3 +1,4 @@
+using InfinityForge.Automation;
 using InfinityForge.Combat;
 using InfinityForge.Economy;
 using InfinityForge.Inventory;
@@ -30,6 +31,7 @@ namespace InfinityForge.UI
         private StatBarView healthBar;
         private StatBarView xpBar;
         private Label moneyText;
+        private Label incomeText;
         private Label weaponText;
         private Label respawnText;
 
@@ -39,6 +41,7 @@ namespace InfinityForge.UI
         private PlayerCharacterLevel playerLevel;
         private PlayerEquipment equipment;
         private PlayerDeathHandler death;
+        private IPassiveIncomeSource[] incomeSources = new IPassiveIncomeSource[0];
 
         // Last shown values, so the screen only changes when something changed
         private double shownHealth = -1d, shownMaxHealth = -1d, shownMoney = double.NaN;
@@ -47,6 +50,8 @@ namespace InfinityForge.UI
         private WeaponInstance shownWeapon;
         private bool weaponShown;
         private int shownRespawnSeconds = -1;
+        private double shownIncome = double.NaN;
+        private bool incomeVisible;
 
         private void Awake() => document = GetComponent<UIDocument>();
 
@@ -64,6 +69,7 @@ namespace InfinityForge.UI
             healthBar = new StatBarView(root.Q("health-bar"));
             xpBar = new StatBarView(root.Q("xp-bar"));
             moneyText = root.Q<Label>("money-text");
+            incomeText = root.Q<Label>("income-text"); // optional: older layouts have none
             weaponText = root.Q<Label>("weapon-text");
             respawnText = root.Q<Label>("respawn-text");
 
@@ -82,6 +88,7 @@ namespace InfinityForge.UI
             playerLevel = player.GetComponent<PlayerCharacterLevel>();
             equipment = player.GetComponent<PlayerEquipment>();
             death = player.GetComponent<PlayerDeathHandler>();
+            incomeSources = player.GetComponents<IPassiveIncomeSource>(); // the shooting range now, other facilities later
         }
 
         private void Update()
@@ -102,6 +109,7 @@ namespace InfinityForge.UI
             UpdateHealth();
             UpdateLevel();
             UpdateMoney();
+            UpdateIncome();
             UpdateWeapon();
             UpdateRespawn();
         }
@@ -147,6 +155,35 @@ namespace InfinityForge.UI
 
             shownMoney = balance;
             moneyText.text = $"Money  {NumberFormatter.Format(balance)}";
+        }
+
+        /// <summary>
+        /// "Passive income  +2.45/s": the combined income of every automation facility that has been bought. Hidden until
+        /// one has. Display only; the income itself is paid by RangeProduction.
+        /// </summary>
+        private void UpdateIncome()
+        {
+            if (incomeText == null) return;
+
+            bool anyActive = false;
+            double total = 0d;
+            foreach (IPassiveIncomeSource source in incomeSources)
+            {
+                if (source == null || !source.IsIncomeActive) continue;
+                anyActive = true;
+                total += source.IncomeMoneyPerSecond;
+            }
+
+            if (anyActive != incomeVisible)
+            {
+                incomeVisible = anyActive;
+                incomeText.style.display = anyActive ? DisplayStyle.Flex : DisplayStyle.None; // inline style beats the stylesheet
+                shownIncome = double.NaN;
+            }
+            if (!anyActive || total == shownIncome) return;
+
+            shownIncome = total;
+            incomeText.text = $"Passive income  +{UiFormat.Number(total)}/s";
         }
 
         private void UpdateWeapon()

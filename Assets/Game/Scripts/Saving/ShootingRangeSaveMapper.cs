@@ -9,7 +9,7 @@ namespace InfinityForge.Saving
     public static class ShootingRangeSaveMapper
     {
         /// <summary>A locked facility is saved as null, exactly like a save from before the shooting range existed.</summary>
-        public static SavedShootingRange ToSaved(FacilityState state)
+        public static SavedShootingRange ToSaved(FacilityState state, ProductionSnapshot production = null)
         {
             if (state == null || !state.Unlocked) return null;
 
@@ -19,6 +19,15 @@ namespace InfinityForge.Saving
                 additionalLanesPurchased = state.AdditionalLanesPurchased,
                 additionalRobotsPurchased = state.AdditionalRobotsPurchased
             };
+            if (production != null)
+            {
+                saved.production = new SavedRangeProduction
+                {
+                    remainder = production.Remainder,
+                    lastSettledUnixSeconds = production.LastSettledUnixSeconds
+                };
+                saved.statistics = new SavedRangeStatistics { lifetimeEarnings = production.LifetimeEarnings };
+            }
             saved.laneIds.AddRange(state.LaneIds);
             saved.unlockedTargetIds.AddRange(state.UnlockedTargetIds);
             foreach (RobotState robot in state.Robots)
@@ -32,6 +41,16 @@ namespace InfinityForge.Saving
                 });
             }
             return saved;
+        }
+
+        /// <summary>Reads the production numbers. A missing section, or invalid numbers, give zeros.</summary>
+        public static ProductionSnapshot ProductionFromSaved(SavedShootingRange saved)
+        {
+            if (saved == null) return ProductionSnapshot.Empty();
+            return new ProductionSnapshot(
+                saved.production != null ? saved.production.remainder : 0d,
+                saved.production != null ? saved.production.lastSettledUnixSeconds : 0L,
+                saved.statistics != null ? saved.statistics.lifetimeEarnings : 0d);
         }
 
         /// <summary>

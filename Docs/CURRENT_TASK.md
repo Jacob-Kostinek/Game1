@@ -1,7 +1,7 @@
 # Current Task
 
 ## Objective
-Phase 6, Task 6.3 — Robot weapon assignment. IMPLEMENTED, awaiting the director's Editor test report. Task 6.4 is proposed in chat; not started.
+Phase 6, Task 6.4 — Passive income runtime. IMPLEMENTED, awaiting the director's Editor test report. Task 6.5 (offline production) is proposed in chat; not started.
 
 ## Editor steps
-None new (PlayerShootingRange, DevRangeFacilityHotkeys and the pages from 6.2 are reused). Make sure the Player has PlayerInventory, PlayerEquipment and PlayerShootingRange.
+None new. (Hud.uxml and Theme.uss were changed on disk: Unity re-imports them.)

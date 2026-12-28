@@ -145,3 +145,9 @@ Everything else in this document is still planned.
 - `PlayerShootingRange` wraps assign/unassign for the UI. `PlayerWeaponTrading` passes an "is on a robot" check to `WeaponSeller`.
 - Saving: `SavedRangeRobot.weapon` (optional). `ShootingRangeSaveMapper.FromSaved(saved, definitionExists, usedWeaponIds, unloadable)` validates robot weapons against the ids already loaded; `GameSaveController` shares one id set between inventory, equipment and robots and keeps unloadable weapons in `preservedWeapons`.
 
+## Passive income runtime (Task 6.4)
+- `Automation/RangeProduction` (plain C#) owns income: cached rate, pending money, payout timer, `RangeStatistics`, UTC settle time. Inputs are injected (facility, target lookup, wallet, clock, UTC clock) so tests use a fake clock. `PlayerShootingRange` creates it lazily (`Production`), ticks it in `Update`, and exposes `FlushProduction()`.
+- Settle-before-change works through the facility's `Changed` event: the handler accrues elapsed time with the cached OLD rate, then recomputes the rate.
+- `GameSaveController.SaveNow` flushes before reading the wallet; the range section stores the snapshot (`ProductionSnapshot`: remainder, last settled UTC, lifetime earnings); loading calls `ImportSnapshot`, which restarts the runtime clock.
+- `IPassiveIncomeSource` (implemented by `PlayerShootingRange`) is what `HudView` sums for the income line.
+

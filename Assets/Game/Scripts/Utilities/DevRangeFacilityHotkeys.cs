@@ -3,6 +3,7 @@ using System.Text;
 using InfinityForge.Automation;
 using InfinityForge.Economy;
 using InfinityForge.Inventory;
+using InfinityForge.UI;
 using InfinityForge.Weapons;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -188,6 +189,9 @@ namespace InfinityForge.Utilities
                 text.AppendLine($"  Lanes {facility.LaneCount}/{facility.Settings.MaxLanes} (next lane {NumberFormatter.Format(facility.NextLaneCost)}), " +
                                 $"robots {facility.RobotCount}/{facility.Settings.MaxRobots} (next robot {NumberFormatter.Format(facility.NextRobotCost)}), " +
                                 $"free lanes {facility.FreeLaneCount}. Bought extra: {facility.AdditionalLanesPurchased} lanes, {facility.AdditionalRobotsPurchased} robots.");
+                RangeProduction production = range.Production;
+                text.AppendLine($"  Passive income +{UiFormat.Number(production.MoneyPerSecond)}/s, pending {production.PendingMoney:0.####}, " +
+                                $"lifetime range earnings {NumberFormatter.Format(production.Statistics.LifetimeEarnings)}.");
 
                 for (int i = 0; i < facility.Lanes.Count; i++)
                 {
@@ -206,19 +210,13 @@ namespace InfinityForge.Utilities
             Debug.Log(text.ToString());
         }
 
-        // Preview only (the real income arrives in Task 6.4): the 6.1 calculator on the weapon's own rolled stats.
-        // Character training is deliberately NOT applied: it never affects robots.
+        // Robots now really pay (Task 6.4). Character training is deliberately NOT applied: it never affects robots.
         private string DescribeRobotWeapon(RangeRobot robot)
         {
             if (robot.Weapon == null) return "no weapon (produces nothing)";
 
-            string text = Describe(robot.Weapon) + $", {NumberFormatter.Format(robot.Weapon.Damage)} dmg x {robot.Weapon.ShotsPerSecond:0.##}/s";
-            TargetDefinition target = range.FindTarget(robot.TargetId);
-            if (target == null) return text;
-
-            ProductionResult result = ProductionCalculator.Calculate(robot.Weapon.Damage, robot.Weapon.ShotsPerSecond,
-                range.Facility.Settings.RobotAccuracy, target);
-            return text + $" -> {NumberFormatter.Format(result.MoneyPerSecond)} money/s (preview)";
+            return Describe(robot.Weapon) + $", {NumberFormatter.Format(robot.Weapon.Damage)} dmg x {robot.Weapon.ShotsPerSecond:0.##}/s"
+                + $" -> +{UiFormat.Number(range.Production.GetRobotMoneyPerSecond(robot))} money/s";
         }
 
         private static string Short(string id) => string.IsNullOrEmpty(id) ? "-" : (id.Length > 6 ? id.Substring(0, 6) : id);

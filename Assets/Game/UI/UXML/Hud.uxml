@@ -10,6 +10,7 @@
                 <ui:Label class="bar__text" text="Level 1" />
             </ui:VisualElement>
             <ui:Label name="money-text" class="text text--money" text="Money 0" />
+            <ui:Label name="income-text" class="text text--income" text="" />
         </ui:VisualElement>
         <ui:Label name="weapon-text" class="text hud-weapon" text="" />
         <ui:Label name="respawn-text" class="hud-respawn" text="" />

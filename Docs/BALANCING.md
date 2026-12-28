@@ -104,3 +104,7 @@ Findings with the preliminary values (60% accuracy, average rolls, money per hou
 - Armor: Paper 0, Wooden 5, Steel 20. Without armor Steel was best for every weapon. With armor (60% accuracy): 6.5 dmg x 10/s -> Paper 0.600, Wooden 0.486, Steel 0.583 money/s (Paper best); 20 dmg x 4/s -> 0.615 / 1.488 / 0.237 (Wooden best); 100 dmg x 4/s -> 0.828 / 3.529 / 9.600 (Steel best).
 - Honest finding: armor varies the best target mainly for early weapons (item levels ~1-20). Damage grows x1.10 per item level, so Steel dominates again later, Paper is almost never best, and the minimum-1 damage rule can make Steel poor for weak weapons. To be rebalanced later (director aware).
 
+## Passive income (Task 6.4, preliminary)
+- Income per robot = expected money per second from the production calculator (see Task 6.1/6.2). 60% robot accuracy. Whole money is paid about every second. Payout interval (1 s) and the per-gap cap (60 s) are code constants for now.
+- Early reference (10 damage, 4 shots/s, 60% accuracy): Paper +0.49/s, Wooden +0.63/s per robot.
+

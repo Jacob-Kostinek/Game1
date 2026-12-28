@@ -1,0 +1,180 @@
+using System;
+using InfinityForge.Economy;
+
+namespace InfinityForge.Automation
+{
+    /// <summary>
+    /// Pays the shooting range's passive income. Plain C# (no Unity objects), so the rules are testable without a scene.
+    ///
+    /// How it works:
+    /// - The rate (money per second) is the sum of every armed robot's expected income from the existing
+    ///   ProductionCalculator, using the weapon's own rolled stats and the robot accuracy. Character training is
+    ///   never applied (it does not affect robots). The rate is cached and recalculated whenever the facility changes.
+    /// - Time comes from a monotonic, unscaled runtime clock (supplied by the caller). Income = rate x ACTUAL elapsed
+    ///   time, so it does not depend on frame rate. Pausing arena combat, pages, and the character being dead do not
+    ///   touch this class at all, so production simply continues.
+    /// - SETTLING: when anything that affects production changes (weapon, target, robot, restore...), the facility
+    ///   raises Changed. The handler first accrues the time since the last accrual with the PREVIOUS (cached) rate and
+    ///   only then recalculates, so the elapsed time before a change is always paid at the old rate.
+    /// - Money reaches the wallet in batches about every PayoutIntervalSeconds, in WHOLE units. The fractional
+    ///   remainder stays pending and is saved, so no income is lost or invented.
+    /// - A single elapsed gap is capped at MaxElapsedPerTick. Longer gaps (a sleeping computer, a debugger break) are
+    ///   NOT paid online; offline production (Task 6.5) will use the saved UTC timestamp for that.
+    /// - Bad time (negative, NaN, a clock that went backwards) never pays anything.
+    /// </summary>
+    public sealed class RangeProduction : IDisposable
+    {
+        public const double DefaultPayoutIntervalSeconds = 1d;
+        public const double DefaultMaxElapsedPerTick = 60d;
+
+        private readonly ShootingRangeFacility facility;
+        private readonly Func<string, TargetDefinition> findTarget;
+        private readonly Wallet wallet;
+        private readonly Func<double> clock;
+        private readonly Func<long> utcNow;
+        private readonly double payoutInterval;
+        private readonly double maxElapsed;
+
+        private double rate;
+        private double pending;
+        private double lastClock;
+        private double lastPayoutClock;
+        private long lastSettledUnix;
+
+        public RangeStatistics Statistics { get; } = new RangeStatistics();
+
+        /// <summary>Current total income per second (cached; refreshed when the facility changes).</summary>
+        public double MoneyPerSecond => rate;
+
+        /// <summary>Income earned but not yet paid (always paid in whole units; this includes the fractional remainder).</summary>
+        public double PendingMoney => pending;
+
+        /// <summary>UTC time (Unix seconds) production was last settled. Offline production (6.5) starts from this.</summary>
+        public long LastSettledUnixSeconds => lastSettledUnix;
+
+        public RangeProduction(ShootingRangeFacility facility, Func<string, TargetDefinition> findTarget, Wallet wallet,
+            Func<double> clock, Func<long> utcNow = null,
+            double payoutIntervalSeconds = DefaultPayoutIntervalSeconds, double maxElapsedPerTick = DefaultMaxElapsedPerTick)
+        {
+            this.facility = facility ?? throw new ArgumentNullException(nameof(facility));
+            this.findTarget = findTarget ?? (_ => null);
+            this.wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            this.clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            this.utcNow = utcNow ?? (() => DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            payoutInterval = payoutIntervalSeconds > 0d ? payoutIntervalSeconds : DefaultPayoutIntervalSeconds;
+            maxElapsed = maxElapsedPerTick > 0d ? maxElapsedPerTick : DefaultMaxElapsedPerTick;
+
+            lastClock = clock();
+            lastPayoutClock = lastClock;
+            rate = ComputeRate();
+            facility.Changed += OnFacilityChanged;
+        }
+
+        public void Dispose() => facility.Changed -= OnFacilityChanged;
+
+        /// <summary>Expected income per second of one robot (0 without a weapon or an unlocked target).</summary>
+        public double GetRobotMoneyPerSecond(RangeRobot robot)
+        {
+            if (robot == null || robot.Weapon == null || !facility.IsUnlocked) return 0d;
+
+            TargetDefinition target = findTarget(robot.TargetId);
+            if (target == null || !facility.IsTargetUnlocked(target)) return 0d;
+
+            // Weapon's own rolled stats only: character training never affects robots.
+            ProductionResult result = ProductionCalculator.Calculate(
+                robot.Weapon.Damage, robot.Weapon.ShotsPerSecond, facility.Settings.RobotAccuracy, target);
+            double perSecond = result.MoneyPerSecond;
+            return result.IsValid && !double.IsNaN(perSecond) && !double.IsInfinity(perSecond) && perSecond > 0d ? perSecond : 0d;
+        }
+
+        private double ComputeRate()
+        {
+            double total = 0d;
+            foreach (RangeRobot robot in facility.Robots) total += GetRobotMoneyPerSecond(robot);
+            return total;
+        }
+
+        private void OnFacilityChanged()
+        {
+            Accrue(clock());      // time up to now still earns at the OLD rate...
+            rate = ComputeRate(); // ...and only then does the new rate apply
+        }
+
+        /// <summary>Adds income for the elapsed time since the last accrual, at the current (cached) rate.</summary>
+        private void Accrue(double now)
+        {
+            if (double.IsNaN(now) || double.IsInfinity(now)) return; // a broken clock reading is ignored entirely
+
+            double elapsed = now - lastClock;
+            lastClock = now;
+            if (!(elapsed > 0d)) return; // zero or backwards time pays nothing (the clock is re-based to "now")
+
+            if (elapsed > maxElapsed) elapsed = maxElapsed;
+            double earned = rate * elapsed;
+            if (earned > 0d && !double.IsNaN(earned) && !double.IsInfinity(earned)) pending += earned;
+        }
+
+        /// <summary>Moves the whole-unit part of the pending income into the wallet. The fraction stays pending.</summary>
+        private void PayWholeUnits()
+        {
+            double whole = Math.Floor(pending + 1e-9);
+            if (whole >= 1d)
+            {
+                wallet.Add(whole);
+                Statistics.RecordEarnings(whole);
+                pending = Math.Max(0d, pending - whole);
+            }
+        }
+
+        /// <summary>Call every frame. Accrues the elapsed time and pays out when a payout is due.</summary>
+        public void Tick()
+        {
+            double now = clock();
+            Accrue(now);
+
+            if (double.IsNaN(now) || double.IsInfinity(now)) return;
+            if (now < lastPayoutClock) lastPayoutClock = now; // the clock went backwards: re-base the payout timer
+            if (now - lastPayoutClock < payoutInterval) return;
+
+            lastPayoutClock = now;
+            PayWholeUnits();
+        }
+
+        /// <summary>
+        /// Settles everything now: accrues up to the current time and pays all whole units immediately, leaving only a
+        /// fractional remainder. Call before saving (the wallet balance must include everything that was earned).
+        /// </summary>
+        public void Flush()
+        {
+            double now = clock();
+            Accrue(now);
+            lastPayoutClock = double.IsNaN(now) || double.IsInfinity(now) ? lastPayoutClock : now;
+            PayWholeUnits();
+            lastSettledUnix = utcNow();
+        }
+
+        /// <summary>Settles and returns what must be saved.</summary>
+        public ProductionSnapshot ExportSnapshot()
+        {
+            Flush();
+            return new ProductionSnapshot(pending, lastSettledUnix, Statistics.LifetimeEarnings);
+        }
+
+        /// <summary>
+        /// Puts saved production state back. The runtime clock is re-based to "now", so nothing is paid for the time the
+        /// game was not running (that is offline production, Task 6.5) and loading can never pay anything twice.
+        /// </summary>
+        public void ImportSnapshot(ProductionSnapshot snapshot)
+        {
+            snapshot = snapshot ?? ProductionSnapshot.Empty();
+
+            pending = snapshot.Remainder;
+            lastSettledUnix = snapshot.LastSettledUnixSeconds;
+            Statistics.Set(snapshot.LifetimeEarnings);
+
+            lastClock = clock();
+            lastPayoutClock = lastClock;
+            rate = ComputeRate();
+        }
+    }
+}

@@ -54,6 +54,7 @@ namespace InfinityForge.Utilities
             Report(ShootingRangeSelfTest.Run(out string facility), facility);
             Report(InfinityForge.Saving.SaveMigrationSelfTest.Run(out string saving), saving);
             Report(RobotWeaponSelfTest.Run(out string robots), robots);
+            Report(RangeProductionSelfTest.Run(out string income), income);
         }
 
         private static void Report(bool ok, string report)
