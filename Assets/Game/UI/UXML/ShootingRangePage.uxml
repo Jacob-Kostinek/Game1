@@ -34,6 +34,14 @@
                 <ui:VisualElement name="upgrades-list" />
             </ui:ScrollView>
 
+            <ui:VisualElement name="tab-view" class="range-view">
+                <ui:VisualElement name="view-bar" class="range-view__bar" />
+                <ui:VisualElement name="view-body" class="range-view__body">
+                    <ui:VisualElement name="view-image" class="range-view__image" />
+                    <ui:ScrollView name="view-info" class="card range-view__info" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
             <ui:ScrollView name="tab-expansion" class="range-fill">
                 <ui:VisualElement class="card range-expansion">
                     <ui:Label class="card-title card-title--small" text="Lanes" />

@@ -1,8 +1,10 @@
 # Current Task
 
 ## Objective
-Phase 6, Task 6.7B — Facility upgrades + shared comparison styles + inventory UI fixes. IMPLEMENTED, awaiting the director's Editor test report. Task 6.8 is not started.
+Inventory & Equipment layout bug fix — IMPLEMENTED, awaiting the director's Editor test report. In parallel, Task 6.8 (Range View) and the Phase 6 regression check (Docs/PHASE6_REGRESSION.md) are still awaiting their test reports. The visual development milestone proposal follows once Phase 6 is confirmed complete. Phase 7 is not started.
 
-## Editor steps
-1. Select the Shooting Range Config asset. A new "Facility upgrades" section should appear with six upgrades filled in (if it is empty, right-click the asset header > Reset Upgrades To Defaults). Also check Accuracy Cap 0.95 and Min Respawn Fraction 0.1.
-2. The Inventory page UXML was changed in place (no new components). If the Inventory or Shooting Range page looks unstyled, re-assign the UXML in the Navigation Config.
+## Editor steps for the layout fix
+None. UXML, USS and one script changed. If Inventory looks unstyled, re-assign its UXML in the Navigation Config.
+
+## Note
+If UI text ever disappears in Play mode, restart the Unity Editor (font atlas glitch seen 2026-12-27; not a project bug).

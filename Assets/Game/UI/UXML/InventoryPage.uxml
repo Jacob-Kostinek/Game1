@@ -2,22 +2,35 @@
     <ui:VisualElement name="inventory-page" class="inventory-page">
 
         <ui:VisualElement name="inventory-left" class="inventory-left">
-            <ui:VisualElement name="equipped-card" class="card">
+            <ui:VisualElement name="equipped-card" class="card equipped-card no-shrink">
                 <ui:Label class="section-label" text="CURRENTLY EQUIPPED" />
-                <ui:VisualElement class="equipped-head">
-                    <ui:Label name="equipped-name" class="card-title wrap-title" text="-" />
-                    <ui:Label name="equipped-quality" class="text text--muted no-shrink" text="" />
+                <ui:Label name="equipped-name" class="card-title equipped-name" text="-" />
+                <ui:VisualElement class="equipped-stats">
+                    <ui:VisualElement class="equipped-stat">
+                        <ui:Label class="equipped-stat__caption" text="Item level" />
+                        <ui:Label name="equipped-info" class="equipped-stat__value" text="-" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="equipped-stat">
+                        <ui:Label class="equipped-stat__caption" text="Roll quality" />
+                        <ui:Label name="equipped-quality" class="equipped-stat__value" text="-" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="equipped-stat">
+                        <ui:Label class="equipped-stat__caption" text="Base DPS" />
+                        <ui:Label name="equipped-dps" class="equipped-stat__value" text="-" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="equipped-stat">
+                        <ui:Label class="equipped-stat__caption" text="Effective DPS (with training)" />
+                        <ui:Label name="equipped-training" class="equipped-stat__value" text="-" />
+                    </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="equipped-info" class="text text--small" text="" />
-                <ui:Label name="equipped-training" class="text text--small text--muted" text="" />
-                <ui:Button name="equipped-lock-button" class="button button--small" text="Lock" />
+                <ui:Button name="equipped-lock-button" class="button button--small equipped-lock" text="Lock" />
             </ui:VisualElement>
 
-            <ui:VisualElement class="split-row list-header">
-                <ui:Label class="section-title" text="Owned weapons" />
-                <ui:Label name="capacity-label" class="text text--small text--muted" text="0 / 0 items" />
+            <ui:VisualElement class="split-row list-header no-shrink">
+                <ui:Label class="section-title list-header__title" text="Owned weapons" />
+                <ui:Label name="capacity-label" class="text text--small text--muted no-shrink" text="0 / 0 items" />
             </ui:VisualElement>
-            <ui:VisualElement name="sort-bar" class="sort-bar" />
+            <ui:VisualElement name="sort-bar" class="sort-bar no-shrink" />
             <ui:ScrollView name="weapon-list" class="weapon-list" />
         </ui:VisualElement>
 

@@ -96,6 +96,16 @@ namespace InfinityForge.Automation
             return result.IsValid && !double.IsNaN(perSecond) && !double.IsInfinity(perSecond) && perSecond > 0d ? perSecond : 0d;
         }
 
+        /// <summary>
+        /// The full production result (kill time, respawn, shots...) for a weapon on a target with the facility's own
+        /// accuracy and upgrades. Read-only; it is the same call Income makes, exposed for the cosmetic Range View.
+        /// </summary>
+        public static ProductionResult Evaluate(WeaponInstance weapon, ShootingRangeFacility facility, TargetDefinition target)
+        {
+            if (weapon == null || facility == null || target == null) return ProductionResult.Invalid("Missing weapon, facility or target.");
+            return ProductionCalculator.Calculate(weapon.Damage, weapon.ShotsPerSecond, facility.BaseAccuracy, target, facility.Modifiers);
+        }
+
         /// <summary>Income with the facility's own accuracy and upgrades. The one formula production and the pages share.</summary>
         public static double Income(WeaponInstance weapon, ShootingRangeFacility facility, TargetDefinition target)
             => facility == null ? 0d : Income(weapon, facility.BaseAccuracy, target, facility.Modifiers);

@@ -177,3 +177,15 @@ Everything else in this document is still planned.
 ## Shared comparison styles (Task 6.7B)
 - `StatComparison` (UI, pure rules) + Theme.uss classes `delta--better / delta--worse / delta--same`. Every page that shows a before/after change uses it. `UiColors.Readable` for rarity text colours.
 
+## Range View (Task 6.8)
+- `Scripts/RangeView` (namespace `InfinityForge.RangeView`): `RangeViewSettings` (serialized on the Shooting Range page), `RangeViewLogic` (pure: `RangeViewPaging`, `TargetLook`, `LaneVisualParams`, `LaneCycle`), `RangeViewScene` (builds the pooled placeholder objects far from the arena, own camera -> RenderTexture, Show / Hide / Refresh / Tick), `RangeViewSelfTest`.
+- `UI/RangeViewTab`: the tab's UI (picture, Previous / Next, zoom, lane list). `ShootingRangePageView` only creates it, calls Refresh when the page is dirty and Tick each frame, and shows / hides it with the tab.
+- Data flow is one way: facility (read) -> `RangeProjection.Evaluate` (read-only) -> `LaneVisualParams` -> `LaneCycle` -> objects. Nothing flows back. Economy code does not know the view exists.
+
+## UI layout rules (learned from the inventory overlap bug)
+1. UI Toolkit shrinks every flex item by default. A fixed section (header, card, chip row, button row) must be `no-shrink` (flex-shrink 0). A long list must use `flex-basis: 0; flex-grow: 1; min-height: <something>` so its content size never competes with the sections around it.
+2. A class meant for a horizontal row (flex-basis 0, flex-grow 1 such as `.wrap-title`) must not be used inside a vertical container, where it can collapse the height.
+3. Only intended areas scroll (ScrollView). Page panels clip overflow rather than letting it paint over neighbours.
+4. Text that can be long (names, notes) wraps (`white-space: normal`) and sits in an element that may shrink in width (`min-width: 0`), next to a `no-shrink` element for the short value.
+5. Narrow windows (< 1000 px page width) switch pages to a stacked layout with the `--narrow` class.
+

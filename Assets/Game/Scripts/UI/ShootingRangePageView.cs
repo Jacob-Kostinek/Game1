@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using InfinityForge.Automation;
 using InfinityForge.Economy;
 using InfinityForge.Inventory;
+using InfinityForge.RangeView;
 using InfinityForge.Weapons;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -27,7 +28,7 @@ namespace InfinityForge.UI
     public class ShootingRangePageView : MonoBehaviour
     {
         private enum Mode { None, Weapon, Target }
-        private enum Tab { Robots, Upgrades, Expansion }
+        private enum Tab { Robots, Upgrades, Expansion, RangeView }
 
         private sealed class Tile
         {
@@ -45,6 +46,9 @@ namespace InfinityForge.UI
 
         [Tooltip("The id of this page in the Navigation Config.")]
         [SerializeField] private string pageId = "shooting_range";
+
+        [Tooltip("Settings of the cosmetic Range View tab (lanes per group, effect limits, camera). Purely visual.")]
+        [SerializeField] private RangeViewSettings rangeViewSettings = new RangeViewSettings();
 
         private PageHost host;
         private NavigationController navigation;
@@ -79,7 +83,8 @@ namespace InfinityForge.UI
         private Button unlockButton, buyLaneButton, buyRobotButton, rightClose;
         private readonly Dictionary<Tab, Button> tabChips = new Dictionary<Tab, Button>();
         private Tile moneyTile, incomeTile, lifetimeTile, lanesTile, robotsTile, producingTile;
-        private VisualElement upgradesList;
+        private VisualElement upgradesList, tabView;
+        private RangeViewTab viewTab;
         private readonly List<UpgradeCardUi> upgradeCards = new List<UpgradeCardUi>();
 
         private sealed class UpgradeCardUi
@@ -120,6 +125,13 @@ namespace InfinityForge.UI
             host.PageOpened -= OnPageOpened;
             host.PageClosed -= OnPageClosed;
             Unsubscribe();
+            if (viewTab != null) viewTab.SetShown(false); // stop drawing the cosmetic range
+        }
+
+        private void OnDestroy()
+        {
+            if (viewTab != null) viewTab.Dispose();
+            viewTab = null;
         }
 
         private void OnPageOpened(PageDefinition page, VisualElement content)
@@ -138,6 +150,7 @@ namespace InfinityForge.UI
             if (page.id != pageId) return;
             isOpen = false;
             Unsubscribe();
+            if (viewTab != null) viewTab.SetShown(false);
         }
 
         private void Subscribe()
@@ -204,6 +217,8 @@ namespace InfinityForge.UI
                 nextLive = Time.unscaledTime + 0.25f;
                 UpdateLive();
             }
+
+            if (viewTab != null) viewTab.Tick(Time.unscaledDeltaTime); // cosmetic only; does nothing unless the tab is shown
         }
 
         // ---------- Binding ----------
@@ -248,6 +263,7 @@ namespace InfinityForge.UI
             tabUpgrades = content.Q<ScrollView>("tab-upgrades");
             tabExpansion = content.Q<ScrollView>("tab-expansion");
             upgradesList = content.Q("upgrades-list");
+            tabView = content.Q("tab-view");
             buyLaneButton = content.Q<Button>("buy-lane-button");
             buyRobotButton = content.Q<Button>("buy-robot-button");
             laneInfo = content.Q<Label>("lane-info");
@@ -263,10 +279,10 @@ namespace InfinityForge.UI
             robotsTile = MakeTile("Robots");
             producingTile = MakeTile("Producing");
 
-            foreach (Tab t in new[] { Tab.Robots, Tab.Upgrades, Tab.Expansion })
+            foreach (Tab t in new[] { Tab.Robots, Tab.Upgrades, Tab.Expansion, Tab.RangeView })
             {
                 Tab captured = t;
-                Button chip = MakeButton(t.ToString(), () => { tab = captured; dirty = true; });
+                Button chip = MakeButton(t == Tab.RangeView ? "Range View" : t.ToString(), () => { tab = captured; dirty = true; });
                 chip.RemoveFromClassList("button");
                 chip.AddToClassList("chip");
                 tabChips[t] = chip;
@@ -294,6 +310,7 @@ namespace InfinityForge.UI
             });
 
             BuildUpgradeCards();
+            viewTab = new RangeViewTab(tabView, rangeViewSettings, range, weapon => RarityColor(weapon.Rarity), FullName);
 
             bound = true;
             return true;
@@ -374,6 +391,7 @@ namespace InfinityForge.UI
                 RebuildRight();
             }
             if (facility.IsUnlocked && tab == Tab.Upgrades) RefreshUpgradeCards(true);
+            if (facility.IsUnlocked && tab == Tab.RangeView && viewTab != null) viewTab.Refresh();
             UpdateLive();
         }
 
@@ -382,6 +400,13 @@ namespace InfinityForge.UI
             tabRobots.style.display = tab == Tab.Robots ? DisplayStyle.Flex : DisplayStyle.None;
             tabUpgrades.style.display = tab == Tab.Upgrades ? DisplayStyle.Flex : DisplayStyle.None;
             tabExpansion.style.display = tab == Tab.Expansion ? DisplayStyle.Flex : DisplayStyle.None;
+            tabView.style.display = tab == Tab.RangeView ? DisplayStyle.Flex : DisplayStyle.None;
+            if (viewTab != null)
+            {
+                viewTab.SetNarrow(narrow);
+                // The cosmetic range only draws while this tab is visible on an open page of an unlocked facility.
+                viewTab.SetShown(isOpen && tab == Tab.RangeView && range.Facility.IsUnlocked);
+            }
             foreach (KeyValuePair<Tab, Button> entry in tabChips) entry.Value.EnableInClassList("chip--active", entry.Key == tab);
 
             tabRobots.EnableInClassList("range-split--narrow", narrow);

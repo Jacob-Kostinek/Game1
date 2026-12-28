@@ -59,6 +59,7 @@ namespace InfinityForge.Utilities
             Report(RangeProjectionSelfTest.Run(out string projection), projection);
             Report(FacilityUpgradesSelfTest.Run(out string upgrades), upgrades);
             Report(InfinityForge.UI.StatComparisonSelfTest.Run(out string comparison), comparison);
+            Report(InfinityForge.RangeView.RangeViewSelfTest.Run(out string rangeView), rangeView);
         }
 
         private static void Report(bool ok, string report)

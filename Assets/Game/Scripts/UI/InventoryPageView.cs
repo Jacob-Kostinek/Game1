@@ -48,7 +48,7 @@ namespace InfinityForge.UI
         private bool bound;
 
         // Elements
-        private Label capacityLabel, equippedName, equippedQuality, equippedInfo, equippedTraining;
+        private Label capacityLabel, equippedName, equippedQuality, equippedInfo, equippedDps, equippedTraining;
         private Button equippedLockButton;
         private VisualElement sortBar;
         private ScrollView list;
@@ -144,6 +144,7 @@ namespace InfinityForge.UI
             equippedName = root.Q<Label>("equipped-name");
             equippedQuality = root.Q<Label>("equipped-quality");
             equippedInfo = root.Q<Label>("equipped-info");
+            equippedDps = root.Q<Label>("equipped-dps");
             equippedTraining = root.Q<Label>("equipped-training");
             equippedLockButton = root.Q<Button>("equipped-lock-button");
             sortBar = root.Q("sort-bar");
@@ -340,9 +341,10 @@ namespace InfinityForge.UI
             {
                 equippedName.text = "Nothing equipped";
                 equippedName.style.color = StyleKeyword.Null;
-                equippedQuality.text = string.Empty;
-                equippedInfo.text = string.Empty;
-                equippedTraining.text = string.Empty;
+                equippedInfo.text = "-";
+                equippedQuality.text = "-";
+                equippedDps.text = "-";
+                equippedTraining.text = "-";
                 equippedLockButton.SetEnabled(false);
                 return;
             }
@@ -352,12 +354,12 @@ namespace InfinityForge.UI
 
             equippedName.text = $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}{(locked ? " [L]" : "")}";
             equippedName.style.color = RarityColor(weapon.Rarity);
+            equippedInfo.text = weapon.ItemLevel.ToString();
             equippedQuality.text = UiFormat.Percent(WeaponRollQuality.Overall(weapon));
-            equippedInfo.text = $"Level {weapon.ItemLevel} \u00B7 {UiFormat.Number(equipment.BaseStats.Dps)} DPS";
-
+            equippedDps.text = UiFormat.Number(equipment.BaseStats.Dps);
             equippedTraining.text = weaponController != null && weaponController.HasEquippedWeapon
-                ? $"With your training: {UiFormat.Number(weaponController.EffectiveStats.Dps)} DPS"
-                : string.Empty;
+                ? UiFormat.Number(weaponController.EffectiveStats.Dps)
+                : "-";
 
             equippedLockButton.text = locked ? "Unlock" : "Lock";
             equippedLockButton.SetEnabled(true);

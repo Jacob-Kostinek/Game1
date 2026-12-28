@@ -309,11 +309,14 @@
 
 .page-panel {
     flex-grow: 1;
+    overflow: hidden; /* a page can never paint over the sidebar or spill out of its panel */
     max-width: 1500px;
     background-color: rgb(14, 17, 24); /* fully opaque: the arena never shows through a management page */
 }
 
 .page-header {
+    flex-shrink: 0; /* the title always keeps its own row, whatever the page below holds */
+    min-height: 48px;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -326,6 +329,9 @@
 
 .page-content {
     flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0; /* size comes from the panel, never from how much content the page holds */
+    min-height: 0;
 }
 
 .tooltip {
@@ -482,17 +488,34 @@
 
 .inventory-page {
     flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
     flex-direction: row;
 }
 
+/*
+ * LAYOUT RULE for the inventory (and any page with a fixed header above a long list):
+ * UI Toolkit shrinks every flex item by default (flex-shrink 1), and a list with many rows has a huge
+ * natural height, so it squeezed the equipped card, header and chips (their text then overflowed and
+ * overlapped). Fixed sections are therefore .no-shrink, and the list has flex-basis 0 so it only takes
+ * what is LEFT. Only the list scrolls.
+ */
 .inventory-left {
     width: 44%;
+    min-width: 340px;
+    flex-shrink: 0;
+    min-height: 0;
     margin-right: 16px;
+    overflow: hidden;
 }
 
 .inventory-right {
     flex-grow: 1;
+    flex-shrink: 1;
     flex-basis: 0;
+    min-width: 0;
+    min-height: 0;
     background-color: rgb(22, 26, 35);
 }
 
@@ -501,15 +524,17 @@
 }
 
 .inventory-page--narrow .inventory-left {
-    width: 100%;
+    width: auto;
+    min-width: 0;
+    flex-shrink: 1;
     margin-right: 0;
     margin-bottom: 10px;
-    flex-grow: 1;
+    flex-grow: 3;
     flex-basis: 0;
 }
 
 .inventory-page--narrow .inventory-right {
-    flex-grow: 1;
+    flex-grow: 2;
     flex-basis: 0;
 }
 
@@ -563,17 +588,76 @@
     margin-bottom: 8px;
 }
 
+.list-header__title {
+    flex-shrink: 1;
+    margin-right: 10px;
+    white-space: normal;
+}
+
+/* The equipped card: name on its own row (wraps), then four small cells, then the lock button */
+.equipped-card {
+    flex-shrink: 0;
+}
+
+.equipped-name {
+    flex-shrink: 0;
+    white-space: normal;
+    margin-bottom: 6px;
+}
+
+.equipped-stats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.equipped-stat {
+    width: 50%;
+    flex-shrink: 0;
+    padding-right: 10px;
+    margin-bottom: 6px;
+}
+
+.equipped-stat__caption {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    white-space: normal;
+}
+
+.equipped-stat__value {
+    color: var(--color-text);
+    font-size: 22px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.equipped-lock {
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 4px;
+}
+
 .sort-bar {
     flex-direction: row;
     flex-wrap: wrap;
-    margin-bottom: 8px;
+    flex-shrink: 0;
+    margin-bottom: 4px; /* chips carry their own bottom margin, so wrapped rows are spaced evenly */
+}
+
+.sort-bar .chip {
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .weapon-list {
     flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 140px;
 }
 
 .weapon-row {
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -597,20 +681,27 @@
 
 .weapon-row__info {
     flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-right: 10px;
 }
 
 .weapon-row__name {
+    white-space: normal; /* long names wrap inside the row */
     color: var(--color-text);
     font-size: var(--font-size-body);
     -unity-font-style: bold;
 }
 
 .weapon-row__subtitle {
+    white-space: normal;
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
 }
 
 .weapon-row__quality {
+    flex-shrink: 0;
     color: var(--color-text);
     font-size: var(--font-size-body);
 }
@@ -1185,4 +1276,99 @@
 
 .range-upgrade .delta--same {
     color: var(--color-neutral);
+}
+
+/* ---- Range View tab (Task 6.8): cosmetic 3D picture + lane list ---- */
+.range-view {
+    flex-grow: 1;
+    flex-basis: 0;
+    display: none;
+}
+
+.range-view__bar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+}
+
+.range-view__bar .button {
+    margin-right: 6px;
+}
+
+.range-view__page {
+    color: var(--color-text);
+    -unity-font-style: bold;
+    margin: 0 10px 0 4px;
+}
+
+.range-view__spacer {
+    flex-grow: 1;
+}
+
+.range-view__body {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+}
+
+.range-view__image {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-height: 240px;
+    margin-right: 8px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: var(--color-border);
+    background-color: rgb(10, 12, 18);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.range-view__info {
+    width: 290px;
+    flex-shrink: 0;
+}
+
+.range-view__body--narrow {
+    flex-direction: column;
+}
+
+.range-view__body--narrow .range-view__image {
+    margin-right: 0;
+    margin-bottom: 8px;
+}
+
+.range-view__body--narrow .range-view__info {
+    width: auto;
+    height: 200px;
+}
+
+.range-view__row {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top-width: 1px;
+    border-color: var(--color-border);
+}
+
+.range-view__lane {
+    color: var(--color-text);
+    -unity-font-style: bold;
+}
+
+.range-view__line {
+    white-space: normal;
+    font-size: var(--font-size-small);
+    color: var(--color-text);
+}
+
+.range-view__line--muted {
+    color: var(--color-text-muted);
+}
+
+.range-view__line.stat--worse {
+    color: var(--color-worse);
+}
+
+.range-view__line.text--money {
+    color: var(--color-money);
 }

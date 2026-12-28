@@ -169,3 +169,11 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.
+
+## Range View (Task 6.8, director-approved 2026-12-27)
+- Internal fourth tab on the Shooting Range page, angled overhead camera, basic zoom, no walkable arena. Up to 10 lanes per group (configurable), Previous / Next beyond that.
+- Entirely cosmetic: never earns, settles or changes anything; online and offline production keep using the one economic simulation. No new save data. Visual objects update only while the tab is visible. Pooled per group, not per owned lane.
+- Visual code lives in its own folder (`Scripts/RangeView`) and namespace; the UI part (`UI/RangeViewTab`) only displays.
+- Future (NOT built): walkable / expanding facilities, better robot models and animation, facility environments, clicking a robot to open its details, advanced robot tiers, industrial complexes.
+- The visual development milestone is proposed after Phase 6 closes and before Phase 7.
+

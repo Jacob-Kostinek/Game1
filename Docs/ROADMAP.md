@@ -35,8 +35,9 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 6.5 Offline production
   - [x] 6.6 Range management page
   - [x] 6.7A Shooting Range UI and quality-of-life (split panel, tabs, pinned overview)
-  - [~] 6.7B Facility upgrades + shared comparison styles + inventory UI fixes — implemented, awaiting Editor test report
-  - [ ] 6.8 Optional visual shooting range
+  - [x] 6.7B Facility upgrades + shared comparison styles + inventory UI fixes
+  - [~] 6.8 Visual shooting range (Range View tab) — implemented, awaiting Editor test report
+  - [ ] Phase 6 regression check — checklist in Docs/PHASE6_REGRESSION.md; Phase 6 closes when the director confirms it
 - [ ] Visual development milestone (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.
 - [ ] Phase 7 — Character progression
 - [ ] Phase 8 — Arenas, dimensions, and bosses
