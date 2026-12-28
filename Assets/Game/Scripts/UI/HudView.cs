@@ -227,7 +227,7 @@ namespace InfinityForge.UI
             RarityTier tier = equipment.Catalog != null ? equipment.Catalog.FindTier(weapon.Rarity) : null;
             string rarityName = tier != null ? tier.displayName : weapon.Rarity.ToString();
             weaponText.text = $"{rarityName} {equipment.Definition.displayName}   Lv {weapon.ItemLevel}";
-            if (tier != null) weaponText.style.color = tier.color;
+            if (tier != null) weaponText.style.color = UiColors.Readable(tier.color);
             else weaponText.style.color = StyleKeyword.Null;
         }
 

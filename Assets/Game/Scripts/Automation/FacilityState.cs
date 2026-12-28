@@ -13,6 +13,9 @@ namespace InfinityForge.Automation
         /// <summary>How many lanes / robots were bought beyond the starting ones. Drives the purchase cost.</summary>
         public int AdditionalLanesPurchased;
         public int AdditionalRobotsPurchased;
+
+        /// <summary>Permanent upgrade levels by upgrade id (Task 6.7B). Empty = none bought.</summary>
+        public Dictionary<string, int> UpgradeLevels = new Dictionary<string, int>();
     }
 
     public sealed class RobotState

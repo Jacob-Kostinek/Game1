@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace InfinityForge.Automation
@@ -48,10 +49,23 @@ namespace InfinityForge.Automation
         [Tooltip("Share of the normal production rate earned while away (1 = 100%).")]
         [Range(0f, 1f)] public float offlineEfficiency = 1f;
 
+        [Header("Facility upgrades (Task 6.7B, preliminary values)")]
+        [Tooltip("Permanent upgrades bought in the Upgrades tab. Right-click this asset's header > Reset Upgrades To Defaults to restore the agreed values.")]
+        public List<UpgradeDefinition> upgrades = UpgradeDefinition.DefaultUpgrades();
+
+        [Tooltip("Robot accuracy can never exceed this, whatever the upgrades.")]
+        [Range(0f, 1f)] public float accuracyCap = 0.95f;
+
+        [Tooltip("The respawn time can never drop below this share of its base value (0.1 = 10%).")]
+        [Range(0f, 1f)] public float minRespawnFraction = 0.1f;
+
+        [ContextMenu("Reset Upgrades To Defaults")]
+        private void ResetUpgradesToDefaults() => upgrades = UpgradeDefinition.DefaultUpgrades();
+
         public RangeSettings ToSettings()
             => new RangeSettings(requiredCharacterLevel, unlockCost, startingLanes, startingRobots, robotAccuracy,
                 additionalRobotBaseCost, additionalLaneBaseCost, robotCostMultiplier, laneCostMultiplier,
-                maxLanes, maxRobots, defaultTargetId, offlineCapHours, offlineEfficiency);
+                maxLanes, maxRobots, defaultTargetId, offlineCapHours, offlineEfficiency, upgrades, accuracyCap, minRespawnFraction);
 
         private void OnValidate()
         {

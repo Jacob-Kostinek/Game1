@@ -154,12 +154,18 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Escape order: open picker, then drawer, then the page. While a management page that pauses combat is open, the combat HUD is hidden and panels are opaque.
 - These are functional UI improvements; the dedicated visual development milestone after Phase 6 remains.
 
-## Facility upgrades (Task 6.7B, approved 2026-12-27, NOT built yet)
+## Facility upgrades (Task 6.7B, approved 2026-12-27, built)
 - Permanent, data-driven, no resets. Additive (not compounding) bonuses relative to base values. Production is settled at the old rate before an upgrade applies. Applies equally to online income, offline income and weapon/target comparisons. Character training stays independent of robots. No facility-wide weapon damage upgrade (per-weapon upgrades come later).
 - Preliminary values: Target Rewards base 15,000, +5% rewards/level, max 50. Faster Respawn base 10,000, -2% respawn/level, max 25. Robot Accuracy base 5,000, +1 percentage point/level, from 60% to a 95% cap, max 35. Robot Fire Rate base 7,500, +5% fire rate/level, max 50. Lane Capacity base 100,000, +5 max lanes/level, max 8. Robot Capacity base 75,000, +5 max robots/level, max 8. Capacity upgrades are independent and do not add lanes or robots by themselves.
 - Cost scaling 1.25x per purchased level for performance upgrades, 1.5x for capacity upgrades. All costs, effects, scaling and max levels are configurable; safe minimum respawn time and accuracy limits are enforced.
 - Saving: optional section inside version 3, older saves start at level 0; saved levels above a changed config limit are preserved, not silently destroyed.
+- Safe limits chosen: accuracy cap 95% and a minimum respawn time of 10% of base (both configurable).
+- The purchase lives in the facility (not the UI) and raises Changed after applying, which makes production settle at the old rate first.
 - Not included: energy, maintenance fees, durability, robot mastery, research, more robot tiers, automatic optimization.
+
+## Shared UI meaning of colour (director-approved 2026-12-27)
+- Green = beneficial change, red = detrimental change, neutral grey = unchanged, gold = money, blue = selected items and active navigation. Defined once in Theme.uss (`delta--better/worse/same`, `text--money`, accent). Colour follows whether a change is BENEFICIAL (respawn time: lower is green); text always also carries signs and numbers. Rarity colours are separate and are lightened for readability only when too dark.
+- Inventory keeps its two-panel layout. Not added: advanced filtering, bulk actions, weapon upgrades, new slots, automatic optimization.
 
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

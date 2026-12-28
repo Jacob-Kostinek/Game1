@@ -114,7 +114,7 @@ Findings with the preliminary values (60% accuracy, average rolls, money per hou
 ## Shooting Range page (Task 6.6)
 - No new balance values. The page only displays projections from the existing calculator (robot accuracy 60%, target armor).
 
-## Facility upgrades (Task 6.7B, approved values, not implemented yet)
+## Facility upgrades (Task 6.7B, approved values, implemented)
 | Upgrade | Base cost | Effect per level | Cost scaling | Initial max level |
 |---|---|---|---|---|
 | Target Rewards | 15,000 | +5% base reward | x1.25 | 50 |
@@ -124,4 +124,4 @@ Findings with the preliminary values (60% accuracy, average rolls, money per hou
 | Lane Capacity | 100,000 | +5 maximum lanes | x1.5 | 8 |
 | Robot Capacity | 75,000 | +5 maximum robots | x1.5 | 8 |
 Additive bonuses. Preliminary, to be tuned after playtesting. No facility-wide weapon damage upgrade.
-
+Safety limits (config): robot accuracy cap 95%; respawn time never below 10% of base. Accuracy +1 point per level from 60% reaches the cap exactly at level 35. At max levels: rewards x3.5, respawn x0.5, fire rate x3.5, +40 lanes, +40 robots (on top of 10 / 10).

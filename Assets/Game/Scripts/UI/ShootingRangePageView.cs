@@ -79,6 +79,16 @@ namespace InfinityForge.UI
         private Button unlockButton, buyLaneButton, buyRobotButton, rightClose;
         private readonly Dictionary<Tab, Button> tabChips = new Dictionary<Tab, Button>();
         private Tile moneyTile, incomeTile, lifetimeTile, lanesTile, robotsTile, producingTile;
+        private VisualElement upgradesList;
+        private readonly List<UpgradeCardUi> upgradeCards = new List<UpgradeCardUi>();
+
+        private sealed class UpgradeCardUi
+        {
+            public UpgradeDefinition Definition;
+            public Label Level, Current, Next, Income, Cost, Reason;
+            public Button Buy;
+            public UpgradeIncomePreview Preview;
+        }
 
         private readonly List<KeyValuePair<Button, double>> liveUnlockButtons = new List<KeyValuePair<Button, double>>();
         private readonly SortChoice[] sortChoices =
@@ -237,6 +247,7 @@ namespace InfinityForge.UI
             rightScroll = content.Q<ScrollView>("right-scroll");
             tabUpgrades = content.Q<ScrollView>("tab-upgrades");
             tabExpansion = content.Q<ScrollView>("tab-expansion");
+            upgradesList = content.Q("upgrades-list");
             buyLaneButton = content.Q<Button>("buy-lane-button");
             buyRobotButton = content.Q<Button>("buy-robot-button");
             laneInfo = content.Q<Label>("lane-info");
@@ -245,6 +256,7 @@ namespace InfinityForge.UI
             robotNote = content.Q<Label>("robot-note");
 
             moneyTile = MakeTile("Money");
+            moneyTile.Value.AddToClassList("range-tile__value--money"); // money is always gold
             incomeTile = MakeTile("Passive income");
             lifetimeTile = MakeTile("Lifetime earnings");
             lanesTile = MakeTile("Lanes");
@@ -280,6 +292,8 @@ namespace InfinityForge.UI
                 }
                 dirty = true;
             });
+
+            BuildUpgradeCards();
 
             bound = true;
             return true;
@@ -359,6 +373,7 @@ namespace InfinityForge.UI
                 RebuildList();
                 RebuildRight();
             }
+            if (facility.IsUnlocked && tab == Tab.Upgrades) RefreshUpgradeCards(true);
             UpdateLive();
         }
 
@@ -429,6 +444,7 @@ namespace InfinityForge.UI
             SetText(robotNote, Reason(robotResult, false));
 
             foreach (KeyValuePair<Button, double> entry in liveUnlockButtons) entry.Key.SetEnabled(balance >= entry.Value);
+            if (tab == Tab.Upgrades) RefreshUpgradeCards(false);
         }
 
         private static string Reason(RangeResult result, bool lane)
@@ -515,7 +531,7 @@ namespace InfinityForge.UI
             {
                 weaponLabel = MakeLabel("No weapon assigned", "range-row__sub", "stat--worse");
             }
-            Label targetLabel = MakeLabel($"{(target != null ? target.displayName : "no target")}  -  {UiFormat.Percent(range.Facility.Settings.RobotAccuracy)} acc.", "range-row__sub--muted");
+            Label targetLabel = MakeLabel($"{(target != null ? target.displayName : "no target")}  -  {UiFormat.Percent(range.Facility.EffectiveAccuracy)} acc.", "range-row__sub--muted");
             weaponLabel.pickingMode = targetLabel.pickingMode = PickingMode.Ignore;
             sub.Add(weaponLabel);
             sub.Add(targetLabel);
@@ -612,7 +628,7 @@ namespace InfinityForge.UI
             }
 
             box.Add(MakeLabel(
-                $"Target: {(target != null ? target.displayName : "unknown")}  -  accuracy {UiFormat.Percent(range.Facility.Settings.RobotAccuracy)}  -  " +
+                $"Target: {(target != null ? target.displayName : "unknown")}  -  accuracy {UiFormat.Percent(range.Facility.EffectiveAccuracy)}  -  " +
                 $"income {UiFormat.Number(income)}/s", "range-summary__line", "range-summary__line--muted"));
             rightSummary.Add(box);
         }
@@ -687,13 +703,13 @@ namespace InfinityForge.UI
         private void BuildWeaponPicker(RangeRobot robot)
         {
             ShootingRangeFacility facility = range.Facility;
-            double accuracy = facility.Settings.RobotAccuracy;
+            double accuracy = facility.BaseAccuracy;
             TargetDefinition target = range.FindTarget(robot.TargetId);
             double currentIncome = range.Production.GetRobotMoneyPerSecond(robot);
             bool replacing = robot.Weapon != null;
 
             rightControls.Add(MakeLabel(
-                $"Projected income on {(target != null ? target.displayName : "no target")} at {UiFormat.Percent(accuracy)} accuracy. " +
+                $"Projected income on {(target != null ? target.displayName : "no target")} at {UiFormat.Percent(facility.EffectiveAccuracy)} accuracy, including your facility upgrades. " +
                 "Character training does not apply to robots.", "text", "text--small", "text--muted", "range-note"));
 
             var bar = new VisualElement();
@@ -718,7 +734,7 @@ namespace InfinityForge.UI
 
             SortChoice choice = sortChoices[sortIndex];
             List<WeaponOption> options = RangeProjection.RankWeapons(candidates, accuracy, target, choice.Key, true,
-                trading != null ? (Func<WeaponInstance, double>)trading.GetSellValue : null);
+                trading != null ? (Func<WeaponInstance, double>)trading.GetSellValue : null, facility.Modifiers);
 
             if (options.Count == 0)
                 rightScroll.Add(MakeLabel("No weapon is available. Weapons that are equipped or already on a robot cannot be chosen.", "text", "text--small", "text--muted"));
@@ -753,7 +769,7 @@ namespace InfinityForge.UI
                 right.Add(income);
                 if (replacing)
                 {
-                    Label change = ChangeLabel(RangeProjection.Compare(currentIncome, option.Income));
+                    Label change = ChangeLabel(currentIncome, option.Income);
                     change.pickingMode = PickingMode.Ignore;
                     right.Add(change);
                 }
@@ -767,24 +783,11 @@ namespace InfinityForge.UI
             }
         }
 
-        /// <summary>The income change as a coloured label: green for more, red for less, grey for no change. Always with numbers.</summary>
-        private static Label ChangeLabel(IncomeChange change)
+        /// <summary>The income change as a coloured label (shared comparison style): signs and numbers always, colour as a second cue.</summary>
+        private static Label ChangeLabel(double currentIncome, double newIncome)
         {
-            double difference = change.Difference;
-            string sign = difference > 1e-9 ? "+" : (difference < -1e-9 ? "-" : string.Empty);
-            string text = $"{sign}{UiFormat.Number(Math.Abs(difference))}/s";
-            if (change.HasPercent)
-            {
-                double percent = change.Percent;
-                text += $"  {(percent > 1e-9 ? "+" : (percent < -1e-9 ? "-" : string.Empty))}{Math.Abs(percent):0.#}%";
-            }
-            else if (difference > 1e-9)
-            {
-                text += "  new income";
-            }
-
-            Label label = MakeLabel(text, "range-pick__change");
-            label.AddToClassList(difference > 1e-9 ? "stat--better" : (difference < -1e-9 ? "stat--worse" : "text--muted"));
+            Label label = MakeLabel(string.Empty, "range-pick__change");
+            StatComparison.Apply(label, StatComparison.Compare(currentIncome, newIncome), "/s", "  new income");
             return label;
         }
 
@@ -793,18 +796,18 @@ namespace InfinityForge.UI
         private void BuildTargetSelector(RangeRobot robot)
         {
             ShootingRangeFacility facility = range.Facility;
-            double accuracy = facility.Settings.RobotAccuracy;
+            double accuracy = facility.BaseAccuracy;
             TargetCatalog catalog = range.Targets;
             double balance = playerWallet.Wallet.Balance;
 
             rightControls.Add(MakeLabel(
                 robot.Weapon != null
-                    ? $"Projected income with {FullName(robot.Weapon)} at {UiFormat.Percent(accuracy)} accuracy. The best unlocked target is marked. Nothing changes until you click."
+                    ? $"Projected income with {FullName(robot.Weapon)} at {UiFormat.Percent(facility.EffectiveAccuracy)} accuracy, including your facility upgrades. The best unlocked target is marked. Nothing changes until you click."
                     : "This robot has no weapon, so no income can be projected yet. You can still choose its target.",
                 "text", "text--small", "text--muted", "range-note"));
 
             List<TargetOption> options = RangeProjection.EvaluateTargets(
-                catalog != null ? catalog.targets : null, robot.Weapon, accuracy, facility.IsTargetUnlocked);
+                catalog != null ? catalog.targets : null, robot.Weapon, accuracy, facility.IsTargetUnlocked, facility.Modifiers);
 
             if (options.Count == 0)
                 rightScroll.Add(MakeLabel("No targets are configured (assign a Target Catalog).", "text", "text--small", "text--muted"));
@@ -860,6 +863,159 @@ namespace InfinityForge.UI
             }
         }
 
+        // ---------- Upgrades tab ----------
+
+        /// <summary>Creates one card per configured upgrade (the list comes from the Shooting Range Config, so new upgrades appear without UI changes).</summary>
+        private void BuildUpgradeCards()
+        {
+            upgradesList.Clear();
+            upgradeCards.Clear();
+
+            foreach (UpgradeDefinition definition in range.Facility.Upgrades.Definitions)
+            {
+                var card = new UpgradeCardUi { Definition = definition };
+                var root = new VisualElement();
+                root.AddToClassList("card");
+                root.AddToClassList("range-upgrade");
+
+                var head = new VisualElement();
+                head.AddToClassList("range-upgrade__head");
+                head.Add(MakeLabel(definition.displayName, "section-title"));
+                card.Level = MakeLabel(string.Empty, "text", "text--small");
+                head.Add(card.Level);
+                root.Add(head);
+
+                if (!string.IsNullOrWhiteSpace(definition.description))
+                    root.Add(MakeLabel(definition.description, "range-upgrade__line", "range-upgrade__line--muted"));
+
+                card.Current = MakeLabel(string.Empty, "range-upgrade__line");
+                card.Next = MakeLabel(string.Empty, "range-upgrade__line");
+                card.Income = MakeLabel(string.Empty, "range-upgrade__line");
+                root.Add(card.Current);
+                root.Add(card.Next);
+                root.Add(card.Income);
+
+                var buy = new VisualElement();
+                buy.AddToClassList("range-upgrade__buy");
+                card.Buy = new Button { text = "Buy", focusable = false };
+                card.Buy.AddToClassList("button");
+                card.Buy.AddToClassList("button--primary");
+                card.Buy.AddToClassList("button--small");
+                UpgradeKind kind = definition.kind;
+                card.Buy.clicked += () => Report(range.TryBuyUpgrade(kind), "Upgrade bought.");
+                card.Cost = MakeLabel(string.Empty, "text", "text--small", "text--money");
+                card.Reason = MakeLabel(string.Empty, "range-upgrade__reason");
+                buy.Add(card.Buy);
+                buy.Add(card.Cost);
+                buy.Add(card.Reason);
+                root.Add(buy);
+
+                upgradesList.Add(root);
+                upgradeCards.Add(card);
+            }
+        }
+
+        /// <summary>
+        /// Updates the cards in place. The (more expensive) income previews are recomputed only when the facility
+        /// changed; the 4-per-second refresh only updates what money changes: the cost line, the button and the reason.
+        /// </summary>
+        private void RefreshUpgradeCards(bool recomputePreviews)
+        {
+            ShootingRangeFacility facility = range.Facility;
+            FacilityUpgrades upgrades = facility.Upgrades;
+            double balance = playerWallet.Wallet.Balance;
+
+            foreach (UpgradeCardUi card in upgradeCards)
+            {
+                UpgradeDefinition definition = card.Definition;
+                int level = upgrades.GetLevel(definition);
+                bool maxed = upgrades.IsMaxed(definition);
+                bool performance = definition.kind != UpgradeKind.LaneCapacity && definition.kind != UpgradeKind.RobotCapacity;
+
+                if (recomputePreviews)
+                {
+                    SetText(card.Level, definition.maxLevel > 0 ? $"Level {level} / {definition.maxLevel}" : $"Level {level}");
+                    UpgradeMetric current = Metric(facility, definition, level);
+                    UpgradeMetric next = Metric(facility, definition, level + 1);
+
+                    SetText(card.Current, $"Current: {current.Text}");
+                    if (maxed)
+                    {
+                        SetText(card.Next, "Maximum level reached.");
+                        StatComparison.SetKind(card.Next, DeltaKind.Same);
+                    }
+                    else
+                    {
+                        SetText(card.Next, $"Next level: {next.Text}");
+                        StatComparison.SetKind(card.Next, StatComparison.Compare(current.Value, next.Value, definition.kind == UpgradeKind.FasterRespawn).Kind);
+                    }
+
+                    card.Preview = performance && !maxed
+                        ? RangeProjection.PreviewUpgrade(facility, range.FindTarget, definition.kind)
+                        : default;
+
+                    if (!performance || maxed)
+                    {
+                        SetText(card.Income, string.Empty);
+                        card.Income.style.display = DisplayStyle.None;
+                    }
+                    else
+                    {
+                        card.Income.style.display = DisplayStyle.Flex;
+                        UpgradeIncomePreview p = card.Preview;
+                        StatDelta delta = StatComparison.Compare(p.Before, p.After);
+                        SetText(card.Income, p.Before <= 0d && p.After <= 0d
+                            ? "Facility income: no armed robots yet, so no income to improve."
+                            : $"Facility income: {UiFormat.Number(p.Before)}/s -> {UiFormat.Number(p.After)}/s  ({StatComparison.Text(delta, "/s")})");
+                        StatComparison.SetKind(card.Income, delta.Kind);
+                    }
+                }
+
+                RangeResult result = upgrades.PreviewBuy(definition.kind, balance);
+                if (!facility.IsUnlocked) result = RangeResult.FacilityLocked;
+                double cost = upgrades.NextCost(definition);
+
+                SetText(card.Cost, maxed ? string.Empty : UiFormat.Number(cost));
+                SetText(card.Buy, maxed ? "Maxed" : "Buy");
+                card.Buy.SetEnabled(result == RangeResult.Success);
+                SetText(card.Reason, result == RangeResult.Success ? string.Empty
+                    : result == RangeResult.NotEnoughMoney ? $"Not enough money - need {UiFormat.Number(cost - balance)} more."
+                    : result == RangeResult.AtMaxLevel ? "Maximum level reached."
+                    : result.Describe());
+            }
+        }
+
+        private struct UpgradeMetric
+        {
+            public double Value; // the number compared for "better or worse"
+            public string Text;  // what the player reads
+        }
+
+        /// <summary>The effect of an upgrade at a level as readable text, plus the number used to judge whether a change is good.</summary>
+        private UpgradeMetric Metric(ShootingRangeFacility facility, UpgradeDefinition definition, int level)
+        {
+            FacilityUpgrades upgrades = facility.Upgrades;
+            double effect = upgrades.EffectAt(definition, level);
+            switch (definition.kind)
+            {
+                case UpgradeKind.TargetRewards:
+                    return new UpgradeMetric { Value = 1d + effect, Text = $"+{Pct(effect)} target rewards" };
+                case UpgradeKind.FasterRespawn:
+                    return new UpgradeMetric { Value = 1d - effect, Text = $"respawn time {Pct(1d - effect)} of normal (-{Pct(effect)})" }; // lower is better
+                case UpgradeKind.RobotAccuracy:
+                    return new UpgradeMetric { Value = facility.BaseAccuracy + effect, Text = $"robot accuracy {Pct(facility.BaseAccuracy + effect)} (limit {Pct(facility.Settings.AccuracyCap)})" };
+                case UpgradeKind.RobotFireRate:
+                    return new UpgradeMetric { Value = 1d + effect, Text = $"+{Pct(effect)} robot fire rate" };
+                case UpgradeKind.LaneCapacity:
+                    return new UpgradeMetric { Value = facility.Settings.MaxLanes + effect, Text = $"maximum lanes {facility.Settings.MaxLanes + (int)effect}" };
+                default:
+                    return new UpgradeMetric { Value = facility.Settings.MaxRobots + effect, Text = $"maximum robots {facility.Settings.MaxRobots + (int)effect}" };
+            }
+        }
+
+        private static string Pct(double fraction)
+            => (fraction * 100d).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
         // ---------- Helpers ----------
 
         private static Label MakeLabel(string text, params string[] classes)
@@ -904,7 +1060,7 @@ namespace InfinityForge.UI
         private Color RarityColor(Rarity rarity)
         {
             RarityTier tier = playerInventory != null && playerInventory.Catalog != null ? playerInventory.Catalog.FindTier(rarity) : null;
-            return tier != null ? tier.color : Color.white;
+            return tier != null ? UiColors.Readable(tier.color) : Color.white;
         }
     }
 }

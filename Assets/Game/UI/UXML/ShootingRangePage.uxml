@@ -30,10 +30,8 @@
             </ui:VisualElement>
 
             <ui:ScrollView name="tab-upgrades" class="range-fill">
-                <ui:VisualElement class="card">
-                    <ui:Label class="card-title card-title--small" text="Facility upgrades" />
-                    <ui:Label class="text text--muted training-note" text="Permanent upgrades for rewards, respawn speed, accuracy, fire rate and capacity will be bought here in the next update." />
-                </ui:VisualElement>
+                <ui:Label name="upgrades-note" class="text text--small text--muted upgrade-note" text="Permanent upgrades for the whole shooting range. They apply to every robot, to online and offline income, and are never lost. Character training does not apply to robots." />
+                <ui:VisualElement name="upgrades-list" />
             </ui:ScrollView>
 
             <ui:ScrollView name="tab-expansion" class="range-fill">

@@ -200,6 +200,7 @@ namespace InfinityForge.UI
             card.Next = new Label();
             card.Next.AddToClassList("text");
             card.Next.AddToClassList("text--small");
+            card.Next.AddToClassList("delta--better"); // buying is a beneficial change (shared comparison colour)
 
             card.Buy = new Button { focusable = false };
             card.Buy.AddToClassList("button");
@@ -210,7 +211,7 @@ namespace InfinityForge.UI
             card.Cost = new Label();
             card.Cost.AddToClassList("text");
             card.Cost.AddToClassList("text--small");
-            card.Cost.AddToClassList("text--muted");
+            card.Cost.AddToClassList("text--money"); // money is always gold
 
             root.Add(header);
             root.Add(description);
@@ -311,7 +312,7 @@ namespace InfinityForge.UI
                 WeaponInstance weapon = equipment.Weapon;
                 RarityTier tier = equipment.Catalog != null ? equipment.Catalog.FindTier(weapon.Rarity) : null;
                 statWeapon.text = $"{(tier != null ? tier.displayName : weapon.Rarity.ToString())} {equipment.Definition.displayName}";
-                statWeapon.style.color = tier != null ? tier.color : Color.white;
+                statWeapon.style.color = tier != null ? UiColors.Readable(tier.color) : Color.white;
                 baseDpsValue.text = UiFormat.Number(equipment.BaseStats.Dps);
                 effectiveDpsValue.text = UiFormat.Number(weaponController.EffectiveStats.Dps);
             }

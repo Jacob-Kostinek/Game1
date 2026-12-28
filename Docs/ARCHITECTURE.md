@@ -167,3 +167,13 @@ Everything else in this document is still planned.
 - `NavigationController.RegisterEscapeHandler(Func<bool>)`: pages register inner-layer handlers; Escape asks the newest first and closes the page only if none consumed it.
 - `HudView.UpdateVisibility` hides `hud-root` while `NavigationState.CurrentPageStopsCombat`.
 
+## Facility upgrades (Task 6.7B)
+- Data: `UpgradeDefinition` (serializable, on `ShootingRangeConfig.upgrades`) -> `RangeSettings.Upgrades` (sanitized copies, one per id and per kind, plus `AccuracyCap`, `MinRespawnFraction`).
+- Rules: `FacilityUpgrades` (levels by id, costs, `EffectAt`, `Modifiers`, `ModifiersAfterPurchase`, `PreviewBuy`, export/restore). `ShootingRangeFacility` owns it: `Upgrades`, `MaxLanes`, `MaxRobots`, `BaseAccuracy`, `EffectiveAccuracy`, `Modifiers`, `TryBuyUpgrade`.
+- Production: `RangeProduction.GetRobotMoneyPerSecond` -> `RangeProjection.Income(weapon, facility, target)` -> `ProductionCalculator` with `facility.Modifiers`. Offline production multiplies the same rate. `RangeProjection.TotalIncome` / `PreviewUpgrade` give before/after without changing anything.
+- Saving: `FacilityState.UpgradeLevels` <-> `SavedShootingRange.upgrades` (optional list) via `ShootingRangeSaveMapper`.
+- UI: Upgrades tab cards are generated from the definitions in `ShootingRangePageView`.
+
+## Shared comparison styles (Task 6.7B)
+- `StatComparison` (UI, pure rules) + Theme.uss classes `delta--better / delta--worse / delta--same`. Every page that shows a before/after change uses it. `UiColors.Readable` for rarity text colours.
+

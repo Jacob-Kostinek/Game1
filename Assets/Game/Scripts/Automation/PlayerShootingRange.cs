@@ -88,6 +88,8 @@ namespace InfinityForge.Automation
         public RangeResult TryBuyLane() => Facility.TryBuyLane(playerWallet.Wallet);
         public RangeResult TryBuyRobot() => Facility.TryBuyRobot(playerWallet.Wallet);
 
+        public RangeResult TryBuyUpgrade(UpgradeKind kind) => Facility.TryBuyUpgrade(kind, playerWallet.Wallet);
+
         public RangeResult TryUnlockTarget(string targetId)
             => Facility.TryUnlockTarget(FindTarget(targetId), playerWallet.Wallet);
 

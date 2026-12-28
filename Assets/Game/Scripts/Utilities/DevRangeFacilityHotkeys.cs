@@ -209,8 +209,8 @@ namespace InfinityForge.Utilities
 
             if (facility.IsUnlocked)
             {
-                text.AppendLine($"  Lanes {facility.LaneCount}/{facility.Settings.MaxLanes} (next lane {NumberFormatter.Format(facility.NextLaneCost)}), " +
-                                $"robots {facility.RobotCount}/{facility.Settings.MaxRobots} (next robot {NumberFormatter.Format(facility.NextRobotCost)}), " +
+                text.AppendLine($"  Lanes {facility.LaneCount}/{facility.MaxLanes} (next lane {NumberFormatter.Format(facility.NextLaneCost)}), " +
+                                $"robots {facility.RobotCount}/{facility.MaxRobots} (next robot {NumberFormatter.Format(facility.NextRobotCost)}), " +
                                 $"free lanes {facility.FreeLaneCount}. Bought extra: {facility.AdditionalLanesPurchased} lanes, {facility.AdditionalRobotsPurchased} robots.");
                 RangeProduction production = range.Production;
                 text.AppendLine($"  Passive income +{UiFormat.Number(production.MoneyPerSecond)}/s, pending {production.PendingMoney:0.####}, " +

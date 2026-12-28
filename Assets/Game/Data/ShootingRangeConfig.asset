@@ -25,3 +25,56 @@ MonoBehaviour:
   maxRobots: 10
   targetCatalog: {fileID: 11400000, guid: 42b5d5bde2a8ee048966533a7e9ab87b, type: 2}
   defaultTargetId: paper
+  offlineCapHours: 12
+  offlineEfficiency: 1
+  upgrades:
+  - id: target_rewards
+    displayName: Target Rewards
+    description: Targets pay more money when destroyed.
+    kind: 0
+    baseCost: 15000
+    costMultiplier: 1.25
+    effectPerLevel: 0.05
+    maxLevel: 50
+  - id: faster_respawn
+    displayName: Faster Respawn
+    description: Destroyed targets are replaced sooner, so robots wait less.
+    kind: 1
+    baseCost: 10000
+    costMultiplier: 1.25
+    effectPerLevel: 0.02
+    maxLevel: 25
+  - id: robot_accuracy
+    displayName: Robot Accuracy
+    description: Robots hit more of their shots, up to the accuracy limit.
+    kind: 2
+    baseCost: 5000
+    costMultiplier: 1.25
+    effectPerLevel: 0.01
+    maxLevel: 35
+  - id: robot_fire_rate
+    displayName: Robot Fire Rate
+    description: Robots fire faster than their weapon's own fire rate. Separate from the weapon itself.
+    kind: 3
+    baseCost: 7500
+    costMultiplier: 1.25
+    effectPerLevel: 0.05
+    maxLevel: 50
+  - id: lane_capacity
+    displayName: Lane Capacity
+    description: Raises the maximum number of lanes. You still buy the lanes yourself.
+    kind: 4
+    baseCost: 100000
+    costMultiplier: 1.5
+    effectPerLevel: 5
+    maxLevel: 8
+  - id: robot_capacity
+    displayName: Robot Capacity
+    description: Raises the maximum number of robots. You still buy the robots yourself.
+    kind: 5
+    baseCost: 75000
+    costMultiplier: 1.5
+    effectPerLevel: 5
+    maxLevel: 8
+  accuracyCap: 0.95
+  minRespawnFraction: 0.1

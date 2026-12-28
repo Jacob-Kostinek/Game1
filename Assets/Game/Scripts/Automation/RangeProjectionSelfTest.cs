@@ -148,7 +148,7 @@ namespace InfinityForge.Automation
             Check("empty lanes", o.EmptyLanes, 0);
             Check("income per second", o.IncomePerSecond, production.MoneyPerSecond);
             Check("income per hour", o.IncomePerHour, o.IncomePerSecond * 3600d);
-            Check("max lanes", o.MaxLanes, facility.Settings.MaxLanes);
+            Check("max lanes", o.MaxLanes, facility.MaxLanes);
             CheckResult("buy lane preview with money", RangeProjection.PreviewBuyLane(facility, 1e12), RangeResult.Success);
             facility.TryBuyLane(wallet);
             FacilityOverview o2 = RangeProjection.Summarize(facility, production);

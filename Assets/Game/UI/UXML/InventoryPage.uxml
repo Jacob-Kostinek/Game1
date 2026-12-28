@@ -4,9 +4,9 @@
         <ui:VisualElement name="inventory-left" class="inventory-left">
             <ui:VisualElement name="equipped-card" class="card">
                 <ui:Label class="section-label" text="CURRENTLY EQUIPPED" />
-                <ui:VisualElement class="split-row">
-                    <ui:Label name="equipped-name" class="card-title" text="-" />
-                    <ui:Label name="equipped-quality" class="text text--muted" text="" />
+                <ui:VisualElement class="equipped-head">
+                    <ui:Label name="equipped-name" class="card-title wrap-title" text="-" />
+                    <ui:Label name="equipped-quality" class="text text--muted no-shrink" text="" />
                 </ui:VisualElement>
                 <ui:Label name="equipped-info" class="text text--small" text="" />
                 <ui:Label name="equipped-training" class="text text--small text--muted" text="" />
@@ -22,9 +22,10 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="inventory-right" class="inventory-right card">
+          <ui:ScrollView name="details-scroll" class="range-fill">
             <ui:Label name="details-empty" class="text text--muted" text="Select a weapon to see its details and compare it with your equipped weapon." />
             <ui:VisualElement name="details" class="details">
-                <ui:Label name="detail-name" class="card-title" text="" />
+                <ui:Label name="detail-name" class="card-title" text="" style="white-space: normal;" />
                 <ui:Label name="detail-subtitle" class="text text--small text--muted" text="" />
 
                 <ui:VisualElement class="split-row quality-row">
@@ -35,36 +36,49 @@
                     <ui:VisualElement class="bar__fill bar__fill--quality" />
                 </ui:VisualElement>
 
+                <ui:VisualElement name="dps-banner" class="dps-banner">
+                    <ui:Label class="dps-banner__title" text="BASE DPS: SELECTED vs EQUIPPED" />
+                    <ui:Label name="dps-banner-value" class="dps-banner__value delta--same" text="" />
+                    <ui:Label name="dps-banner-sub" class="dps-banner__sub" text="" />
+                    <ui:Label name="dps-banner-training" class="text text--small text--muted" text="" />
+                </ui:VisualElement>
+
                 <ui:VisualElement name="stat-table" class="stat-table">
                     <ui:VisualElement class="stat-row stat-row--header">
                         <ui:Label class="stat-row__label" text="STATISTIC" />
                         <ui:Label class="stat-row__equipped" text="EQUIPPED" />
                         <ui:Label class="stat-row__selected" text="SELECTED" />
+                        <ui:Label class="stat-row__change" text="CHANGE" />
                     </ui:VisualElement>
                     <ui:VisualElement name="row-damage" class="stat-row">
                         <ui:Label class="stat-row__label" text="Damage" />
                         <ui:Label class="stat-row__equipped" text="" />
                         <ui:Label class="stat-row__selected" text="" />
+                        <ui:Label class="stat-row__change" text="" />
                     </ui:VisualElement>
                     <ui:VisualElement name="row-fire-rate" class="stat-row">
                         <ui:Label class="stat-row__label" text="Fire rate" />
                         <ui:Label class="stat-row__equipped" text="" />
                         <ui:Label class="stat-row__selected" text="" />
+                        <ui:Label class="stat-row__change" text="" />
                     </ui:VisualElement>
                     <ui:VisualElement name="row-dps" class="stat-row">
                         <ui:Label class="stat-row__label" text="Base DPS" />
                         <ui:Label class="stat-row__equipped" text="" />
                         <ui:Label class="stat-row__selected" text="" />
+                        <ui:Label class="stat-row__change" text="" />
                     </ui:VisualElement>
                     <ui:VisualElement name="row-bullet-speed" class="stat-row">
                         <ui:Label class="stat-row__label" text="Bullet speed" />
                         <ui:Label class="stat-row__equipped" text="" />
                         <ui:Label class="stat-row__selected" text="" />
+                        <ui:Label class="stat-row__change" text="" />
                     </ui:VisualElement>
                     <ui:VisualElement name="row-range" class="stat-row">
                         <ui:Label class="stat-row__label" text="Range" />
                         <ui:Label class="stat-row__equipped" text="" />
                         <ui:Label class="stat-row__selected" text="" />
+                        <ui:Label class="stat-row__change" text="" />
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label class="text text--small text--muted" text="Base weapon stats. Your character training is applied on top and never changes the weapon." />
@@ -81,6 +95,7 @@
                 </ui:VisualElement>
                 <ui:Label name="sell-hint" class="text text--small text--muted" text=" " />
             </ui:VisualElement>
+          </ui:ScrollView>
         </ui:VisualElement>
 
     </ui:VisualElement>

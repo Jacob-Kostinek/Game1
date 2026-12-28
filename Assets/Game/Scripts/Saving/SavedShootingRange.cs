@@ -17,6 +17,15 @@ namespace InfinityForge.Saving
 
         /// <summary>Lifetime statistics (added in 6.4). Optional.</summary>
         public SavedRangeStatistics statistics;
+
+        /// <summary>Permanent facility upgrade levels (added in 6.7B). Optional: older version 3 saves have none (all levels 0).</summary>
+        public List<SavedUpgradeLevel> upgrades;
+    }
+
+    public class SavedUpgradeLevel
+    {
+        public string id;
+        public int level;
     }
 
     public class SavedRangeProduction

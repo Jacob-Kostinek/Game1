@@ -19,6 +19,7 @@
     --color-accent-dim: rgba(70, 130, 220, 0.45);
     --color-better: rgb(90, 225, 120);
     --color-worse: rgb(255, 100, 100);
+    --color-neutral: rgb(200, 205, 215);
     --color-card: rgba(255, 255, 255, 0.05);
     --color-border: rgba(255, 255, 255, 0.14);
 
@@ -43,6 +44,7 @@
     color: var(--color-text);
     font-size: var(--font-size-body);
     -unity-font-style: bold;
+    white-space: normal; /* explanatory text wraps instead of being cut off */
 }
 
 .text--muted {
@@ -170,7 +172,7 @@
 }
 
 .sidebar {
-    width: 280px;
+    width: 300px;
     padding: 10px;
     background-color: rgb(12, 14, 20);
 }
@@ -275,8 +277,9 @@
     margin-left: 12px;
     flex-shrink: 1;
     flex-grow: 1;
-    flex-basis: 0;
-    white-space: normal; /* long names wrap instead of being cut off */
+    flex-basis: auto;
+    min-width: 0;
+    white-space: normal; /* a long name wraps between words instead of being cut off */
     color: var(--color-text);
     font-size: 20px;
 }
@@ -376,12 +379,24 @@
     justify-content: space-between;
 }
 
-.stat--better {
+/*
+ * SHARED MEANING OF COLOUR (use these classes, never hard-coded colours):
+ *   green  = beneficial change   (delta--better)   red = detrimental change (delta--worse)
+ *   grey   = unchanged           (delta--same)     gold = money (text--money)
+ *   blue   = selected item / active navigation (--color-accent, .weapon-row--selected, .nav-button--active)
+ * Rarity colours come from the Weapon Generation Config and are separate from these.
+ * Which side is "beneficial" is decided in code (StatComparison): for respawn time a lower number is green.
+ */
+.stat--better, .delta--better {
     color: var(--color-better);
 }
 
-.stat--worse {
+.stat--worse, .delta--worse {
     color: var(--color-worse);
+}
+
+.stat--same, .delta--same {
+    color: var(--color-neutral);
 }
 
 .bar--thin {
@@ -445,8 +460,8 @@
 }
 
 .chip {
-    margin: 0 6px 6px 0;
-    padding: 4px 10px;
+    margin: 0 8px 8px 0;
+    padding: 6px 12px;
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.10);
     color: var(--color-text-muted);
@@ -477,16 +492,81 @@
 
 .inventory-right {
     flex-grow: 1;
+    flex-basis: 0;
+    background-color: rgb(22, 26, 35);
+}
+
+.inventory-page--narrow {
+    flex-direction: column;
+}
+
+.inventory-page--narrow .inventory-left {
+    width: 100%;
+    margin-right: 0;
+    margin-bottom: 10px;
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.inventory-page--narrow .inventory-right {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+/* Long names wrap inside their own space and never run into the neighbouring label */
+.wrap-title {
+    flex-shrink: 1;
+    flex-basis: 0;
+    flex-grow: 1;
+    white-space: normal;
+    margin-right: 10px;
+}
+
+.no-shrink {
+    flex-shrink: 0;
+}
+
+.equipped-head {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.dps-banner {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    border-width: 1px;
+    border-color: var(--color-border);
+    background-color: rgb(30, 36, 48);
+}
+
+.dps-banner__title {
+    color: var(--color-text-muted);
+    font-size: 16px;
+}
+
+.dps-banner__value {
+    font-size: 30px;
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.dps-banner__sub {
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    white-space: normal;
 }
 
 .list-header {
     margin-top: 14px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .sort-bar {
     flex-direction: row;
     flex-wrap: wrap;
+    margin-bottom: 8px;
 }
 
 .weapon-list {
@@ -554,7 +634,8 @@
 
 .stat-row--header .stat-row__label,
 .stat-row--header .stat-row__equipped,
-.stat-row--header .stat-row__selected {
+.stat-row--header .stat-row__selected,
+.stat-row--header .stat-row__change {
     color: var(--color-text-muted);
     font-size: 14px;
 }
@@ -564,6 +645,15 @@
     flex-basis: 0;
     color: var(--color-text);
     font-size: var(--font-size-body);
+}
+
+.stat-row__change {
+    flex-grow: 1.4;
+    flex-basis: 0;
+    font-size: var(--font-size-small);
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    white-space: normal;
 }
 
 .stat-row__equipped,
@@ -650,6 +740,7 @@
 
 .nav-button__badge {
     display: none;
+    flex-shrink: 0;
     margin-left: 8px;
     padding: 2px 8px;
     border-radius: 10px;
@@ -841,6 +932,10 @@
     -unity-font-style: bold;
 }
 
+.range-tile__value--money {
+    color: var(--color-money);
+}
+
 .range-tile__sub {
     color: var(--color-text-muted);
     font-size: 16px;
@@ -1024,10 +1119,70 @@
 }
 
 /* Colour overrides that must win over the label classes above (higher specificity) */
-.range-row .stat--better, .range-pick .stat--better, .range-summary .stat--better {
+.range-row .stat--better, .range-pick .stat--better, .range-summary .stat--better,
+.range-row .delta--better, .range-pick .delta--better, .range-summary .delta--better {
     color: var(--color-better);
 }
 
-.range-row .stat--worse, .range-pick .stat--worse, .range-summary .stat--worse {
+.range-row .stat--worse, .range-pick .stat--worse, .range-summary .stat--worse,
+.range-row .delta--worse, .range-pick .delta--worse, .range-summary .delta--worse {
     color: var(--color-worse);
+}
+
+/* Facility upgrade cards */
+.upgrade-note {
+    margin-bottom: 8px;
+    white-space: normal;
+}
+
+.range-upgrade {
+    margin-bottom: 8px;
+    background-color: rgb(22, 26, 35);
+}
+
+.range-upgrade__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.range-upgrade__line {
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    white-space: normal;
+}
+
+.range-upgrade__line--muted {
+    color: var(--color-text-muted);
+}
+
+.range-upgrade__buy {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.range-upgrade__buy .button {
+    margin-top: 0;
+    margin-bottom: 0;
+    margin-right: 12px;
+}
+
+.range-upgrade__reason {
+    flex-shrink: 1;
+    color: var(--color-text-muted);
+    font-size: 16px;
+    white-space: normal;
+}
+
+.range-upgrade .delta--better {
+    color: var(--color-better);
+}
+
+.range-upgrade .delta--worse {
+    color: var(--color-worse);
+}
+
+.range-upgrade .delta--same {
+    color: var(--color-neutral);
 }

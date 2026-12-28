@@ -26,11 +26,13 @@ namespace InfinityForge.Automation
         private readonly HashSet<string> unlockedTargetIds = new HashSet<string>();
         private int additionalLanesPurchased;
         private int additionalRobotsPurchased;
+        private readonly FacilityUpgrades upgrades;
 
         public ShootingRangeFacility(RangeSettings settings, Func<string> idFactory = null)
         {
             this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
             newId = idFactory ?? (() => Guid.NewGuid().ToString("N"));
+            upgrades = new FacilityUpgrades(settings);
         }
 
         public RangeSettings Settings => settings;
@@ -43,6 +45,23 @@ namespace InfinityForge.Automation
         public int LaneCount => lanes.Count;
         public int RobotCount => robots.Count;
         public int FreeLaneCount => lanes.Count - robots.Count;
+
+        // ---------- Upgrades (Task 6.7B) ----------
+
+        public FacilityUpgrades Upgrades => upgrades;
+
+        /// <summary>Current maximum lanes / robots: the configured base capacity plus the capacity upgrades.</summary>
+        public int MaxLanes => settings.MaxLanes + upgrades.ExtraLanes;
+        public int MaxRobots => settings.MaxRobots + upgrades.ExtraRobots;
+
+        /// <summary>The Basic Training Bot's base hit chance (no upgrades). The calculator adds the accuracy upgrade through Modifiers.</summary>
+        public double BaseAccuracy => settings.RobotAccuracy;
+
+        /// <summary>The hit chance robots really have (base + accuracy upgrade, never above the cap). For display.</summary>
+        public double EffectiveAccuracy => upgrades.EffectiveAccuracy;
+
+        /// <summary>The upgrade bonuses for the production calculator (rewards, respawn, accuracy, fire rate).</summary>
+        public ProductionModifiers Modifiers => upgrades.Modifiers;
 
         /// <summary>Raised after any change to the facility (purchase, selection, restore, reset).</summary>
         public event Action Changed;
@@ -127,7 +146,7 @@ namespace InfinityForge.Automation
         public RangeResult TryBuyLane(Wallet wallet)
         {
             if (!IsUnlocked) return RangeResult.FacilityLocked;
-            if (lanes.Count >= settings.MaxLanes) return RangeResult.AtMaxCapacity;
+            if (lanes.Count >= MaxLanes) return RangeResult.AtMaxCapacity;
 
             double cost = NextLaneCost;
             if (wallet == null || !wallet.CanAfford(cost)) return RangeResult.NotEnoughMoney;
@@ -144,7 +163,7 @@ namespace InfinityForge.Automation
         public RangeResult TryBuyRobot(Wallet wallet)
         {
             if (!IsUnlocked) return RangeResult.FacilityLocked;
-            if (robots.Count >= settings.MaxRobots) return RangeResult.AtMaxCapacity;
+            if (robots.Count >= MaxRobots) return RangeResult.AtMaxCapacity;
 
             RangeLane freeLane = null;
             foreach (RangeLane lane in lanes)
@@ -165,6 +184,28 @@ namespace InfinityForge.Automation
 
             robots.Add(robot);
             additionalRobotsPurchased++;
+            Changed?.Invoke();
+            return RangeResult.Success;
+        }
+
+        /// <summary>
+        /// Buys the next level of an upgrade. Checks everything first and spends money last; on any failure nothing
+        /// changes. Raises Changed AFTER the level is applied, so production settles the time so far at the OLD rate
+        /// before the new rate takes over. Permanent, never refunded or reset.
+        /// </summary>
+        public RangeResult TryBuyUpgrade(UpgradeKind kind, Wallet wallet)
+        {
+            if (!IsUnlocked) return RangeResult.FacilityLocked;
+
+            UpgradeDefinition definition = upgrades.Find(kind);
+            if (definition == null) return RangeResult.UnknownUpgrade;
+            if (upgrades.IsMaxed(definition)) return RangeResult.AtMaxLevel;
+
+            double cost = upgrades.NextCost(definition);
+            if (wallet == null || !wallet.CanAfford(cost)) return RangeResult.NotEnoughMoney;
+            if (!wallet.TrySpend(cost)) return RangeResult.NotEnoughMoney;
+
+            upgrades.AddLevel(definition);
             Changed?.Invoke();
             return RangeResult.Success;
         }
@@ -266,6 +307,7 @@ namespace InfinityForge.Automation
             foreach (RangeLane lane in lanes) state.LaneIds.Add(lane.Id);
             foreach (RangeRobot robot in robots) state.Robots.Add(new RobotState { Id = robot.Id, LaneId = robot.LaneId, TargetId = robot.TargetId, Weapon = robot.Weapon });
             foreach (string id in unlockedTargetIds) state.UnlockedTargetIds.Add(id);
+            state.UpgradeLevels = upgrades.ExportLevels();
             return state;
         }
 
@@ -292,6 +334,7 @@ namespace InfinityForge.Automation
 
             additionalLanesPurchased = Math.Max(0, state.AdditionalLanesPurchased);
             additionalRobotsPurchased = Math.Max(0, state.AdditionalRobotsPurchased);
+            upgrades.RestoreLevels(state.UpgradeLevels); // a missing section = all zero
 
             Changed?.Invoke();
             return true;
@@ -305,6 +348,7 @@ namespace InfinityForge.Automation
             unlockedTargetIds.Clear();
             additionalLanesPurchased = 0;
             additionalRobotsPurchased = 0;
+            upgrades.Reset();
             IsUnlocked = false;
             Changed?.Invoke();
         }

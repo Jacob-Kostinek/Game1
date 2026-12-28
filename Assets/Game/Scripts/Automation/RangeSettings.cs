@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace InfinityForge.Automation
 {
@@ -29,10 +30,20 @@ namespace InfinityForge.Automation
         /// <summary>Share of the normal production rate earned offline (0 to 1). Default 100%.</summary>
         public double OfflineEfficiency { get; }
 
+        /// <summary>The facility upgrade definitions (sanitized copies, one per id). Task 6.7B.</summary>
+        public IReadOnlyList<UpgradeDefinition> Upgrades { get; }
+
+        /// <summary>Robot accuracy can never exceed this, whatever the upgrades (default 95%).</summary>
+        public double AccuracyCap { get; }
+
+        /// <summary>The respawn time can never drop below this share of its base value (default 10%).</summary>
+        public double MinRespawnFraction { get; }
+
         public RangeSettings(int requiredCharacterLevel, double unlockCost, int startingLanes, int startingRobots,
             double robotAccuracy, double additionalRobotBaseCost, double additionalLaneBaseCost,
             double robotCostMultiplier, double laneCostMultiplier, int maxLanes, int maxRobots, string defaultTargetId,
-            double offlineCapHours = 12d, double offlineEfficiency = 1d)
+            double offlineCapHours = 12d, double offlineEfficiency = 1d,
+            IEnumerable<UpgradeDefinition> upgrades = null, double accuracyCap = 0.95d, double minRespawnFraction = 0.1d)
         {
             RequiredCharacterLevel = Math.Max(1, requiredCharacterLevel);
             UnlockCost = NonNegative(unlockCost);
@@ -48,6 +59,20 @@ namespace InfinityForge.Automation
             DefaultTargetId = string.IsNullOrWhiteSpace(defaultTargetId) ? "paper" : defaultTargetId;
             OfflineCapSeconds = NonNegative(offlineCapHours) * 3600d;
             OfflineEfficiency = Math.Min(1d, Math.Max(0d, double.IsNaN(offlineEfficiency) ? 0d : offlineEfficiency));
+            AccuracyCap = Math.Min(1d, Math.Max(0d, double.IsNaN(accuracyCap) ? 0.95d : accuracyCap));
+            MinRespawnFraction = Math.Min(1d, Math.Max(0d, double.IsNaN(minRespawnFraction) ? 0.1d : minRespawnFraction));
+
+            var list = new List<UpgradeDefinition>();
+            var seenIds = new HashSet<string>();
+            var seenKinds = new HashSet<UpgradeKind>();
+            foreach (UpgradeDefinition definition in upgrades ?? UpgradeDefinition.DefaultUpgrades())
+            {
+                if (definition == null) continue;
+                UpgradeDefinition clean = definition.Sanitized();
+                if (clean.id == null || !seenIds.Add(clean.id) || !seenKinds.Add(clean.kind)) continue; // one definition per id and per kind
+                list.Add(clean);
+            }
+            Upgrades = list;
         }
 
         /// <summary>The values agreed for Phase 6 (preliminary).</summary>

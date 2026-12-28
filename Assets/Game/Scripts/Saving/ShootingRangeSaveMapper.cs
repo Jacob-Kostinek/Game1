@@ -32,6 +32,12 @@ namespace InfinityForge.Saving
                     lifetimeOfflineEarnings = production.LifetimeOfflineEarnings
                 };
             }
+            if (state.UpgradeLevels != null && state.UpgradeLevels.Count > 0)
+            {
+                saved.upgrades = new List<SavedUpgradeLevel>();
+                foreach (KeyValuePair<string, int> entry in state.UpgradeLevels)
+                    saved.upgrades.Add(new SavedUpgradeLevel { id = entry.Key, level = entry.Value });
+            }
             saved.laneIds.AddRange(state.LaneIds);
             saved.unlockedTargetIds.AddRange(state.UnlockedTargetIds);
             foreach (RobotState robot in state.Robots)
@@ -75,6 +81,17 @@ namespace InfinityForge.Saving
             state.Unlocked = saved.unlocked;
             state.AdditionalLanesPurchased = saved.additionalLanesPurchased;
             state.AdditionalRobotsPurchased = saved.additionalRobotsPurchased;
+            if (saved.upgrades != null)
+            {
+                foreach (SavedUpgradeLevel entry in saved.upgrades)
+                {
+                    if (entry == null || string.IsNullOrWhiteSpace(entry.id)) continue;
+                    string id = entry.id.Trim();
+                    // A duplicate id keeps the higher level: a purchased level is never lost to a damaged list.
+                    state.UpgradeLevels.TryGetValue(id, out int existing);
+                    state.UpgradeLevels[id] = Math.Max(existing, entry.level);
+                }
+            }
             if (saved.laneIds != null) state.LaneIds.AddRange(saved.laneIds);
             if (saved.unlockedTargetIds != null) state.UnlockedTargetIds.AddRange(saved.unlockedTargetIds);
             if (saved.robots == null) return state;

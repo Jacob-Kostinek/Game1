@@ -23,6 +23,7 @@ namespace InfinityForge.UI
             public VisualElement Root;
             public Label Equipped;
             public Label Selected;
+            public Label Change;
         }
 
         [Tooltip("The id of this page in the Navigation Config.")]
@@ -54,6 +55,9 @@ namespace InfinityForge.UI
         private Label detailsEmpty;
         private VisualElement details;
         private Label detailName, detailSubtitle, qualityValue, sellValue, sellHint;
+        private Label dpsBannerValue, dpsBannerSub, dpsBannerTraining;
+        private VisualElement pageRoot;
+        private const float NarrowWidth = 1000f;
         private StatBarView qualityBar;
         private StatRow damageRow, fireRateRow, dpsRow, bulletSpeedRow, rangeRow;
         private Button equipButton, lockButton, sellButton;
@@ -153,6 +157,12 @@ namespace InfinityForge.UI
             qualityBar = new StatBarView(root.Q("quality-bar"));
             sellValue = root.Q<Label>("sell-value");
             sellHint = root.Q<Label>("sell-hint");
+            dpsBannerValue = root.Q<Label>("dps-banner-value");
+            dpsBannerSub = root.Q<Label>("dps-banner-sub");
+            dpsBannerTraining = root.Q<Label>("dps-banner-training");
+            pageRoot = root.Q("inventory-page");
+            pageRoot.RegisterCallback<GeometryChangedEvent>(evt =>
+                pageRoot.EnableInClassList("inventory-page--narrow", evt.newRect.width > 0f && evt.newRect.width < NarrowWidth));
             damageRow = FindRow(root, "row-damage");
             fireRateRow = FindRow(root, "row-fire-rate");
             dpsRow = FindRow(root, "row-dps");
@@ -179,8 +189,8 @@ namespace InfinityForge.UI
         private static StatRow FindRow(VisualElement root, string name)
         {
             VisualElement row = root.Q(name);
-            List<Label> labels = row.Query<Label>().ToList(); // label, equipped, selected
-            return new StatRow { Root = row, Equipped = labels[1], Selected = labels[2] };
+            List<Label> labels = row.Query<Label>().ToList(); // label, equipped, selected, change
+            return new StatRow { Root = row, Equipped = labels[1], Selected = labels[2], Change = labels[3] };
         }
 
         private void BuildSortChips()
@@ -250,7 +260,14 @@ namespace InfinityForge.UI
             WeaponInstance weapon = SelectedWeapon;
             if (weapon == null) return;
 
-            if (equipment.TryEquip(weapon.Id)) selectedId = null;
+            string previouslyEquippedId = equipment.HasWeapon ? equipment.Weapon.Id : null;
+            if (equipment.TryEquip(weapon.Id))
+            {
+                // The old weapon goes back into the list: select it, so the comparison carries on instead of vanishing.
+                selectedId = previouslyEquippedId != null && playerInventory.Inventory.Find(previouslyEquippedId) != null
+                    ? previouslyEquippedId
+                    : null;
+            }
             confirmation.Reset();
             dirty = true;
         }
@@ -281,13 +298,24 @@ namespace InfinityForge.UI
             if (confirmation.Press(weapon.Id, trading.RequiresConfirmation(weapon)))
             {
                 string soldName = FullName(weapon);
+                string neighbourId = NeighbourOf(weapon.Id);
                 if (trading.TrySell(weapon.Id, out double paid) == SellResult.Sold)
                 {
                     Debug.Log($"Sold {soldName} for {UiFormat.Number(paid)}");
-                    selectedId = null;
+                    selectedId = neighbourId; // keep working down the list instead of losing the selection
                 }
             }
             dirty = true;
+        }
+
+        /// <summary>The weapon next to this one in the CURRENT sort order (the next, else the previous), or null.</summary>
+        private string NeighbourOf(string weaponId)
+        {
+            List<WeaponInstance> sorted = InventorySorter.Sort(playerInventory.Inventory.Items, sortKey, sortDescending, trading.GetSellValue);
+            int index = sorted.FindIndex(w => w.Id == weaponId);
+            if (index < 0) return null;
+            if (index + 1 < sorted.Count) return sorted[index + 1].Id;
+            return index > 0 ? sorted[index - 1].Id : null;
         }
 
         // ---------- Drawing ----------
@@ -399,6 +427,8 @@ namespace InfinityForge.UI
             SetRow(bulletSpeedRow, hasEquipped, equipped.BulletSpeed, selected.BulletSpeed, "");
             SetRow(rangeRow, hasEquipped, equipped.Range, selected.Range, "");
 
+            RefreshDpsBanner(weapon, selected, hasEquipped, equipped);
+
             double value = trading.GetSellValue(weapon);
             sellValue.text = UiFormat.Number(value);
 
@@ -418,24 +448,50 @@ namespace InfinityForge.UI
                 : needsConfirmation ? "This rarity needs a confirmation click to sell." : " ";
         }
 
-        private static void SetRow(StatRow row, bool hasEquipped, double equippedValue, double selectedValue, string suffix)
+        /// <summary>
+        /// The prominent BASE DPS comparison. Base stats are the weapon's own; the line under it shows what your
+        /// character training makes of each (effective), so the two are never mixed up.
+        /// </summary>
+        private void RefreshDpsBanner(WeaponInstance weapon, WeaponStats selected, bool hasEquipped, WeaponStats equipped)
         {
-            row.Equipped.text = hasEquipped ? UiFormat.Number(equippedValue) + suffix : "-";
-
-            row.Selected.RemoveFromClassList("stat--better");
-            row.Selected.RemoveFromClassList("stat--worse");
-
             if (!hasEquipped)
             {
-                row.Selected.text = UiFormat.Number(selectedValue) + suffix;
+                dpsBannerValue.text = $"{UiFormat.Number(selected.Dps)} DPS";
+                StatComparison.SetKind(dpsBannerValue, DeltaKind.Same);
+                dpsBannerSub.text = "Nothing is equipped, so there is nothing to compare with.";
+                dpsBannerTraining.text = string.Empty;
                 return;
             }
 
-            row.Selected.text = UiFormat.Number(selectedValue) + suffix + UiFormat.Delta(selectedValue - equippedValue);
+            StatDelta delta = StatComparison.Compare(equipped.Dps, selected.Dps);
+            StatComparison.Apply(dpsBannerValue, delta, " DPS");
+            dpsBannerSub.text = $"Equipped {UiFormat.Number(equipped.Dps)}  ->  selected {UiFormat.Number(selected.Dps)}  (base DPS, before training)";
 
-            StatChange change = WeaponComparison.Compare(selectedValue, equippedValue);
-            if (change == StatChange.Better) row.Selected.AddToClassList("stat--better");
-            else if (change == StatChange.Worse) row.Selected.AddToClassList("stat--worse");
+            if (weaponController != null && weaponController.HasEquippedWeapon)
+            {
+                double multiplier = weaponController.DamageMultiplier * weaponController.FireRateMultiplier;
+                dpsBannerTraining.text = $"With your training: equipped {UiFormat.Number(weaponController.EffectiveStats.Dps)}  ->  selected {UiFormat.Number(selected.Dps * multiplier)} DPS";
+            }
+            else
+            {
+                dpsBannerTraining.text = string.Empty;
+            }
+        }
+
+        private static void SetRow(StatRow row, bool hasEquipped, double equippedValue, double selectedValue, string suffix)
+        {
+            row.Equipped.text = hasEquipped ? UiFormat.Number(equippedValue) + suffix : "-";
+            row.Selected.text = UiFormat.Number(selectedValue) + suffix;
+
+            if (!hasEquipped)
+            {
+                row.Change.text = string.Empty;
+                StatComparison.SetKind(row.Change, DeltaKind.Same);
+                return;
+            }
+
+            // Sign, number and percentage; green = better, red = worse, grey = same. Zero is handled without dividing.
+            StatComparison.Apply(row.Change, StatComparison.Compare(equippedValue, selectedValue), suffix);
         }
 
         // ---------- Helpers ----------
@@ -477,7 +533,7 @@ namespace InfinityForge.UI
         private Color RarityColor(Rarity rarity)
         {
             RarityTier tier = playerInventory.Catalog != null ? playerInventory.Catalog.FindTier(rarity) : null;
-            return tier != null ? tier.color : Color.white;
+            return tier != null ? UiColors.Readable(tier.color) : Color.white;
         }
     }
 }

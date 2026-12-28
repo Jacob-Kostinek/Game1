@@ -19,7 +19,9 @@ namespace InfinityForge.Automation
         WeaponAlreadyAssigned,
         RobotHasNoWeapon,
         InventoryFull,
-        DuplicateWeaponId
+        DuplicateWeaponId,
+        UnknownUpgrade,
+        AtMaxLevel
     }
 
     public static class RangeResultText
@@ -46,6 +48,8 @@ namespace InfinityForge.Automation
                 case RangeResult.RobotHasNoWeapon: return "That robot has no weapon.";
                 case RangeResult.InventoryFull: return "Your inventory is full. Free a slot first.";
                 case RangeResult.DuplicateWeaponId: return "A weapon with the same id already exists. Nothing was changed.";
+                case RangeResult.UnknownUpgrade: return "That upgrade does not exist.";
+                case RangeResult.AtMaxLevel: return "This upgrade is at its maximum level.";
                 default: return result.ToString();
             }
         }

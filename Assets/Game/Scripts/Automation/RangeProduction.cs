@@ -81,10 +81,8 @@ namespace InfinityForge.Automation
             if (target == null || !facility.IsTargetUnlocked(target)) return 0d;
 
             // Weapon's own rolled stats only: character training never affects robots.
-            ProductionResult result = ProductionCalculator.Calculate(
-                robot.Weapon.Damage, robot.Weapon.ShotsPerSecond, facility.Settings.RobotAccuracy, target);
-            double perSecond = result.MoneyPerSecond;
-            return result.IsValid && !double.IsNaN(perSecond) && !double.IsInfinity(perSecond) && perSecond > 0d ? perSecond : 0d;
+            // Same single path the management page uses for its projections (includes the facility upgrades).
+            return RangeProjection.Income(robot.Weapon, facility, target);
         }
 
         private double ComputeRate()

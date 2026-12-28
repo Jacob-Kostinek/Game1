@@ -87,13 +87,18 @@ namespace InfinityForge.Automation
     public static class RangeProjection
     {
         /// <summary>Expected money per second of a robot using this weapon on this target (0 for anything invalid).</summary>
-        public static double Income(WeaponInstance weapon, double accuracy, TargetDefinition target)
+        public static double Income(WeaponInstance weapon, double accuracy, TargetDefinition target,
+            ProductionModifiers modifiers = default)
         {
             if (weapon == null || target == null) return 0d;
-            ProductionResult result = ProductionCalculator.Calculate(weapon.Damage, weapon.ShotsPerSecond, accuracy, target);
+            ProductionResult result = ProductionCalculator.Calculate(weapon.Damage, weapon.ShotsPerSecond, accuracy, target, modifiers);
             double perSecond = result.MoneyPerSecond;
             return result.IsValid && !double.IsNaN(perSecond) && !double.IsInfinity(perSecond) && perSecond > 0d ? perSecond : 0d;
         }
+
+        /// <summary>Income with the facility's own accuracy and upgrades. The one formula production and the pages share.</summary>
+        public static double Income(WeaponInstance weapon, ShootingRangeFacility facility, TargetDefinition target)
+            => facility == null ? 0d : Income(weapon, facility.BaseAccuracy, target, facility.Modifiers);
 
         /// <summary>Difference and percentage change. Percent is not available when the current income is zero (no division by zero).</summary>
         public static IncomeChange Compare(double currentIncome, double projectedIncome)
@@ -127,7 +132,8 @@ namespace InfinityForge.Automation
         /// existing inventory sorting is reused. Ties keep the newest first. Display only, nothing is changed.
         /// </summary>
         public static List<WeaponOption> RankWeapons(IReadOnlyList<WeaponInstance> candidates, double accuracy,
-            TargetDefinition target, InventorySortKey? sortKey, bool descending, Func<WeaponInstance, double> sellValue)
+            TargetDefinition target, InventorySortKey? sortKey, bool descending, Func<WeaponInstance, double> sellValue,
+            ProductionModifiers modifiers = default)
         {
             var options = new List<WeaponOption>();
             if (candidates == null) return options;
@@ -140,7 +146,7 @@ namespace InfinityForge.Automation
             else
             {
                 var incomes = new Dictionary<string, double>();
-                foreach (WeaponInstance weapon in candidates) incomes[weapon.Id] = Income(weapon, accuracy, target);
+                foreach (WeaponInstance weapon in candidates) incomes[weapon.Id] = Income(weapon, accuracy, target, modifiers);
 
                 var entries = new List<KeyValuePair<int, WeaponInstance>>();
                 for (int i = 0; i < candidates.Count; i++) entries.Add(new KeyValuePair<int, WeaponInstance>(i, candidates[i]));
@@ -155,7 +161,7 @@ namespace InfinityForge.Automation
                 foreach (KeyValuePair<int, WeaponInstance> entry in entries) ordered.Add(entry.Value);
             }
 
-            foreach (WeaponInstance weapon in ordered) options.Add(new WeaponOption(weapon, Income(weapon, accuracy, target)));
+            foreach (WeaponInstance weapon in ordered) options.Add(new WeaponOption(weapon, Income(weapon, accuracy, target, modifiers)));
             return options;
         }
 
@@ -164,7 +170,7 @@ namespace InfinityForge.Automation
         /// with the highest positive income (ties: the cheaper unlock, then the earlier one). No weapon = no best.
         /// </summary>
         public static List<TargetOption> EvaluateTargets(IReadOnlyList<TargetDefinition> targets, WeaponInstance weapon,
-            double accuracy, Func<TargetDefinition, bool> isUnlocked)
+            double accuracy, Func<TargetDefinition, bool> isUnlocked, ProductionModifiers modifiers = default)
         {
             var list = new List<TargetOption>();
             if (targets == null) return list;
@@ -175,7 +181,7 @@ namespace InfinityForge.Automation
             {
                 if (target == null) continue;
                 valid.Add(target);
-                incomes.Add(weapon != null ? Income(weapon, accuracy, target) : 0d);
+                incomes.Add(weapon != null ? Income(weapon, accuracy, target, modifiers) : 0d);
             }
 
             int best = -1;
@@ -207,15 +213,15 @@ namespace InfinityForge.Automation
                 total += income;
             }
 
-            return new FacilityOverview(total, facility.LaneCount, facility.Settings.MaxLanes, facility.RobotCount,
-                facility.Settings.MaxRobots, producing, withoutWeapon, facility.FreeLaneCount);
+            return new FacilityOverview(total, facility.LaneCount, facility.MaxLanes, facility.RobotCount,
+                facility.MaxRobots, producing, withoutWeapon, facility.FreeLaneCount);
         }
 
         /// <summary>What buying the next lane would do right now (Success = it would work). Changes nothing.</summary>
         public static RangeResult PreviewBuyLane(ShootingRangeFacility facility, double balance)
         {
             if (!facility.IsUnlocked) return RangeResult.FacilityLocked;
-            if (facility.LaneCount >= facility.Settings.MaxLanes) return RangeResult.AtMaxCapacity;
+            if (facility.LaneCount >= facility.MaxLanes) return RangeResult.AtMaxCapacity;
             return balance >= facility.NextLaneCost ? RangeResult.Success : RangeResult.NotEnoughMoney;
         }
 
@@ -223,9 +229,58 @@ namespace InfinityForge.Automation
         public static RangeResult PreviewBuyRobot(ShootingRangeFacility facility, double balance)
         {
             if (!facility.IsUnlocked) return RangeResult.FacilityLocked;
-            if (facility.RobotCount >= facility.Settings.MaxRobots) return RangeResult.AtMaxCapacity;
+            if (facility.RobotCount >= facility.MaxRobots) return RangeResult.AtMaxCapacity;
             if (facility.FreeLaneCount <= 0) return RangeResult.NoFreeLane;
             return balance >= facility.NextRobotCost ? RangeResult.Success : RangeResult.NotEnoughMoney;
+        }
+
+        /// <summary>Total expected income of every armed robot on its target with the given modifiers. Read-only.</summary>
+        public static double TotalIncome(ShootingRangeFacility facility, Func<string, TargetDefinition> findTarget, ProductionModifiers modifiers)
+        {
+            if (facility == null || !facility.IsUnlocked || findTarget == null) return 0d;
+
+            double total = 0d;
+            foreach (RangeRobot robot in facility.Robots)
+            {
+                if (robot.Weapon == null) continue;
+                TargetDefinition target = findTarget(robot.TargetId);
+                if (target == null || !facility.IsTargetUnlocked(target)) continue;
+                total += Income(robot.Weapon, facility.BaseAccuracy, target, modifiers);
+            }
+            return total;
+        }
+
+        /// <summary>
+        /// The facility income before and after buying the next level of a PERFORMANCE upgrade. Not applicable (and
+        /// both values equal) for capacity upgrades, a maxed upgrade or an unknown one. Changes nothing.
+        /// </summary>
+        public static UpgradeIncomePreview PreviewUpgrade(ShootingRangeFacility facility, Func<string, TargetDefinition> findTarget, UpgradeKind kind)
+        {
+            double before = TotalIncome(facility, findTarget, facility.Modifiers);
+            UpgradeDefinition definition = facility.Upgrades.Find(kind);
+            bool performance = kind != UpgradeKind.LaneCapacity && kind != UpgradeKind.RobotCapacity;
+            if (!performance || definition == null || facility.Upgrades.IsMaxed(definition))
+                return new UpgradeIncomePreview(false, before, before, Compare(before, before));
+
+            double after = TotalIncome(facility, findTarget, facility.Upgrades.ModifiersAfterPurchase(kind));
+            return new UpgradeIncomePreview(true, before, after, Compare(before, after));
+        }
+    }
+
+    /// <summary>Facility income before and after one more upgrade level.</summary>
+    public readonly struct UpgradeIncomePreview
+    {
+        public readonly bool Applicable;
+        public readonly double Before;
+        public readonly double After;
+        public readonly IncomeChange Change;
+
+        public UpgradeIncomePreview(bool applicable, double before, double after, IncomeChange change)
+        {
+            Applicable = applicable;
+            Before = before;
+            After = after;
+            Change = change;
         }
     }
 }
