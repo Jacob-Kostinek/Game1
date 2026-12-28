@@ -211,3 +211,9 @@ Everything else in this document is still planned.
 - `Scripts/StyleLab/PaletteBoards.cs`: `PaletteBoardStage` reuses `LabMaterials`, `LabModels`, `LabLoot`, `ProfileApplier`; scene `StyleLabPalettes.unity` built by `StyleLabBuilder.BuildPaletteBoards`.
 - Faceted Natural: `_IF_SMOOTH` keyword, `_IF_SmoothCharacters`, `_IF_OutlineSpecialStrength` globals; `LabOutlinePart`/`LabActor.SetOutline` for ordinary vs selected outlines.
 - Nothing in the production game references these classes.
+
+
+## Camera Lab (V1.4)
+- `Scripts/StyleLab/CameraLab/` (dev only): `CameraSettings`/`CameraProfile`/`CameraPresets` (data), `CameraLabRig` (plain class; pose computed in LateUpdate, shake applied after the aim ray is taken), `CameraLabAim`/`LabCollision` (aim strategies and cylinder ray tests), `AimRecorder`, `CameraLabStage`.
+- `LabSimulation` manual-aim API: `ManualAim`, `AimPoint`, `FireHeld`, `FlatBullets`, `IntendedEnemy`, `HighlightEnemy`, `FireRateMultiplier`, `SetStaticLayout`, `TryGetEnemy`, `ShotResolved(LabShot)`. Shots are resolved analytically at fire time; visual tracer only.
+- Production `FollowCamera`/`PlayerController.Aim` are not referenced by the lab. Future production camera = a small `CameraProfile`-driven follow camera plus player preferences (not built).

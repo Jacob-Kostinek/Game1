@@ -47,9 +47,11 @@ namespace InfinityForge.StyleLab
             Texture2D tex = null;
             RenderTexture prevTarget = cam.targetTexture;
             RenderTexture prevActive = RenderTexture.active;
+            Rect prevRect = cam.rect;   // Camera Lab may letterbox/split the camera; capture always renders the full frame
             try
             {
                 rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+                cam.rect = new Rect(0f, 0f, 1f, 1f);
                 cam.targetTexture = rt;
                 cam.Render();
                 RenderTexture.active = rt;
@@ -71,6 +73,7 @@ namespace InfinityForge.StyleLab
             finally
             {
                 cam.targetTexture = prevTarget;
+                cam.rect = prevRect;
                 RenderTexture.active = prevActive;
                 if (rt != null) Destroy(rt);
                 if (tex != null) Destroy(tex);

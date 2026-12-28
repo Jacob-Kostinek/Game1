@@ -1,4 +1,4 @@
-# Visual Direction (director decisions after V1.2 testing, 2026-12-27)
+# Visual Direction (director decisions after V1.2 testing and V1.3 review, 2026-12-27)
 
 Feeds the future `STYLE_GUIDE.md` (V1.5). Everything below is preliminary until V1.5 unless marked decided.
 
@@ -36,3 +36,25 @@ Continue the single profile system: later profiles for dimensions, arenas, boss 
 - **Loot / rarity:** distinct effects for all seven rarities (colour, beams, particles, shapes, rings, glow, animation, later sound); Divine exceptional; ordinary loot uncluttered; rare effects must not obscure combat; rarity never by colour alone; drop probabilities and economy unchanged.
 - **Accessibility settings (architecture only; `VisualIntensity` holds the hooks):** reduced flashing, bloom intensity, screen shake, particle density, projectile effect intensity, damage-number mode, outline strength, UI scaling, colour accessibility, loot effect intensity, environmental effect intensity. Dimension effects vary but settings apply consistently.
 - **UI:** professional dark management interface even where combat scenes are bright; same UI across dimensions; usability over decoration; independently scrolling lists; comparison/selected info never requires scrolling to the page bottom; hundreds of weapons/robots/upgrades must stay comfortable.
+
+
+## V1.3 approvals (director, 2026-12-27)
+| Item | Decision |
+|---|---|
+| UI palette | **P2** (adjusted). P1 retained only as a comparison reference. |
+| Icon style | **Duotone** (original code-defined icons, see `IconLibrary`; consistent sizing). |
+| Font pairing | **Barlow Condensed + Barlow** (pairing C). |
+| Dimension palette boards | Approved as **preliminary** visual directions for all nine boards (eight dimensions + Automation Facility). No major changes requested. |
+| Faceted Natural | **Still open** until the visual comparisons (Plain vs Faceted Clean vs Faceted Natural) are finished. |
+
+### Typography roles (decided)
+- **Barlow Condensed** (SemiBold/Bold): page titles, section headings, navigation labels, major statistics, important progression indicators.
+- **Barlow** (Regular/SemiBold): body text, descriptions, tooltips, weapon statistics, comparison tables, buttons, other information-heavy UI.
+- Readability first: avoid very small or excessively condensed text (no condensed face for small body text; keep the board minimum sizes of 13 px small text / 16 px body at 1920x1080 reference).
+- Fonts not selected (Rajdhani, Chakra Petch, Titillium Web) stay in `Resources/Fonts` only until V1.5, then are removed so they do not ship.
+
+### UI direction to preserve (decided; NOT applied to production yet)
+Professional dark management interface; consistent spacing and typography; clear hierarchy; readable rarity colours (text-adjusted tints, never colour alone); green/red/neutral comparisons; gold currency; consistent icon sizing; responsive layouts; clear hover/selected/disabled states; preserve all existing quality-of-life work, especially the split-panel layouts of Inventory & Equipment and the Shooting Range (pinned selection summary, independently scrolling lists). The production UI is NOT changed until the dedicated UI development stage.
+
+### Environment direction (confirmed)
+Clean natural low-poly for appropriate environments; Industrial Moody for automation facilities and suitable dimensions; distinct visual profiles per dimension/arena; minimal character outlines; controlled bloom and effects; consistent combat readability everywhere; each dimension keeps its own atmosphere, colours, lighting and identity on top of one underlying art style. All final decisions are consolidated into `STYLE_GUIDE.md` in V1.5.

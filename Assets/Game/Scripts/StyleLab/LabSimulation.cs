@@ -11,6 +11,18 @@ namespace InfinityForge.StyleLab
         public LabPreset(string n, int e, int p, int l, int d) { name = n; enemies = e; projectiles = p; loot = l; numbers = d; }
     }
 
+    /// <summary>Result of one manual shot (Camera Lab V1.4): what the cursor pointed at vs. where the bullet actually went.</summary>
+    public struct LabShot
+    {
+        public int intended;        // enemy under the cursor ray (collider pick), -1 if none
+        public int hit;             // enemy the bullet actually hit, -1 if none
+        public float angleErrorDeg; // angle between bullet direction and direction to the intended enemy's centre (-1 if none)
+        public float lineMiss;      // distance of the intended enemy's centre from the bullet line, metres (-1 if none)
+        public LabKind intendedKind;
+        public Vector3 origin, dir, impact;
+        public float simTime;
+    }
+
     /// <summary>
     /// Cosmetic mock combat for the Style Lab (V1.2). Pure presentation: a deterministic fixed-step simulation (60 Hz, seeded
     /// System.Random) so the same preset looks the same in every style. It knows nothing about the real game (no damage,
@@ -79,6 +91,18 @@ namespace InfinityForge.StyleLab
         private readonly List<float> inspectHeights = new List<float>();
         private LabActor[] inspectAnimated = new LabActor[0];
 
+        // ---- Camera Lab (V1.4) manual aiming; all off by default, so the Style Lab behaves exactly as before
+        private bool manualAim;
+        private bool fireHeld;
+        private bool flatBullets;
+        private bool staticLayout;
+        private Vector3 aimPoint;
+        private int intendedEnemy = -1;
+        private int highlightEnemy = -1;
+        private float fireRateMultiplier = 1f;
+        private int shotsFired;
+        public System.Action<LabShot> ShotResolved;
+
         private int selected = -1;
         private int enemyTarget, projectileTarget, lootTarget, numberTarget;
         private float simTime;
@@ -87,6 +111,40 @@ namespace InfinityForge.StyleLab
         public Vector3 PlayerPosition { get { return playerPos; } }
         public int WeaponIndex { get { return weaponIndex; } }
         public bool Manual { get { return manual; } set { manual = value; } }
+        public bool ManualAim { get { return manualAim; } set { manualAim = value; } }
+        public bool FireHeld { get { return fireHeld; } set { fireHeld = value; } }
+        public bool FlatBullets { get { return flatBullets; } set { flatBullets = value; } }
+        public Vector3 AimPoint { get { return aimPoint; } set { aimPoint = value; } }
+        public int IntendedEnemy { get { return intendedEnemy; } set { intendedEnemy = value; } }
+        public int HighlightEnemy { get { return highlightEnemy; } set { highlightEnemy = value; } }
+        public float FireRateMultiplier { get { return fireRateMultiplier; } set { fireRateMultiplier = Mathf.Clamp(value, 0.1f, 20f); } }
+        public int ShotsFired { get { return shotsFired; } }
+        public bool StaticLayout { get { return staticLayout; } }
+        public int EnemySlots { get { return enemies.Count; } }
+        public Vector3 MuzzlePosition { get { return muzzles[weaponIndex].position; } }
+        public float PlayerYaw { get { return playerYaw; } }
+        public float WeaponFireRate { get { return FireRate[weaponIndex] * fireRateMultiplier; } }
+
+        public static float EnemyHeight(LabKind k) { return k == LabKind.Brute ? 2.6f : k == LabKind.Spitter ? 1.7f : 0.75f; }
+        public static float EnemyRadius(LabKind k) { return k == LabKind.Brute ? 0.9f : k == LabKind.Spitter ? 0.55f : 0.38f; }
+
+        /// <summary>Position/kind of enemy slot i if it is enabled and alive.</summary>
+        public bool TryGetEnemy(int i, out Vector3 pos, out LabKind kind)
+        {
+            pos = Vector3.zero; kind = LabKind.Swarmer;
+            if (i < 0 || i >= enemies.Count) return false;
+            Enemy e = enemies[i];
+            if (!e.enabled || !e.alive) return false;
+            pos = e.pos; kind = e.kind;
+            return true;
+        }
+
+        /// <summary>Fixed ring layout (8 directions x 4 distances) of stationary targets for the aim test; enemies do not move or spit.</summary>
+        public void SetStaticLayout(bool on)
+        {
+            staticLayout = on;
+            Reset();
+        }
         public int EnemyTarget { get { return enemyTarget; } }
         public int ProjectileTarget { get { return projectileTarget; } }
         public int LootTarget { get { return lootTarget; } }
@@ -233,6 +291,7 @@ namespace InfinityForge.StyleLab
 
         private void Respawn(Enemy e)
         {
+            if (staticLayout) { PlaceStatic(e); return; }
             float a = (float)rng.NextDouble() * Mathf.PI * 2f;
             float r = 15f + (float)rng.NextDouble() * 7f;
             e.pos = playerPos + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
@@ -241,6 +300,22 @@ namespace InfinityForge.StyleLab
             e.alive = true;
             e.spitCd = 1f + (float)rng.NextDouble() * 2f;
             e.actor.root.position = e.pos;
+            e.actor.root.gameObject.SetActive(true);
+        }
+
+        private void PlaceStatic(Enemy e)
+        {
+            int idx = Mathf.Max(0, enemies.IndexOf(e));
+            float[] rings = { 4f, 8f, 12f, 16f };
+            int dir = idx % 8;
+            int ring = (idx / 8) % 4;
+            float extra = (idx / 32) * 1.6f;
+            float a = dir * Mathf.PI * 0.25f;
+            e.pos = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * (rings[ring] + extra);
+            e.hp = e.maxHp;
+            e.alive = true;
+            e.actor.root.position = e.pos;
+            e.actor.root.rotation = Quaternion.Euler(0f, a * Mathf.Rad2Deg + 180f, 0f);
             e.actor.root.gameObject.SetActive(true);
         }
 
@@ -306,6 +381,28 @@ namespace InfinityForge.StyleLab
             Vector3 velocity = (playerPos - prev) / Dt;
             float move = Mathf.Clamp01(velocity.magnitude / AutoPlayerSpeed);
 
+            if (manualAim)
+            {
+                Vector3 toAim = aimPoint - playerPos;
+                toAim.y = 0f;
+                if (toAim.sqrMagnitude > 0.04f) playerYaw = Mathf.Atan2(toAim.x, toAim.z) * Mathf.Rad2Deg;
+                int hl = highlightEnemy;
+                if (hl >= enemies.Count || (hl >= 0 && (!enemies[hl].enabled || !enemies[hl].alive))) hl = -1;
+                SelectTarget(hl);
+                player.root.position = playerPos;
+                player.root.rotation = Quaternion.Euler(0f, playerYaw, 0f);
+                player.Animate(simTime, move);
+                fireCooldown -= Dt;
+                int guard = 0;
+                while (fireHeld && fireCooldown <= 0f && guard++ < 4)
+                {
+                    fireCooldown += 1f / (FireRate[weaponIndex] * fireRateMultiplier);
+                    FireManual();
+                }
+                if (fireCooldown < 0f) fireCooldown = 0f;
+                return;
+            }
+
             // target selection: nearest living enemy within range
             int target = -1;
             float best = 20f * 20f;
@@ -368,6 +465,50 @@ namespace InfinityForge.StyleLab
             }
         }
 
+        private void FireManual()
+        {
+            Vector3 from = muzzles[weaponIndex].position;
+            Vector3 to = aimPoint - from;
+            if (flatBullets) to.y = 0f;        // production-like: flat shot at muzzle height
+            if (to.sqrMagnitude < 0.0001f) return;
+            Vector3 dir = to.normalized;
+            const float speed = 70f, range = 40f;
+            float bestT = range;
+            int hitEnemy = -1;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy e = enemies[i];
+                if (!e.enabled || !e.alive) continue;
+                float t;
+                if (LabCollision.RayVsCylinder(from, dir, e.pos, EnemyRadius(e.kind), EnemyHeight(e.kind), bestT, out t) && t < bestT)
+                { bestT = t; hitEnemy = i; }
+            }
+            Vector3 end = from + dir * bestT;
+            fx.MuzzleFlash(from + dir * 0.08f);
+            fx.tracer.Spawn(from, dir * speed, Mathf.Max(0.02f, bestT / speed), 0.045f);
+            shotsFired++;
+            if (hitEnemy >= 0 && hitCount < hits.Length)
+            {
+                bool crit = rng.NextDouble() < 0.15;
+                int dmg = Mathf.RoundToInt(Damage[weaponIndex] * (0.85f + (float)rng.NextDouble() * 0.3f)) * (crit ? 2 : 1);
+                hits[hitCount++] = new PendingHit { time = simTime + bestT / speed, enemy = hitEnemy, damage = dmg, crit = crit, point = end };
+            }
+            if (ShotResolved != null)
+            {
+                LabShot r = new LabShot { intended = -1, hit = hitEnemy, angleErrorDeg = -1f, lineMiss = -1f, origin = from, dir = dir, impact = end, simTime = simTime };
+                Vector3 ipos; LabKind ikind;
+                if (intendedEnemy >= 0 && TryGetEnemy(intendedEnemy, out ipos, out ikind))
+                {
+                    Vector3 c = ipos + Vector3.up * (EnemyHeight(ikind) * 0.5f);
+                    r.intended = intendedEnemy;
+                    r.intendedKind = ikind;
+                    r.angleErrorDeg = Vector3.Angle(dir, c - from);
+                    r.lineMiss = LabCollision.PointToRayDistance(c, from, dir);
+                }
+                ShotResolved(r);
+            }
+        }
+
         private void UpdateHits()
         {
             for (int i = hitCount - 1; i >= 0; i--)
@@ -407,6 +548,7 @@ namespace InfinityForge.StyleLab
                     if (e.respawn <= 0f) Respawn(e);
                     continue;
                 }
+                if (staticLayout) { e.actor.Animate(simTime, 0f); continue; }
                 Vector3 goal = playerPos + new Vector3(Mathf.Cos(e.angle), 0f, Mathf.Sin(e.angle)) * e.stopDist;
                 Vector3 to = goal - e.pos;
                 to.y = 0f;

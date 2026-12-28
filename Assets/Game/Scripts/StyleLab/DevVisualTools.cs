@@ -306,6 +306,8 @@ namespace InfinityForge.StyleLab
                 md.Append("- Enemies ").Append(enemyCount).Append(", pickups ").Append(pickupCount).Append(", bullets ").Append(bulletCount).Append('\n');
                 StyleLabStage stage = FindAnyObjectByType<StyleLabStage>();
                 if (stage != null) md.Append("\n## Style Lab load\n").Append(stage.DescribeLoad());
+                CameraLabStage camLab = FindAnyObjectByType<CameraLabStage>();
+                if (camLab != null) md.Append("\n## Camera Lab setup\n").Append(camLab.DescribeLoad());
 
                 File.WriteAllText(Path.Combine(folder, baseName + ".md"), md.ToString());
 

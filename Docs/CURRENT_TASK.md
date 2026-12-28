@@ -1,7 +1,7 @@
 # Current Task
 
 ## Objective
-Visual Development Milestone: **Faceted Natural experiment and V1.3 (UI boards, icons, fonts, P1/P2 palettes, dimension palette boards)** are implemented (2026-12-27) and await compile, font download, screenshots and the director's review. V1.2 functional tests, screenshots and performance reports are still outstanding. V1.4 is NOT started (needs approval). Phase 7 is not started.
+Visual Development Milestone, **V1.4 Camera Lab** is implemented (2026-12-28) as an isolated lab and awaits compile, the director's testing, aim/camera reports and feedback (see Docs/CAMERA_LAB.md). The production gameplay camera, aiming and everything else are unchanged. V1.5 (STYLE_GUIDE.md) has NOT started and waits for the director's approval. Outstanding tests: Docs/VISUAL_TESTS_OUTSTANDING.md. Phase 7 is not started.
 
 ## What V1.3 added
 See Docs/STYLE_LAB.md (Faceted Natural, UI boards, palette boards) and Docs/VISUAL_DIRECTION.md. Fonts must be downloaded by the director.

@@ -231,3 +231,20 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - **Preferred UI palette: P2** (stronger borders, 6.1:1 accent text, 5.17:1 button text); P1 kept for comparison. Rarity data colours unchanged; text-adjusted tints are a display-only layer.
 - **Dimension palette boards use `style = Custom` VisualProfiles** with `environmentEffectIntensity`; nine boards are vignettes, not environments. All values preliminary; final visual decisions in V1.5.
 - Comparison markers in the UI boards are ASCII (^ v =) because glyph coverage of the candidate fonts is unverified.
+
+
+## 2026-12-27 - V1.3 review approvals (director)
+- UI palette **P2**, icon style **Duotone**, font pairing **Barlow Condensed + Barlow**, dimension palette boards approved as preliminary. Typography roles and UI/environment direction recorded in VISUAL_DIRECTION.md.
+- Faceted Natural verdict remains open pending visual comparisons.
+- The new theme is **not** applied to production UI yet (dedicated UI development stage). Unselected fonts are removed in V1.5.
+- Outstanding layout/visual/performance tests are tracked in VISUAL_TESTS_OUTSTANDING.md.
+- Production gameplay camera is **not** changed by V1.4; changes only after the director has tested and approved lab settings.
+
+
+## 2026-12-28 - V1.4 Camera Lab approvals and decisions
+- Approved: seven presets as listed, optional aim assist experiment (OFF by default; accessibility assist stays separate from future progression-based auto-targeting/automation), yaw rotation as test only, player zoom range 0.75x-1.5x.
+- Camera values are tunable in the lab (pitch, distance, FOV, ortho size, zoom, zoom speed, damping, look-ahead, dynamic zoom, shake) with reset-to-preset. Production player-facing camera settings are NOT implemented yet (future Settings work).
+- Camera profile data (`CameraProfile`) exists in the lab as the architecture candidate: recommended per dimension/arena/boss room/facility, never forcing ordinary play; player preferences win. Not wired into the game; keep it small.
+- Dynamic zoom must be banded with hysteresis and slow smoothing (no constant zooming); shake is capped and scaled by the accessibility multiplier; off-screen indicators are grouped by direction.
+- Camera tests are run single-camera for performance (split view is visual only).
+- Production gameplay camera and aiming remain unchanged until the director approves specific numbers.

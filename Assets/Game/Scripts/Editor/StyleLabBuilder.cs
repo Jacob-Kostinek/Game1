@@ -341,6 +341,73 @@ namespace InfinityForge.EditorTools
             Dim("AutomationFacility", "Industrial Moody", new Color(0.17f, 0.18f, 0.2f), new Color(0.3f, 0.32f, 0.36f), new Color(0.22f, 0.24f, 0.28f), new Color(0.95f, 0.75f, 0.1f), new Color(0.25f, 0.65f, 1f),
                 new Color(0.7f, 0.78f, 0.95f), 0.7f, new Vector3(55f, -25f, 0f), new Color(0.28f, 0.3f, 0.38f), new Color(0.05f, 0.06f, 0.09f), new Color(0.08f, 0.1f, 0.14f), 0.008f, 0.3f, 1.2f, 1f, 0.3f, 0.2f, 1f),
         };
+
+        // ------------------------------------------------------------------ V1.4 Camera Lab
+        private const string CameraProfileFolder = "Assets/Game/Data/Camera";
+        private const string CameraLabScenePath = SceneFolder + "/CameraLab.unity";
+
+        [MenuItem("Tools/Infinity Forge/Style Lab/Build Camera Lab scene (V1.4)")]
+        public static void BuildCameraLab()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EnsureFolder("Assets/Game", "Data");
+            EnsureFolder("Assets/Game/Data", "Visual");
+            EnsureFolder("Assets/Game/Data", "Camera");
+            EnsureFolder("Assets/Game", "Scenes");
+            EnsureFolder("Assets/Game/Scenes", "Dev");
+
+            VisualProfile a = EnsureProfile("A_FacetedClean", MakeFacetedClean);
+            VisualProfile b = EnsureProfile("B_IndustrialMoody", MakeIndustrialMoody);
+            VisualProfile c = EnsureProfile("C_ToonBold", MakeToonBold);
+            VisualProfile d = EnsureProfile("D_FacetedNatural", MakeFacetedNatural);
+
+            // seven camera profiles (created only if missing, so your tuning of the assets survives rebuilds; C0 mirrors the production camera)
+            CameraProfile[] cams = new CameraProfile[CameraPresets.Names.Length];
+            for (int i = 0; i < cams.Length; i++)
+            {
+                string file = "C" + i + "_" + CameraPresets.Names[i].Substring(3).Replace(" ", "");
+                string path = CameraProfileFolder + "/" + file + ".asset";
+                CameraProfile p = AssetDatabase.LoadAssetAtPath<CameraProfile>(path);
+                if (p == null)
+                {
+                    p = ScriptableObject.CreateInstance<CameraProfile>();
+                    p.displayName = CameraPresets.Names[i];
+                    p.note = CameraPresets.Notes[i];
+                    p.settings = CameraPresets.Make(i);
+                    AssetDatabase.CreateAsset(p, path);
+                }
+                cams[i] = p;
+            }
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            GameObject lightGo = new GameObject("Key Light");
+            Light light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.shadows = LightShadows.Soft;
+            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            GameObject camGo = new GameObject("Main Camera");
+            camGo.tag = "MainCamera";
+            Camera cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<UniversalAdditionalCameraData>();
+            cam.fieldOfView = 60f;
+            camGo.transform.position = new Vector3(0f, 14f, -9f);
+            camGo.transform.rotation = Quaternion.Euler(57.3f, 0f, 0f);
+
+            GameObject lab = new GameObject("CameraLab");
+            ProfileApplier applier = lab.AddComponent<ProfileApplier>();
+            applier.Configure(light, cam);
+            StyleLabController controller = lab.AddComponent<StyleLabController>();
+            controller.Configure(new[] { a, b, c, d }, applier);
+            CameraLabStage stage = lab.AddComponent<CameraLabStage>();
+            stage.Configure(controller, applier, cam, cams, MakeShaderReferences());
+
+            EditorSceneManager.SaveScene(scene, CameraLabScenePath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[StyleLab] Built " + CameraLabScenePath + ". Camera profiles in " + CameraProfileFolder + " (delete an asset to regenerate). Press Play: F1 panel, F2-F8 presets, WASD + mouse, End capture, Home overlay.");
+        }
     }
 }
 #endif

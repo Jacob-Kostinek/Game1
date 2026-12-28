@@ -42,8 +42,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] V1.1 Foundation: perf overlay + baseline recorder, capture tool + contact sheets, Visual Profiles, Stylized/Outline shaders, Style Lab shell (confirmed done by the director 2026-12-27)
   - [ ] V1.2 Style Lab content: Grassland + Facility test environments, placeholder characters/weapons/effects, stress presets, point/spot lights (IMPLEMENTED 2026-12-27, awaiting the director's Editor test, screenshots and performance reports)
   - [x] Faceted Natural profile experiment (IMPLEMENTED 2026-12-27, awaiting visual comparison)
-  - [ ] V1.3 UI boards, icons, fonts, P1/P2 palettes, rarity readability, dimension palette boards (IMPLEMENTED 2026-12-27, awaiting compile, fonts, screenshots)
-  - [ ] V1.4 Camera Lab (five presets)
+  - [x] V1.3 UI boards, icons, fonts, P1/P2 palettes, rarity readability, dimension palette boards (IMPLEMENTED and REVIEWED 2026-12-27; P2 + Duotone + Barlow Condensed/Barlow approved; layout/perf tests outstanding, see VISUAL_TESTS_OUTSTANDING.md)
+  - [ ] V1.4 Camera Lab (IMPLEMENTED 2026-12-28 as an isolated lab; awaiting compile, director testing, aim/camera reports; production camera unchanged)
   - [ ] V1.5 Final style guide after director approval
   - [ ] V2-V8 as in Docs/VISUAL_MILESTONE_PROPOSAL.md
 - [ ] Phase 7 — Character progression

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-28 - V1.4 Camera Lab (implemented, untested in Unity)
+- New `Scripts/StyleLab/CameraLab/`: `CameraProfile` (CameraSettings, CameraProfile asset, 7 presets), `CameraLabRig` (damping, look-ahead, zoom, banded dynamic zoom, shake, yaw), `CameraLabAim` + `LabCollision` (plane/collider aim, assist experiment, cylinder ray tests), `AimRecorder` (per-shot records, Markdown/CSV reports), `CameraLabStage` (scene logic, panel, split view, aspect override, visibility aids, reports).
+- `LabSimulation` gained opt-in manual aiming (manual fire, analytic shot resolution, static target layout, enemy accessors, `LabShot` results); default behaviour of the Style Lab unchanged. `CaptureTool` renders the full frame when the camera rect is letterboxed/split; baseline reports embed the Camera Lab setup.
+- Builder menu "Build Camera Lab scene (V1.4)" creates `Assets/Game/Data/Camera/C0..C6` and `Scenes/Dev/CameraLab.unity`. Docs: CAMERA_LAB.md, V1_4_PROPOSAL status, DECISIONS, ROADMAP. No production camera, aiming, combat, economy, save or UI change.
+
+## 2026-12-27 - V1.3 review fixes and approvals (docs only after the fixes)
+- Fixed: UI boards scene lacked its PanelSettings reference (editor fallback + serialized assignment); `PaletteBoards.cs` renamed to `PaletteBoardStage.cs` (script file name must match class); helper MonoBehaviours moved to their own files; static-field warnings silenced.
+- Added candidate fonts (SIL OFL) to `Assets/Game/StyleLab/Resources/Fonts`.
+- Recorded director approvals (P2, Duotone, Barlow Condensed + Barlow, palette boards), typography roles and UI/environment direction; new VISUAL_TESTS_OUTSTANDING.md; V1.4 proposal written (Docs/V1_4_PROPOSAL.md), nothing implemented. No production change.
+
 ## 2026-12-27 - Faceted Natural + V1.3 UI boards and palette boards (implemented, untested in Unity)
 - Faceted Natural (profile 4): `_IF_SMOOTH` local keyword + `_IF_SmoothCharacters`, `_Special` outline flag + `_IF_OutlineSpecialStrength`; new `VisualProfile` fields (`smoothCharacters`, `specialOutlineStrength`, `environmentEffectIntensity`); selected-target special outline in the lab; tracers/flashes toned down; Industrial Moody bloom 0.5; style keys 0-4, environment 5/6, camera 7/8/9; menu "Reset visual profiles A-D to defaults".
 - V1.3 UI boards (`Scripts/StyleLab/UIBoards/`): `BoardTheme` (P1/P2 palettes, font pairings, contrast math), `IconLibrary` (original icons, Painter2D + SVG export), `BoardKit`, `BoardPages` (components, icons, fonts, cards, Inventory and Shooting Range mockups with mock data), `UIBoardsStage` (keys, side-by-side, frame sizes, UI capture). Menus: Build UI boards scene, Export icon SVGs.

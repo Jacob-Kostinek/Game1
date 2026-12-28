@@ -16,3 +16,5 @@ Unity packages from the Unity registry are covered by Unity's own terms. Unity P
 V1.1 note (2026-12-27): no external assets added. `InfinityForge/Stylized` is derived from URP 17.7 "Simple Lit" shader code (Unity Companion License, part of the URP package already used). Fonts, icons and any other external assets are added in V1.3 and must be listed here first.
 
 V1.3 note: the five candidate font families were downloaded by the director from Google Fonts on 2026-12-27 and placed in Assets/Game/StyleLab/Resources/Fonts with each OFL text; verify each licence text on the download page before release. SIL OFL 1.1 allows commercial use and embedding; the fonts may not be sold on their own and the licence text must travel with them. Unselected candidates will be deleted from the project in V1.5.
+
+V1.3 review (2026-12-27): selected pairing = Barlow Condensed + Barlow (SIL OFL 1.1). Rajdhani, Chakra Petch and Titillium Web are to be removed from the project in V1.5 so they are not shipped.

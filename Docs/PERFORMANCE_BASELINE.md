@@ -38,3 +38,7 @@ Outstanding measurements (unverified; NO numbers exist): the V1.2 plan above, pl
 - Faceted Natural (key 4) vs Plain (0) and Faceted Clean (1): Grassland and Facility, preset Heavy, one 30 s baseline each (Shift+Home).
 - Palette boards: Home overlay screenshot for Inferno, Cyberworld and Automation Facility (point lights + bloom are the expected worst cases) and one 30 s baseline for Cyberworld.
 - UI boards: Home overlay with the Inventory (120 cards) and Shooting Range (80 robots + 60 weapon cards) pages at 1920x1080 and 1280x720; note any hitch when switching palettes (the whole page is rebuilt on each switch, so that hitch is not representative of final UI).
+
+
+## V1.4 Camera Lab measurements (none taken yet)
+Wider/farther cameras show more enemies, shadows and effects. Planned (single camera, split view OFF, one 30 s baseline each, camera report F12 saved alongside): C0 vs C3 vs C2 in Facility Extreme; the director's preferred preset(s) in Grassland Heavy and Facility Stress; 2560x1440 and 21:9 for the preferred preset. Enemies in view are recorded in the camera report; frame times come from the baseline recorder. No result is claimed until these are run.
