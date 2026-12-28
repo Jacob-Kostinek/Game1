@@ -172,7 +172,7 @@
 .sidebar {
     width: 280px;
     padding: 10px;
-    background-color: rgba(10, 12, 18, 0.85);
+    background-color: rgb(12, 14, 20);
 }
 
 .sidebar--collapsed {
@@ -273,8 +273,12 @@
 
 .nav-button__label {
     margin-left: 12px;
+    flex-shrink: 1;
+    flex-grow: 1;
+    flex-basis: 0;
+    white-space: normal; /* long names wrap instead of being cut off */
     color: var(--color-text);
-    font-size: var(--font-size-body);
+    font-size: 20px;
 }
 
 .sidebar--collapsed .nav-button__label {
@@ -302,8 +306,8 @@
 
 .page-panel {
     flex-grow: 1;
-    max-width: 1300px;
-    background-color: rgba(10, 12, 18, 0.92);
+    max-width: 1500px;
+    background-color: rgb(14, 17, 24); /* fully opaque: the arena never shows through a management page */
 }
 
 .page-header {
@@ -516,6 +520,7 @@
 }
 
 .weapon-row__name {
+    color: var(--color-text);
     font-size: var(--font-size-body);
     -unity-font-style: bold;
 }
@@ -781,53 +786,228 @@
     white-space: normal;
 }
 
-/* ---- Shooting Range page ---- */
+/* ---- Shooting Range page (split panel, tabs, pinned overview) ---- */
 
-.range-page {
-    padding-bottom: 20px;
+.range-root {
+    flex-grow: 1;
 }
 
-.range-robot {
-    margin-bottom: 8px;
-    padding: 10px 14px;
+.range-facility {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.range-fill {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.range-section {
+    margin-bottom: 6px;
+}
+
+.range-note {
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.range-overview {
+    flex-direction: row;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+
+.range-tile {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 150px;
+    margin: 0 8px 8px 0;
+    padding: 6px 12px;
     border-radius: var(--radius);
     border-width: 1px;
-    border-left-width: 5px;
     border-color: var(--color-border);
-    background-color: var(--color-card);
+    background-color: rgb(28, 33, 44);
 }
 
-.range-robot--selected {
+.range-tile__caption {
+    color: var(--color-text-muted);
+    font-size: 16px;
+}
+
+.range-tile__value {
+    color: var(--color-text);
+    font-size: 28px;
+    -unity-font-style: bold;
+}
+
+.range-tile__sub {
+    color: var(--color-text-muted);
+    font-size: 16px;
+}
+
+.range-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+    margin-bottom: 6px;
+}
+
+.range-tabs .chip {
+    padding: 6px 18px;
+    font-size: var(--font-size-body);
+    color: var(--color-text);
+}
+
+.range-split {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+}
+
+.range-left {
+    width: 42%;
+    margin-right: 10px;
+    background-color: rgb(22, 26, 35);
+}
+
+.range-right {
+    flex-grow: 1;
+    flex-basis: 0;
+    background-color: rgb(22, 26, 35);
+}
+
+.range-split--narrow .range-left {
+    width: 100%;
+    margin-right: 0;
+}
+
+.range-right--drawer {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 86%;
     border-color: var(--color-accent);
-    background-color: var(--color-accent-dim);
+    background-color: rgb(24, 29, 40);
 }
 
-.range-robot--idle {
-    border-left-color: var(--color-worse);
-}
-
-.range-robot__head {
+.range-right__head {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
 }
 
-.range-robot__title {
-    font-size: var(--font-size-body);
+.range-close {
+    margin-top: 0;
+    margin-bottom: 6px;
+}
+
+.range-actions {
+    flex-wrap: wrap;
+    margin-top: 4px;
+    margin-bottom: 6px;
+}
+
+.range-actions .button {
+    margin-right: 8px;
+    margin-top: 0;
+}
+
+.range-summary {
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    border-radius: var(--radius);
+    border-left-width: 5px;
+    border-color: var(--color-accent);
+    background-color: rgb(34, 42, 58);
+}
+
+.range-summary__line {
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+}
+
+.range-summary__line--muted {
+    color: var(--color-text-muted);
+}
+
+/* One compact robot row in the left list */
+.range-row {
+    margin-bottom: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    border-width: 1px;
+    border-left-width: 5px;
+    border-color: var(--color-border);
+    background-color: rgb(30, 36, 48);
+}
+
+.range-row:hover {
+    background-color: rgb(42, 50, 66);
+}
+
+.range-row--selected {
+    border-color: var(--color-accent);
+    background-color: rgb(40, 62, 100);
+}
+
+.range-row--idle {
+    border-left-color: var(--color-worse);
+}
+
+.range-row--empty {
+    background-color: rgb(24, 28, 38);
+}
+
+.range-row__line {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.range-row__title {
+    color: var(--color-text);
+    font-size: var(--font-size-small);
     -unity-font-style: bold;
 }
 
-.range-robot__buttons {
-    flex-direction: row;
-    margin-top: 6px;
+.range-row__sub {
+    flex-shrink: 1;
+    color: var(--color-text);
+    font-size: 16px;
 }
 
-.range-robot__buttons .button {
-    margin-right: 8px;
+.range-row__sub--muted {
+    flex-shrink: 0;
+    margin-left: 8px;
+    color: var(--color-text-muted);
+    font-size: 16px;
 }
 
-.range-detail {
-    margin-top: 10px;
+/* Picker / target rows reuse .weapon-row, made denser and more readable */
+.range-pick {
+    padding: 4px 10px;
+    margin-bottom: 4px;
+    background-color: rgb(30, 36, 48);
+}
+
+.range-pick:hover {
+    background-color: rgb(42, 50, 66);
+}
+
+.range-pick__right {
+    align-items: flex-end;
+}
+
+.range-pick__income {
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    -unity-font-style: bold;
+}
+
+.range-pick__change {
+    font-size: 16px;
+    -unity-font-style: bold;
 }
 
 .range-row-best {
@@ -836,10 +1016,18 @@
 
 .range-tag {
     color: var(--color-better);
-    font-size: var(--font-size-small);
-    -unity-font-style: bold;
 }
 
-.range-list-scroll {
-    max-height: 420px;
+.range-expansion {
+    margin-bottom: 10px;
+    background-color: rgb(22, 26, 35);
+}
+
+/* Colour overrides that must win over the label classes above (higher specificity) */
+.range-row .stat--better, .range-pick .stat--better, .range-summary .stat--better {
+    color: var(--color-better);
+}
+
+.range-row .stat--worse, .range-pick .stat--worse, .range-summary .stat--worse {
+    color: var(--color-worse);
 }

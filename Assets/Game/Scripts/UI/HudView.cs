@@ -25,6 +25,9 @@ namespace InfinityForge.UI
 
         private UIDocument document;
         private bool built;
+        private NavigationController navigation;
+        private VisualElement hudRoot;
+        private bool hudHidden;
         private bool warnedMissingPlayer;
 
         // UI elements
@@ -72,6 +75,7 @@ namespace InfinityForge.UI
             incomeText = root.Q<Label>("income-text"); // optional: older layouts have none
             weaponText = root.Q<Label>("weapon-text");
             respawnText = root.Q<Label>("respawn-text");
+            hudRoot = root.Q("hud-root");
 
             respawnText.style.display = DisplayStyle.None;
             UiToolkitSetup.MakeNonInteractive(root); // the HUD never blocks the mouse
@@ -95,6 +99,8 @@ namespace InfinityForge.UI
         {
             if (!built) return;
 
+            UpdateVisibility();
+
             if (playerHealth == null)
             {
                 BindPlayer();
@@ -112,6 +118,21 @@ namespace InfinityForge.UI
             UpdateIncome();
             UpdateWeapon();
             UpdateRespawn();
+        }
+
+        /// <summary>
+        /// The combat HUD (health, money, weapon) is hidden while a management page that pauses combat is open, so it
+        /// can never show through or overlap the page. Pages show what they need themselves (the range page shows money).
+        /// </summary>
+        private void UpdateVisibility()
+        {
+            if (hudRoot == null) return;
+            if (navigation == null) navigation = FindAnyObjectByType<NavigationController>();
+
+            bool hide = navigation != null && navigation.State.CurrentPageStopsCombat;
+            if (hide == hudHidden) return;
+            hudHidden = hide;
+            hudRoot.style.display = hide ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         private void UpdateHealth()

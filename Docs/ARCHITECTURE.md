@@ -160,3 +160,10 @@ Everything else in this document is still planned.
 ## Shooting Range management page (Task 6.6)
 - `RangeProjection` (Automation, plain C#, read-only): `Income(weapon, accuracy, target)`, `Compare` (difference + optional percent), `AssignableWeapons`, `RankWeapons` (income order or `InventorySorter`), `EvaluateTargets` (best unlocked target), `Summarize` (overview counts from `RangeProduction.GetRobotMoneyPerSecond`), `PreviewBuyLane/Robot`.
 - `ShootingRangePageView` (UI): a page view on the PageHost object, `pageId = "shooting_range"`. Binds on first open. Subscribes to range, inventory, lock and equipment changes only while open and sets a dirty flag. Dirty = rebuild robot cards and the picker; otherwise only `UpdateLive` (numbers and button states) runs every 0.25 s. All actions go through `PlayerShootingRange`. Layout: `UI/UXML/ShootingRangePage.uxml`.
+
+## Shooting Range page layout (Task 6.7A)
+- `ShootingRangePage.uxml` has fixed regions: status line, locked card, a pinned overview row (tiles built in code), a tab bar, and three tab bodies (Robots split panel, Upgrades placeholder, Expansion). The Robots tab: `range-left` (robot list ScrollView) and `range-right` (title, pinned summary, action buttons, picker controls, content ScrollView).
+- `ShootingRangePageView`: `UpdateLive` (4x/s) only writes changed text and button states. `RebuildAll` (on dirty) rebuilds only the visible tab's lists and keeps selection, mode, sort and scroll offsets. A GeometryChanged callback switches the right panel to a drawer below 1000 px.
+- `NavigationController.RegisterEscapeHandler(Func<bool>)`: pages register inner-layer handlers; Escape asks the newest first and closes the page only if none consumed it.
+- `HudView.UpdateVisibility` hides `hud-root` while `NavigationState.CurrentPageStopsCombat`.
+

@@ -1,13 +1,7 @@
 # Current Task
 
 ## Objective
-Phase 6, Task 6.6 — Shooting Range management page. IMPLEMENTED, awaiting the director's Editor test report. Task 6.7 is not started.
+Phase 6, Task 6.7A — Shooting Range UI and quality of life. IMPLEMENTED, awaiting the director's Editor test report. Task 6.7B (facility upgrades, approved with balancing values in DECISIONS.md and BALANCING.md) starts only after 6.7A is tested.
 
 ## Editor steps
-1. In the Navigation Config asset: right-click its header > Add Missing Default Pages (sets shortcut G on the Shooting Range page if it has none), or set Shortcut = G manually.
-2. In the same asset, set the Shooting Range page's Content to `UI/UXML/ShootingRangePage.uxml`. Make sure it is not Coming Soon and, if "Starts Locked" is on, that the lock is released by the existing availability hub.
-3. Add the `ShootingRangePageView` component to the object that has PageHost (it adds a TooltipController if missing). Page Id stays `shooting_range`.
-
-## Tests
-- Play start: seven green self-test lines, including "Range projection self-test: all N checks passed".
-- See the test list in the task report.
+No new components. The existing `ShootingRangePageView` and the `ShootingRangePage.uxml` assignment keep working (the UXML was replaced in place). If the Shooting Range page's Content is empty, assign `ShootingRangePage.uxml` again.

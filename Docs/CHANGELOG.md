@@ -1,6 +1,18 @@
 # Changelog
 
-## 2026-12-27 — Phase 6, Task 6.6: Shooting Range management page (implemented, awaiting Editor verification)
+## 2026-12-27 — Phase 6, Task 6.7A: Shooting Range UI and quality of life (implemented, awaiting Editor verification)
+- **Split-panel Robots tab:** robot list on the left, the selected robot on the right. Clicking a robot selects it (highlighted). Change/Assign Weapon opens the weapon picker in the right panel, Select Target opens the target selector there, and with neither open the right panel shows the robot's weapon and target details. Both panels scroll independently, nothing needs scrolling to the bottom of the page. The selected robot and its current weapon stay pinned at the top of the right panel while you compare replacements. The list's scroll position, the picker's scroll position, the selected robot, the open picker and the sort choice are all kept after assigning, replacing, unassigning or changing targets. The first robot is selected automatically on wide windows.
+- **Narrow windows:** below about 1000 UI pixels wide the list uses the full width and the right panel becomes a drawer over it (open it by clicking a robot).
+- **Escape:** closes an open picker first, then the drawer, then the page (`NavigationController.RegisterEscapeHandler`; pages register handlers for their inner layers).
+- **Tabs:** Robots / Upgrades / Expansion. Upgrades is a placeholder until 6.7B. Lane and robot purchasing moved to Expansion (cost, capacity, empty lanes, robots without a weapon, disabled reason).
+- **Pinned overview** (does not scroll away): money, passive income per second and per hour, lifetime earnings (and the offline part), lanes and robots current/max (with empty lanes and robots without a weapon), producing robots.
+- **Compact robot rows:** two lines each (robot, lane, income / weapon, target, accuracy), so many more are visible; empty lanes are thin muted rows.
+- **Income changes** in the weapon picker are green (more), red (less) or grey (same) next to the numbers; a weapon on a robot with zero income shows "new income" instead of a percentage.
+- **Readability:** the sidebar and the page panel are fully opaque; the combat HUD (health, money, weapon) is hidden while a management page that pauses combat is open, so it never overlaps (the range page shows money itself). Sidebar labels wrap instead of being cut off (20 px). Weapon row names, new row classes and tiles all set explicit light text colours on dark backgrounds.
+- Unchanged: all rules, sorting, ownership, assignment, production and saving. Only the UI layer, `NavigationController` (escape handlers), `HudView` (hide while a page is open) and Theme.uss changed. The rebuild policy is the same: wallet ticks never rebuild lists; only facility/inventory/lock/equipment changes do.
+- Known limit: the robot list is rebuilt as a whole when the facility changes. That is fine for tens of robots; for hundreds the list should move to a virtualized `ListView` (note for the later robot-roster work).
+
+## 2026-12-27 — Phase 6, Task 6.6: Shooting Range management page (done, verified)
 - New page `shooting_range` (Automation category, shortcut **G**; the future Robots roster page stays separate). Arena combat pauses while it is open; passive production keeps running. `ShootingRangePageView` + `ShootingRangePage.uxml` + a few `.range-*` classes in Theme.uss.
 - Locked state: explains the level and cost requirement with a Buy button (enabled only when level and money allow).
 - Facility overview: income/s, estimated income/hour, lifetime range earnings, lifetime offline earnings, lanes and robots (current / maximum), producing robots, robots without a weapon, empty lanes (a lane with no robot is clearly different from a robot without a weapon).
