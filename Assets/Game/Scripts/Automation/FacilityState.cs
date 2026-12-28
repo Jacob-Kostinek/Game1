@@ -20,5 +20,8 @@ namespace InfinityForge.Automation
         public string Id;
         public string LaneId;
         public string TargetId;
+
+        /// <summary>The weapon on the robot, or null. Live (immutable) instance; the save mapper converts it.</summary>
+        public InfinityForge.Weapons.WeaponInstance Weapon;
     }
 }

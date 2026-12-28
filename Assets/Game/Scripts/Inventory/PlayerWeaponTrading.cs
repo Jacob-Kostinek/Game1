@@ -15,12 +15,14 @@ namespace InfinityForge.Inventory
         private PlayerInventory playerInventory;
         private PlayerEquipment equipment;
         private PlayerWallet playerWallet;
+        private InfinityForge.Automation.PlayerShootingRange range;
 
         private void Awake()
         {
             playerInventory = GetComponent<PlayerInventory>();
             equipment = GetComponent<PlayerEquipment>();
             playerWallet = GetComponent<PlayerWallet>();
+            range = GetComponent<InfinityForge.Automation.PlayerShootingRange>(); // optional
 
             if (sellValues == null) Debug.LogError("PlayerWeaponTrading: assign a Sell Value Config.", this);
         }
@@ -33,6 +35,7 @@ namespace InfinityForge.Inventory
 
         public SellResult TrySell(string weaponId, out double paid)
             => WeaponSeller.TrySell(playerInventory.Inventory, playerInventory.Locks, equipment.Slots,
-                playerWallet.Wallet, sellValues, weaponId, out paid);
+                playerWallet.Wallet, sellValues, weaponId, out paid,
+                id => range != null && range.Facility != null && range.Facility.FindRobotWithWeapon(id) != null);
     }
 }

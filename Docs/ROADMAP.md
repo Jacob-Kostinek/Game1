@@ -29,8 +29,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 5.5 Remaining management page shells (settings, save management, placeholders for future pages)
 - [~] Phase 6 — Automated shooting range (approved breakdown, director decisions in DECISIONS.md)
   - [x] 6.1 Production simulation core (targets, expected-value production calculator, ranking, dev tools)
-  - [~] 6.2 Facility and ownership (unlock, lanes, robots, armor, saving v3) — implemented, awaiting Editor test report
-  - [ ] 6.3 Robot weapon assignment
+  - [x] 6.2 Facility and ownership (unlock, lanes, robots, armor, saving v3)
+  - [~] 6.3 Robot weapon assignment — implemented, awaiting Editor test report
   - [ ] 6.4 Passive income runtime
   - [ ] 6.5 Offline production
   - [ ] 6.6 Range management page

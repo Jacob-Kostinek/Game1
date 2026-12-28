@@ -119,5 +119,14 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Saving: version 3; v2 saves migrate without losing progression and start with the range locked; loading never recharges; failed or invalid migrations never overwrite valid backups.
 - Dev tools (F10 family) exist only in the Editor and development builds.
 
+## Robot weapon assignment (Task 6.3, director-approved 2026-12-27)
+- Assigned weapons disappear from the regular inventory list and do not count toward inventory capacity; they stay owned and will be shown on the Shooting Range management page (6.6). A later "All Owned Weapons" view (weapons and their locations) is possible; not built.
+- One ownership location at a time. Assigning, replacing and unassigning are free. Equipped weapons cannot be assigned directly. Locked weapons can be assigned/unassigned. Id, rarity, item level, rolls, roll quality and lock are preserved. Assigned weapons cannot be sold, salvaged or given to a second robot.
+- Unassigning without a replacement needs a free inventory slot. Replacing works with a full inventory (atomic swap); nothing is ever lost or duplicated.
+- Personal character training never affects robot production; future per-weapon upgrades will.
+- Retrieving weapons from a locked facility is not needed (a bought facility cannot become locked).
+- Saving: optional per-robot `weapon` inside version 3; weapon ids stay unique across inventory, equipment and robots; invalid or duplicate saved weapons are preserved aside.
+- Later (not built): comparing potential income between weapons and targets on the management page; unlockable automatic weapon assignment and target optimization.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

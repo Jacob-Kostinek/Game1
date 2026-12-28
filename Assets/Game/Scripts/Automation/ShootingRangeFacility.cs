@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using InfinityForge.Economy;
+using InfinityForge.Inventory;
+using InfinityForge.Weapons;
 
 namespace InfinityForge.Automation
 {
@@ -70,6 +72,25 @@ namespace InfinityForge.Automation
             foreach (RangeRobot robot in robots)
                 if (robot.LaneId == laneId) return robot;
             return null;
+        }
+
+        /// <summary>The robot currently holding this weapon, or null.</summary>
+        public RangeRobot FindRobotWithWeapon(string weaponId)
+        {
+            if (weaponId == null) return null;
+            foreach (RangeRobot robot in robots)
+                if (robot.Weapon != null && robot.Weapon.Id == weaponId) return robot;
+            return null;
+        }
+
+        public int AssignedWeaponCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (RangeRobot robot in robots) if (robot.Weapon != null) count++;
+                return count;
+            }
         }
 
         /// <summary>Free targets (unlock cost 0) are always unlocked. Others once bought.</summary>
@@ -179,6 +200,59 @@ namespace InfinityForge.Automation
             return RangeResult.Success;
         }
 
+        // ---------- Weapon assignment (free) ----------
+
+        /// <summary>
+        /// Moves a weapon from the inventory onto a robot. If the robot already holds a weapon, the two are swapped
+        /// in one step (the old weapon takes the new one's inventory slot), so this works even with a full inventory.
+        /// The equipped weapon cannot be assigned directly. Locked weapons can be assigned. Free. On any failure
+        /// nothing changes. Lock state belongs to the weapon id and is never touched here.
+        /// </summary>
+        public RangeResult TryAssignWeapon(string robotId, string weaponId, WeaponInventory inventory, EquipmentSlots equipment)
+        {
+            if (!IsUnlocked) return RangeResult.FacilityLocked;
+
+            RangeRobot robot = FindRobot(robotId);
+            if (robot == null) return RangeResult.UnknownRobot;
+            if (inventory == null || string.IsNullOrEmpty(weaponId)) return RangeResult.WeaponNotFound;
+
+            if (FindRobotWithWeapon(weaponId) != null) return RangeResult.WeaponAlreadyAssigned;
+            if (equipment != null && equipment.PrimaryWeapon != null && equipment.PrimaryWeapon.Id == weaponId) return RangeResult.WeaponIsEquipped;
+
+            WeaponInstance incoming = inventory.Find(weaponId);
+            if (incoming == null) return RangeResult.WeaponNotFound;
+
+            WeaponInstance outgoing = robot.Weapon;
+            if (outgoing != null)
+            {
+                if (!inventory.TrySwap(weaponId, outgoing, out _)) return RangeResult.DuplicateWeaponId;
+            }
+            else if (!inventory.Remove(weaponId))
+            {
+                return RangeResult.WeaponNotFound;
+            }
+
+            robot.Weapon = incoming;
+            Changed?.Invoke();
+            return RangeResult.Success;
+        }
+
+        /// <summary>Returns a robot's weapon to the inventory. Needs a free inventory slot; otherwise nothing changes.</summary>
+        public RangeResult TryUnassignWeapon(string robotId, WeaponInventory inventory)
+        {
+            if (!IsUnlocked) return RangeResult.FacilityLocked;
+
+            RangeRobot robot = FindRobot(robotId);
+            if (robot == null) return RangeResult.UnknownRobot;
+            if (robot.Weapon == null) return RangeResult.RobotHasNoWeapon;
+            if (inventory == null || inventory.IsFull) return RangeResult.InventoryFull;
+            if (!inventory.TryAdd(robot.Weapon)) return RangeResult.DuplicateWeaponId;
+
+            robot.Weapon = null;
+            Changed?.Invoke();
+            return RangeResult.Success;
+        }
+
         // ---------- Saving support ----------
 
         public FacilityState ExportState()
@@ -190,7 +264,7 @@ namespace InfinityForge.Automation
                 AdditionalRobotsPurchased = additionalRobotsPurchased
             };
             foreach (RangeLane lane in lanes) state.LaneIds.Add(lane.Id);
-            foreach (RangeRobot robot in robots) state.Robots.Add(new RobotState { Id = robot.Id, LaneId = robot.LaneId, TargetId = robot.TargetId });
+            foreach (RangeRobot robot in robots) state.Robots.Add(new RobotState { Id = robot.Id, LaneId = robot.LaneId, TargetId = robot.TargetId, Weapon = robot.Weapon });
             foreach (string id in unlockedTargetIds) state.UnlockedTargetIds.Add(id);
             return state;
         }
@@ -212,7 +286,7 @@ namespace InfinityForge.Automation
             IsUnlocked = state.Unlocked;
             foreach (string id in state.LaneIds) lanes.Add(new RangeLane(id));
             foreach (RobotState saved in state.Robots)
-                robots.Add(new RangeRobot(saved.Id, saved.LaneId, string.IsNullOrEmpty(saved.TargetId) ? settings.DefaultTargetId : saved.TargetId));
+                robots.Add(new RangeRobot(saved.Id, saved.LaneId, string.IsNullOrEmpty(saved.TargetId) ? settings.DefaultTargetId : saved.TargetId) { Weapon = saved.Weapon });
             foreach (string id in state.UnlockedTargetIds)
                 if (!string.IsNullOrEmpty(id)) unlockedTargetIds.Add(id); // unknown ids are kept so nothing is lost
 
@@ -254,12 +328,14 @@ namespace InfinityForge.Automation
 
             var robotIds = new HashSet<string>();
             var usedLanes = new HashSet<string>();
+            var weaponIds = new HashSet<string>();
             foreach (RobotState robot in state.Robots)
             {
                 if (robot == null || string.IsNullOrEmpty(robot.Id)) return "A robot has no id.";
                 if (!robotIds.Add(robot.Id)) return $"Robot id '{robot.Id}' appears twice.";
                 if (string.IsNullOrEmpty(robot.LaneId) || !laneIds.Contains(robot.LaneId)) return $"Robot '{robot.Id}' stands in a lane that does not exist.";
                 if (!usedLanes.Add(robot.LaneId)) return $"Two robots share lane '{robot.LaneId}'.";
+                if (robot.Weapon != null && !weaponIds.Add(robot.Weapon.Id)) return $"Weapon '{robot.Weapon.Id}' is on two robots.";
             }
             return null;
         }

@@ -1,5 +1,6 @@
 using System;
 using InfinityForge.Economy;
+using InfinityForge.Inventory;
 using InfinityForge.Progression;
 using UnityEngine;
 
@@ -17,6 +18,8 @@ namespace InfinityForge.Automation
 
         private PlayerWallet playerWallet;
         private PlayerCharacterLevel playerLevel;
+        private PlayerInventory playerInventory;
+        private PlayerEquipment playerEquipment;
 
         public ShootingRangeFacility Facility { get; private set; }
         public ShootingRangeConfig Config => config;
@@ -29,6 +32,8 @@ namespace InfinityForge.Automation
         {
             playerWallet = GetComponent<PlayerWallet>();
             playerLevel = GetComponent<PlayerCharacterLevel>(); // optional
+            playerInventory = GetComponent<PlayerInventory>(); // optional
+            playerEquipment = GetComponent<PlayerEquipment>(); // optional
 
             RangeSettings settings;
             if (config == null)
@@ -65,6 +70,16 @@ namespace InfinityForge.Automation
 
         public RangeResult TrySelectTarget(string robotId, string targetId)
             => Facility.TrySelectTarget(robotId, FindTarget(targetId));
+
+        /// <summary>Moves a weapon from the inventory onto a robot (free). See ShootingRangeFacility.TryAssignWeapon.</summary>
+        public RangeResult TryAssignWeapon(string robotId, string weaponId)
+            => playerInventory == null
+                ? RangeResult.WeaponNotFound
+                : Facility.TryAssignWeapon(robotId, weaponId, playerInventory.Inventory, playerEquipment != null ? playerEquipment.Slots : null);
+
+        /// <summary>Returns a robot's weapon to the inventory (needs a free slot).</summary>
+        public RangeResult TryUnassignWeapon(string robotId)
+            => playerInventory == null ? RangeResult.InventoryFull : Facility.TryUnassignWeapon(robotId, playerInventory.Inventory);
 
         public TargetDefinition FindTarget(string targetId)
         {

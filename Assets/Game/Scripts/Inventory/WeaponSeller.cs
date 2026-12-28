@@ -8,6 +8,7 @@ namespace InfinityForge.Inventory
         Sold,
         NotFound,
         Equipped,
+        Assigned,
         Locked,
         NoValue
     }
@@ -19,11 +20,14 @@ namespace InfinityForge.Inventory
     public static class WeaponSeller
     {
         public static SellResult TrySell(WeaponInventory inventory, ItemLocks locks, EquipmentSlots slots,
-            Wallet wallet, SellValueConfig values, string weaponId, out double paid)
+            Wallet wallet, SellValueConfig values, string weaponId, out double paid,
+            System.Func<string, bool> isAssignedToRobot = null)
         {
             paid = 0d;
 
             if (slots.PrimaryWeapon != null && slots.PrimaryWeapon.Id == weaponId) return SellResult.Equipped;
+
+            if (isAssignedToRobot != null && isAssignedToRobot(weaponId)) return SellResult.Assigned;
 
             WeaponInstance weapon = inventory.Find(weaponId);
             if (weapon == null) return SellResult.NotFound;

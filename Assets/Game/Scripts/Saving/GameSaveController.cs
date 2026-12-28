@@ -48,6 +48,7 @@ namespace InfinityForge.Saving
         private PlayerEquipment playerEquipment;
         private PlayerShootingRange shootingRange;
         private readonly List<SavedWeapon> preservedWeapons = new List<SavedWeapon>();
+        private readonly HashSet<string> loadedWeaponIds = new HashSet<string>(); // every weapon id placed during the current load
         private SavedShootingRange preservedShootingRange; // kept when there is no facility component to load it into
         private float timer;
         private bool savingBlocked;
@@ -309,7 +310,15 @@ namespace InfinityForge.Saving
             }
 
             // Restoring never touches the wallet: the facility was already paid for when it was bought.
-            FacilityState state = ShootingRangeSaveMapper.FromSaved(data.shootingRange);
+            // Weapons on robots follow the inventory and equipped weapon: a duplicate id never becomes a second usable
+            // weapon, and a weapon that cannot be loaded is kept aside (preservedWeapons) and written back on the next save.
+            var unloadable = new List<SavedWeapon>();
+            WeaponCatalog catalog = playerInventory != null ? playerInventory.Catalog : null;
+            Func<string, bool> definitionExists = id => catalog != null && catalog.TryGetDefinition(id, out _);
+            FacilityState state = ShootingRangeSaveMapper.FromSaved(data.shootingRange, definitionExists, loadedWeaponIds, unloadable);
+            if (unloadable.Count > 0)
+                Debug.LogWarning($"{unloadable.Count} robot weapon(s) in the save could not be loaded and were kept aside.", this);
+            preservedWeapons.AddRange(unloadable);
             if (shootingRange.Facility.RestoreState(state, out string problem)) return;
 
             Debug.LogError($"The shooting range data in the save could not be loaded: {problem}", this);
@@ -339,6 +348,14 @@ namespace InfinityForge.Saving
             data.equippedWeapon = equipped != null ? WeaponSaveMapper.ToSaved(equipped) : null;
             if (equipped != null) knownIds.Add(equipped.Id);
 
+            // Weapons on robots are saved with the facility, but they still own their locks.
+            if (RangeAvailable)
+                foreach (RangeRobot robot in shootingRange.Facility.Robots)
+                    if (robot.Weapon != null) knownIds.Add(robot.Weapon.Id);
+            if (!RangeAvailable && preservedShootingRange?.robots != null)
+                foreach (SavedRangeRobot robot in preservedShootingRange.robots)
+                    if (robot?.weapon?.id != null) knownIds.Add(robot.weapon.id);
+
             data.preservedWeapons = new List<SavedWeapon>(preservedWeapons);
             foreach (SavedWeapon saved in preservedWeapons)
                 if (saved != null && saved.id != null) knownIds.Add(saved.id);
@@ -351,6 +368,8 @@ namespace InfinityForge.Saving
 
         private void RestoreWeapons(SaveData data)
         {
+            loadedWeaponIds.Clear();
+
             if (!WeaponsAvailable)
             {
                 // Nothing to restore into: remember everything so the next save does not lose it.
@@ -361,7 +380,8 @@ namespace InfinityForge.Saving
             }
 
             WeaponCatalog catalog = playerInventory.Catalog;
-            var usedIds = new HashSet<string>();
+            HashSet<string> usedIds = loadedWeaponIds;
+            usedIds.Clear();
             int restored = 0;
             bool restoredEquipped = false;
 

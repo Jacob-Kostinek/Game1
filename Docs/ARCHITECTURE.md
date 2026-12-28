@@ -139,3 +139,9 @@ Everything else in this document is still planned.
 - Page availability: `CompositePageAvailability` (per-page providers + data fallback) installed by `PageAvailabilityHub`; `ShootingRangeAvailability` gives the level lock.
 - `ProductionCalculator` takes target armor (min 1 damage per hit).
 
+## Robot weapon assignment (Task 6.3)
+- Weapons on robots live in `RangeRobot.Weapon` (the same immutable `WeaponInstance`). Ownership is exactly one of: inventory list, equipped slot, robot. `ShootingRangeFacility.TryAssign/TryUnassign` are the only way to move a weapon between inventory and robot; they take the `WeaponInventory` and `EquipmentSlots` as arguments and check everything before changing anything.
+- `WeaponInventory.TrySwap` replaces a weapon in place (atomic swap, no capacity needed).
+- `PlayerShootingRange` wraps assign/unassign for the UI. `PlayerWeaponTrading` passes an "is on a robot" check to `WeaponSeller`.
+- Saving: `SavedRangeRobot.weapon` (optional). `ShootingRangeSaveMapper.FromSaved(saved, definitionExists, usedWeaponIds, unloadable)` validates robot weapons against the ids already loaded; `GameSaveController` shares one id set between inventory, equipment and robots and keeps unloadable weapons in `preservedWeapons`.
+

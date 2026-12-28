@@ -2,6 +2,8 @@
 using System.Text;
 using InfinityForge.Automation;
 using InfinityForge.Economy;
+using InfinityForge.Inventory;
+using InfinityForge.Weapons;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -14,6 +16,10 @@ namespace InfinityForge.Utilities
     /// Shift+F10: buy the next step (unlock the facility, then a lane, then a robot, alternating).
     /// Ctrl+F10: unlock the next locked target.
     /// Ctrl+Shift+F10: point the first robot at the next unlocked target.
+    /// Shift+F9: assign the first inventory weapon (not the equipped one) to the first robot without a weapon;
+    ///   if every robot has one, it REPLACES the first robot's weapon (tests the swap, also with a full inventory).
+    /// Ctrl+Shift+F9: return the first robot's weapon to the inventory.
+    /// (Plain F9 still deletes the save, but only with no modifier keys held, so these never delete it.)
     /// Put it on an object tagged "EditorOnly" so it is removed from builds.
     /// </summary>
     public class DevRangeFacilityHotkeys : MonoBehaviour
@@ -24,7 +30,10 @@ namespace InfinityForge.Utilities
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null || !keyboard.f10Key.wasPressedThisFrame) return;
+            if (keyboard == null) return;
+
+            bool f9 = keyboard.f9Key.wasPressedThisFrame;
+            if (!f9 && !keyboard.f10Key.wasPressedThisFrame) return;
 
             if (range == null)
             {
@@ -40,12 +49,63 @@ namespace InfinityForge.Utilities
             bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
             bool ctrl = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
 
-            if (ctrl && shift) CycleFirstRobotTarget();
+            if (f9)
+            {
+                // Only the modified F9 combinations belong to this tool; plain F9 is the save delete.
+                if (shift && ctrl) UnassignFirstRobotWeapon();
+                else if (shift) AssignNextWeapon();
+                else return;
+            }
+            else if (ctrl && shift) CycleFirstRobotTarget();
             else if (ctrl) UnlockNextTarget();
             else if (shift) BuyNextStep();
 
             PrintState();
         }
+
+        private void AssignNextWeapon()
+        {
+            PlayerInventory inventory = range.GetComponent<PlayerInventory>();
+            if (inventory == null || inventory.Inventory.Count == 0)
+            {
+                Debug.Log("Dev: no weapon in the inventory to assign. Use F4 to create one.");
+                return;
+            }
+            if (range.Facility.Robots.Count == 0)
+            {
+                Debug.Log("Dev: there is no robot (unlock the facility first).");
+                return;
+            }
+
+            RangeRobot robot = null;
+            foreach (RangeRobot candidate in range.Facility.Robots)
+            {
+                if (candidate.Weapon != null) continue;
+                robot = candidate;
+                break;
+            }
+            if (robot == null) robot = range.Facility.Robots[0];
+
+            WeaponInstance weapon = inventory.Inventory.Items[0];
+            RangeResult result = range.TryAssignWeapon(robot.Id, weapon.Id);
+            Debug.Log($"Dev: tried to assign {Describe(weapon)} to robot [{Short(robot.Id)}]: {result} - {result.Describe()}");
+        }
+
+        private void UnassignFirstRobotWeapon()
+        {
+            if (range.Facility.Robots.Count == 0)
+            {
+                Debug.Log("Dev: there is no robot.");
+                return;
+            }
+
+            RangeRobot robot = range.Facility.Robots[0];
+            RangeResult result = range.TryUnassignWeapon(robot.Id);
+            Debug.Log($"Dev: tried to unassign the weapon of robot [{Short(robot.Id)}]: {result} - {result.Describe()}");
+        }
+
+        private static string Describe(WeaponInstance weapon)
+            => $"{weapon.Rarity} {weapon.DefinitionId} L{weapon.ItemLevel} [{Short(weapon.Id)}]";
 
         private void BuyNextStep()
         {
@@ -134,7 +194,7 @@ namespace InfinityForge.Utilities
                     RangeLane lane = facility.Lanes[i];
                     RangeRobot robot = facility.GetRobotOnLane(lane.Id);
                     text.AppendLine(robot != null
-                        ? $"  Lane {i + 1} [{Short(lane.Id)}]: robot [{Short(robot.Id)}] on {robot.TargetId}, no weapon"
+                        ? $"  Lane {i + 1} [{Short(lane.Id)}]: robot [{Short(robot.Id)}] on {robot.TargetId}, {DescribeRobotWeapon(robot)}"
                         : $"  Lane {i + 1} [{Short(lane.Id)}]: empty");
                 }
 
@@ -144,6 +204,21 @@ namespace InfinityForge.Utilities
             }
 
             Debug.Log(text.ToString());
+        }
+
+        // Preview only (the real income arrives in Task 6.4): the 6.1 calculator on the weapon's own rolled stats.
+        // Character training is deliberately NOT applied: it never affects robots.
+        private string DescribeRobotWeapon(RangeRobot robot)
+        {
+            if (robot.Weapon == null) return "no weapon (produces nothing)";
+
+            string text = Describe(robot.Weapon) + $", {NumberFormatter.Format(robot.Weapon.Damage)} dmg x {robot.Weapon.ShotsPerSecond:0.##}/s";
+            TargetDefinition target = range.FindTarget(robot.TargetId);
+            if (target == null) return text;
+
+            ProductionResult result = ProductionCalculator.Calculate(robot.Weapon.Damage, robot.Weapon.ShotsPerSecond,
+                range.Facility.Settings.RobotAccuracy, target);
+            return text + $" -> {NumberFormatter.Format(result.MoneyPerSecond)} money/s (preview)";
         }
 
         private static string Short(string id) => string.IsNullOrEmpty(id) ? "-" : (id.Length > 6 ? id.Substring(0, 6) : id);

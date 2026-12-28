@@ -18,5 +18,8 @@ namespace InfinityForge.Saving
         public string id;
         public string laneId;
         public string targetId;
+
+        /// <summary>The weapon on this robot. Optional (added in 6.3): older version 3 saves simply have none.</summary>
+        public SavedWeapon weapon;
     }
 }

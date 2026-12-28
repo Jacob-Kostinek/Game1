@@ -42,6 +42,27 @@ namespace InfinityForge.Inventory
             return false;
         }
 
+        /// <summary>
+        /// Replaces the weapon with id <paramref name="incomingId"/> by <paramref name="outgoing"/> in the SAME slot,
+        /// in one step. Needs no free space (one weapon leaves, one arrives) and changes nothing on failure.
+        /// Fails if the incoming weapon is not here, or the outgoing one is missing or already in the inventory.
+        /// </summary>
+        public bool TrySwap(string incomingId, WeaponInstance outgoing, out WeaponInstance incoming)
+        {
+            incoming = null;
+            if (outgoing == null || incomingId == null || outgoing.Id == incomingId || Find(outgoing.Id) != null) return false;
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i].Id != incomingId) continue;
+                incoming = items[i];
+                items[i] = outgoing;
+                Changed?.Invoke();
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>Removes every weapon (used when a save is reloaded).</summary>
         public void Clear()
         {

@@ -13,7 +13,13 @@ namespace InfinityForge.Automation
         UnknownTarget,
         TargetAlreadyUnlocked,
         TargetNotUnlocked,
-        UnknownRobot
+        UnknownRobot,
+        WeaponNotFound,
+        WeaponIsEquipped,
+        WeaponAlreadyAssigned,
+        RobotHasNoWeapon,
+        InventoryFull,
+        DuplicateWeaponId
     }
 
     public static class RangeResultText
@@ -34,6 +40,12 @@ namespace InfinityForge.Automation
                 case RangeResult.TargetAlreadyUnlocked: return "That target is already unlocked.";
                 case RangeResult.TargetNotUnlocked: return "That target is not unlocked yet.";
                 case RangeResult.UnknownRobot: return "That robot does not exist.";
+                case RangeResult.WeaponNotFound: return "That weapon is not in your inventory.";
+                case RangeResult.WeaponIsEquipped: return "That weapon is equipped. Equip a different weapon first.";
+                case RangeResult.WeaponAlreadyAssigned: return "That weapon is already assigned to a robot.";
+                case RangeResult.RobotHasNoWeapon: return "That robot has no weapon.";
+                case RangeResult.InventoryFull: return "Your inventory is full. Free a slot first.";
+                case RangeResult.DuplicateWeaponId: return "A weapon with the same id already exists. Nothing was changed.";
                 default: return result.ToString();
             }
         }

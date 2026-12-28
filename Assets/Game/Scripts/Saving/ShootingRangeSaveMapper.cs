@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using InfinityForge.Automation;
+using InfinityForge.Weapons;
 
 namespace InfinityForge.Saving
 {
@@ -19,12 +22,28 @@ namespace InfinityForge.Saving
             saved.laneIds.AddRange(state.LaneIds);
             saved.unlockedTargetIds.AddRange(state.UnlockedTargetIds);
             foreach (RobotState robot in state.Robots)
-                saved.robots.Add(new SavedRangeRobot { id = robot.Id, laneId = robot.LaneId, targetId = robot.TargetId });
+            {
+                saved.robots.Add(new SavedRangeRobot
+                {
+                    id = robot.Id,
+                    laneId = robot.LaneId,
+                    targetId = robot.TargetId,
+                    weapon = robot.Weapon != null ? WeaponSaveMapper.ToSaved(robot.Weapon) : null
+                });
+            }
             return saved;
         }
 
-        /// <summary>A missing section (a save from version 2 or earlier) means a locked facility.</summary>
-        public static FacilityState FromSaved(SavedShootingRange saved)
+        /// <summary>
+        /// A missing section (a save from version 2 or earlier) means a locked facility.
+        /// Robot weapons are validated like inventory weapons: a weapon that cannot be trusted (unknown type, bad
+        /// numbers) or whose id is already in <paramref name="usedWeaponIds"/> (it exists elsewhere in the save)
+        /// is NOT given to the robot. Instead it is added to <paramref name="unloadable"/> so the caller can keep
+        /// it aside and write it back on the next save. Nothing is silently discarded and no duplicate is created.
+        /// Weapon ids that are accepted are added to <paramref name="usedWeaponIds"/>.
+        /// </summary>
+        public static FacilityState FromSaved(SavedShootingRange saved, Func<string, bool> definitionExists = null,
+            ISet<string> usedWeaponIds = null, List<SavedWeapon> unloadable = null)
         {
             var state = new FacilityState();
             if (saved == null) return state;
@@ -34,14 +53,32 @@ namespace InfinityForge.Saving
             state.AdditionalRobotsPurchased = saved.additionalRobotsPurchased;
             if (saved.laneIds != null) state.LaneIds.AddRange(saved.laneIds);
             if (saved.unlockedTargetIds != null) state.UnlockedTargetIds.AddRange(saved.unlockedTargetIds);
-            if (saved.robots != null)
+            if (saved.robots == null) return state;
+
+            Func<string, bool> exists = definitionExists ?? (_ => true);
+            foreach (SavedRangeRobot robot in saved.robots)
             {
-                foreach (SavedRangeRobot robot in saved.robots)
+                if (robot == null)
                 {
-                    state.Robots.Add(robot == null
-                        ? null
-                        : new RobotState { Id = robot.id, LaneId = robot.laneId, TargetId = robot.targetId });
+                    state.Robots.Add(null);
+                    continue;
                 }
+
+                var restored = new RobotState { Id = robot.id, LaneId = robot.laneId, TargetId = robot.targetId };
+                if (robot.weapon != null)
+                {
+                    if (!WeaponSaveMapper.TryFromSaved(robot.weapon, exists, out WeaponInstance weapon, out _)
+                        || (usedWeaponIds != null && usedWeaponIds.Contains(weapon.Id)))
+                    {
+                        unloadable?.Add(robot.weapon);
+                    }
+                    else
+                    {
+                        usedWeaponIds?.Add(weapon.Id);
+                        restored.Weapon = weapon;
+                    }
+                }
+                state.Robots.Add(restored);
             }
             return state;
         }
