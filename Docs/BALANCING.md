@@ -108,3 +108,6 @@ Findings with the preliminary values (60% accuracy, average rolls, money per hou
 - Income per robot = expected money per second from the production calculator (see Task 6.1/6.2). 60% robot accuracy. Whole money is paid about every second. Payout interval (1 s) and the per-gap cap (60 s) are code constants for now.
 - Early reference (10 damage, 4 shots/s, 60% accuracy): Paper +0.49/s, Wooden +0.63/s per robot.
 
+## Offline production (Task 6.5, preliminary, director-approved)
+- Cap 12 h (default), efficiency 100%, same rate as online. Example (10 damage, 4 shots/s, 60% accuracy, Paper, one robot): +0.49/s -> about 21,000 money for a full 12 h. Future capacity steps: 24 h, 48 h, 72 h, 7 d, 14 d, 30 d (permanent upgrades, not built).
+

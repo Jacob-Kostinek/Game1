@@ -133,6 +133,31 @@
     -unity-text-align: middle-center;
 }
 
+/* ---- Welcome-back (offline production) panel. Placeholder styling. ---- */
+
+.offline-panel {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    width: 520px;
+    margin-left: -260px;
+    padding: 18px;
+    background-color: rgba(10, 12, 18, 0.92);
+    border-color: var(--color-border);
+    border-width: 1px;
+}
+
+.offline-title {
+    font-size: 30px;
+    -unity-font-style: bold;
+    margin-bottom: var(--space-m);
+}
+
+.offline-row {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
 /* ---- Navigation: sidebar, pages, tooltip ---- */
 
 .nav-root {

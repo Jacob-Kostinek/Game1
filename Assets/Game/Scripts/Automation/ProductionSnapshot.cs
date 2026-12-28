@@ -13,11 +13,15 @@ namespace InfinityForge.Automation
         public long LastSettledUnixSeconds { get; }
         public double LifetimeEarnings { get; }
 
-        public ProductionSnapshot(double remainder, long lastSettledUnixSeconds, double lifetimeEarnings)
+        /// <summary>The offline part of LifetimeEarnings (included in it, not additional).</summary>
+        public double LifetimeOfflineEarnings { get; }
+
+        public ProductionSnapshot(double remainder, long lastSettledUnixSeconds, double lifetimeEarnings, double lifetimeOfflineEarnings = 0d)
         {
             Remainder = Clean(remainder);
             LastSettledUnixSeconds = Math.Max(0L, lastSettledUnixSeconds);
             LifetimeEarnings = Clean(lifetimeEarnings);
+            LifetimeOfflineEarnings = Math.Min(Clean(lifetimeOfflineEarnings), LifetimeEarnings);
         }
 
         public static ProductionSnapshot Empty() => new ProductionSnapshot(0d, 0L, 0d);

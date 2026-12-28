@@ -41,10 +41,17 @@ namespace InfinityForge.Automation
         [Tooltip("The target new robots start on. It must be free (unlock cost 0).")]
         public string defaultTargetId = "paper";
 
+        [Header("Offline production")]
+        [Tooltip("The longest absence that still earns offline income, in hours. Default 12. Permanent upgrades will raise it later.")]
+        [Min(0f)] public float offlineCapHours = 12f;
+
+        [Tooltip("Share of the normal production rate earned while away (1 = 100%).")]
+        [Range(0f, 1f)] public float offlineEfficiency = 1f;
+
         public RangeSettings ToSettings()
             => new RangeSettings(requiredCharacterLevel, unlockCost, startingLanes, startingRobots, robotAccuracy,
                 additionalRobotBaseCost, additionalLaneBaseCost, robotCostMultiplier, laneCostMultiplier,
-                maxLanes, maxRobots, defaultTargetId);
+                maxLanes, maxRobots, defaultTargetId, offlineCapHours, offlineEfficiency);
 
         private void OnValidate()
         {

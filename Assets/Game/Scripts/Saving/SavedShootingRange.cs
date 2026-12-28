@@ -30,7 +30,11 @@ namespace InfinityForge.Saving
 
     public class SavedRangeStatistics
     {
+        /// <summary>Everything the range ever paid (online and offline).</summary>
         public double lifetimeEarnings;
+
+        /// <summary>The offline part of lifetimeEarnings (already included in it). Added in 6.5; older saves have 0.</summary>
+        public double lifetimeOfflineEarnings;
     }
 
     public class SavedRangeRobot

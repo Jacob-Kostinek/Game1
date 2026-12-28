@@ -67,6 +67,14 @@ namespace InfinityForge.Saving
         public float AutosaveIntervalSeconds => config != null ? config.autosaveIntervalSeconds : 0f;
         public string SaveFilePath => service != null ? service.MainPath : null;
 
+        /// <summary>
+        /// The offline production payout of this game start (null if nothing was earned). The welcome-back panel reads it.
+        /// Committed becomes true once a save that includes the payout has succeeded.
+        /// </summary>
+        public OfflineAwardSession OfflineSession { get; private set; }
+
+        private bool offlineProcessed;
+
         /// <summary>Raised when the last save time, version or blocked state changed.</summary>
         public event Action StateChanged;
 
@@ -135,6 +143,7 @@ namespace InfinityForge.Saving
 
                 LastSaveUnixSeconds = data.lastSavedUnixSeconds;
                 LastSaveVersion = data.version;
+                OfflineSession?.MarkCommitted(); // this save includes the offline payout (wallet, remainder, statistics, timestamp together)
                 StateChanged?.Invoke();
                 return SaveActionResult.Ok("Game saved.");
             }
@@ -245,6 +254,7 @@ namespace InfinityForge.Saving
                     LastSaveUnixSeconds = result.Data.lastSavedUnixSeconds;
                     LastSaveVersion = result.Data.version;
                     StateChanged?.Invoke();
+                    ProcessOfflineProduction(); // ONLY here (game start); Reload Last Save never pays offline income
                     break;
 
                 case LoadStatus.Corrupt:
@@ -258,6 +268,47 @@ namespace InfinityForge.Saving
                     break;
             }
         }
+
+        /// <summary>
+        /// Pays the production earned while the game was closed, then saves right away so the wallet, the fractional
+        /// remainder, the statistics and the new timestamp are committed together. Runs once per game start. If saving is
+        /// switched off (for example a newer save version) nothing is paid. If the save fails, the payout stays in memory,
+        /// is saved by the next successful save, and a crash before that simply pays the same time again once, from the
+        /// old save (old wallet and old timestamp belong together), so it can never be paid twice.
+        /// </summary>
+        private void ProcessOfflineProduction()
+        {
+            if (offlineProcessed) return;
+            offlineProcessed = true;
+            RunOfflineStartup();
+        }
+
+        private void RunOfflineStartup()
+        {
+            if (!RangeAvailable || service == null || savingBlocked) return;
+
+            OfflineSession = OfflineStartup.Run(shootingRange.Production, () => SaveNow().Success);
+            if (OfflineSession == null) return;
+
+            OfflineAward award = OfflineSession.Award;
+            Debug.Log($"Offline production: away {award.AwaySeconds:0} s, produced {award.ProducedSeconds:0} s{(award.CapReached ? " (cap reached)" : "")}, " +
+                      $"earned {award.MoneyEarned:0}. {(OfflineSession.Committed ? "Saved." : "NOT saved yet; will be saved with the next successful save.")}");
+        }
+
+#if UNITY_EDITOR || DEBUG
+        /// <summary>DEVELOPER TOOL: pretends the game was closed for the given number of hours and pays offline production now.</summary>
+        public SaveActionResult DevSimulateOffline(double hours)
+        {
+            if (!RangeAvailable || service == null) return SaveActionResult.Fail("There is no shooting range or saving is not set up.");
+            if (savingBlocked) return SaveActionResult.Fail("Saving is switched off, so no offline payout can be committed.");
+
+            shootingRange.Production.DevRewindSettledTime(hours * 3600d);
+            RunOfflineStartup();
+            return OfflineSession != null
+                ? SaveActionResult.Ok($"Simulated {hours:0.##} h away: earned {OfflineSession.Award.MoneyEarned:0}.")
+                : SaveActionResult.Ok($"Simulated {hours:0.##} h away: nothing was earned (no armed robots, or the facility is locked).");
+        }
+#endif
 
         /// <summary>Puts the live game back to a blank starting state, ready for a save to be applied.</summary>
         private void ClearLiveState()

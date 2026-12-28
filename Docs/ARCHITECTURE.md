@@ -151,3 +151,9 @@ Everything else in this document is still planned.
 - `GameSaveController.SaveNow` flushes before reading the wallet; the range section stores the snapshot (`ProductionSnapshot`: remainder, last settled UTC, lifetime earnings); loading calls `ImportSnapshot`, which restarts the runtime clock.
 - `IPassiveIncomeSource` (implemented by `PlayerShootingRange`) is what `HudView` sums for the income line.
 
+## Offline production (Task 6.5)
+- `OfflineProductionCalculator` (pure maths), `RangeProduction.SettleOffline()` (applies it), `OfflineStartup.Run(production, commit)` (settle then commit through a save callback) and `OfflineAwardSession` (committed / acknowledged flags, `OfflineSummary` for the UI). All plain C#.
+- `GameSaveController.LoadGame` -> `ProcessOfflineProduction()` (once) -> `SaveNow()` as the commit; `SaveNow` marks the session committed on any later success. `ReloadLastSave` never calls it.
+- `OfflineWelcomeView` polls `GameSaveController.OfflineSession` and builds the panel on the HUD document; it only reads.
+- Offline cap and efficiency live in `RangeSettings` (from the config asset), so permanent upgrades can later change them without touching the engine.
+

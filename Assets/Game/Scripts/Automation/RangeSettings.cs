@@ -23,9 +23,16 @@ namespace InfinityForge.Automation
         public int MaxRobots { get; }
         public string DefaultTargetId { get; }
 
+        /// <summary>The longest absence that still produces offline (seconds). Default 12 h; permanent upgrades will raise it later.</summary>
+        public double OfflineCapSeconds { get; }
+
+        /// <summary>Share of the normal production rate earned offline (0 to 1). Default 100%.</summary>
+        public double OfflineEfficiency { get; }
+
         public RangeSettings(int requiredCharacterLevel, double unlockCost, int startingLanes, int startingRobots,
             double robotAccuracy, double additionalRobotBaseCost, double additionalLaneBaseCost,
-            double robotCostMultiplier, double laneCostMultiplier, int maxLanes, int maxRobots, string defaultTargetId)
+            double robotCostMultiplier, double laneCostMultiplier, int maxLanes, int maxRobots, string defaultTargetId,
+            double offlineCapHours = 12d, double offlineEfficiency = 1d)
         {
             RequiredCharacterLevel = Math.Max(1, requiredCharacterLevel);
             UnlockCost = NonNegative(unlockCost);
@@ -39,6 +46,8 @@ namespace InfinityForge.Automation
             RobotCostMultiplier = Math.Max(1d, double.IsNaN(robotCostMultiplier) ? 1d : robotCostMultiplier);
             LaneCostMultiplier = Math.Max(1d, double.IsNaN(laneCostMultiplier) ? 1d : laneCostMultiplier);
             DefaultTargetId = string.IsNullOrWhiteSpace(defaultTargetId) ? "paper" : defaultTargetId;
+            OfflineCapSeconds = NonNegative(offlineCapHours) * 3600d;
+            OfflineEfficiency = Math.Min(1d, Math.Max(0d, double.IsNaN(offlineEfficiency) ? 0d : offlineEfficiency));
         }
 
         /// <summary>The values agreed for Phase 6 (preliminary).</summary>

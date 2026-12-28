@@ -26,7 +26,11 @@ namespace InfinityForge.Saving
                     remainder = production.Remainder,
                     lastSettledUnixSeconds = production.LastSettledUnixSeconds
                 };
-                saved.statistics = new SavedRangeStatistics { lifetimeEarnings = production.LifetimeEarnings };
+                saved.statistics = new SavedRangeStatistics
+                {
+                    lifetimeEarnings = production.LifetimeEarnings,
+                    lifetimeOfflineEarnings = production.LifetimeOfflineEarnings
+                };
             }
             saved.laneIds.AddRange(state.LaneIds);
             saved.unlockedTargetIds.AddRange(state.UnlockedTargetIds);
@@ -50,7 +54,8 @@ namespace InfinityForge.Saving
             return new ProductionSnapshot(
                 saved.production != null ? saved.production.remainder : 0d,
                 saved.production != null ? saved.production.lastSettledUnixSeconds : 0L,
-                saved.statistics != null ? saved.statistics.lifetimeEarnings : 0d);
+                saved.statistics != null ? saved.statistics.lifetimeEarnings : 0d,
+                saved.statistics != null ? saved.statistics.lifetimeOfflineEarnings : 0d);
         }
 
         /// <summary>

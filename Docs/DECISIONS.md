@@ -136,5 +136,12 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - HUD shows "Passive income +x/s" only once the range is bought; it will later show the combined income of all automation facilities.
 - Lifetime shooting range earnings are tracked and saved; further statistics (per robot, offline, kills, total automation) come later.
 
+## Offline production (Task 6.5, director-approved 2026-12-27)
+- Default cap 12 h (configurable), efficiency 100% (configurable), same calculator and rate as online. Negative elapsed time pays nothing; locked facilities and unarmed robots earn nothing; Reload Last Save never pays offline income; fractional remainders are preserved.
+- Absences under 10 s still earn; only the welcome-back panel is skipped. The panel is small and dismissible, shows time away, production time after the cap, total earned, average rate, Shooting Range earnings and whether the cap was reached; it is skipped if nothing was earned; dismissing it never pays. It is built to list more facilities, resources, crafting and research summaries later.
+- Lifetime offline shooting range earnings are tracked and are part of (not added to) lifetime range earnings.
+- A payout is only final once a save containing wallet, remainder, statistics and timestamp succeeded; crashes, failed saves, repeated initialization, reloads and backup recovery cannot duplicate it.
+- Future (not built): permanent offline capacity upgrades (12 h default, then 24 h, 48 h, 72 h, 7 d, 14 d, 30 d). No prestige, ascension or resets with offline production.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

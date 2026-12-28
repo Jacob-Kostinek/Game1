@@ -30,7 +30,7 @@ namespace InfinityForge.Automation
             return reward / (hits / Accuracy / fireRate + respawn);
         }
 
-        private sealed class Rig
+        internal sealed class Rig
         {
             public double Now;
             public long Utc = 1700000000L;
@@ -43,12 +43,12 @@ namespace InfinityForge.Automation
             public readonly List<TargetDefinition> Targets = TargetDefinition.DefaultTargets();
             private int weaponCounter;
 
-            public Rig(bool unlocked = true, double startClock = 0d)
+            public Rig(bool unlocked = true, double startClock = 0d, RangeSettings settings = null)
             {
                 Now = startClock;
                 Purchases.SetBalance(1000000000d);
                 int ids = 0;
-                Facility = new ShootingRangeFacility(RangeSettings.Default(), () => "id" + (++ids));
+                Facility = new ShootingRangeFacility(settings ?? RangeSettings.Default(), () => "id" + (++ids));
                 if (unlocked)
                 {
                     Facility.TryUnlock(10, Purchases);

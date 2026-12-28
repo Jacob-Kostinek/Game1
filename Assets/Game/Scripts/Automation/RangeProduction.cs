@@ -115,15 +115,15 @@ namespace InfinityForge.Automation
         }
 
         /// <summary>Moves the whole-unit part of the pending income into the wallet. The fraction stays pending.</summary>
-        private void PayWholeUnits()
+        private double PayWholeUnits()
         {
             double whole = Math.Floor(pending + 1e-9);
-            if (whole >= 1d)
-            {
-                wallet.Add(whole);
-                Statistics.RecordEarnings(whole);
-                pending = Math.Max(0d, pending - whole);
-            }
+            if (whole < 1d) return 0d;
+
+            wallet.Add(whole);
+            Statistics.RecordEarnings(whole);
+            pending = Math.Max(0d, pending - whole);
+            return whole;
         }
 
         /// <summary>Call every frame. Accrues the elapsed time and pays out when a payout is due.</summary>
@@ -153,11 +153,49 @@ namespace InfinityForge.Automation
             lastSettledUnix = utcNow();
         }
 
+        /// <summary>
+        /// Pays the production earned while the game was not running. Call ONCE right after a game start has loaded the
+        /// save (never after "Reload Last Save"). Elapsed UTC time since the saved settle timestamp, limited by the
+        /// offline cap, is paid at the current rate (the same rate and calculator as online production).
+        /// The timestamp is always moved to "now", so calling this again pays nothing more. Nothing is earned without a
+        /// baseline timestamp, for a locked facility, robots without weapons, or negative elapsed time.
+        /// The caller must save right afterwards (see OfflineStartup): wallet, remainder, statistics and timestamp are
+        /// only durable together.
+        /// </summary>
+        public OfflineAward SettleOffline()
+        {
+            long now = utcNow();
+            long previous = lastSettledUnix;
+            lastSettledUnix = now; // also repairs a clock that was set back
+
+            if (!facility.IsUnlocked) return OfflineAward.None();
+
+            double cap = facility.Settings.OfflineCapSeconds;
+            OfflineResult result = OfflineProductionCalculator.Calculate(rate, previous, now, cap, facility.Settings.OfflineEfficiency);
+            if (!(result.Earned > 0d)) return OfflineAward.None();
+
+            pending += result.Earned;
+            double paid = PayWholeUnits();
+            Statistics.RecordOfflinePortion(paid); // part of the total recorded by PayWholeUnits: not counted twice
+
+            double average = result.ProducedSeconds > 0d ? result.Earned / result.ProducedSeconds : 0d;
+            return new OfflineAward(true, result.AwaySeconds, result.ProducedSeconds, cap, result.CapReached, paid, average);
+        }
+
+#if UNITY_EDITOR || DEBUG
+        /// <summary>DEVELOPER TOOL: settles now, then pretends the last settle was <paramref name="secondsAgo"/> ago.</summary>
+        public void DevRewindSettledTime(double secondsAgo)
+        {
+            Flush();
+            lastSettledUnix = utcNow() - (long)Math.Max(0d, secondsAgo);
+        }
+#endif
+
         /// <summary>Settles and returns what must be saved.</summary>
         public ProductionSnapshot ExportSnapshot()
         {
             Flush();
-            return new ProductionSnapshot(pending, lastSettledUnix, Statistics.LifetimeEarnings);
+            return new ProductionSnapshot(pending, lastSettledUnix, Statistics.LifetimeEarnings, Statistics.LifetimeOfflineEarnings);
         }
 
         /// <summary>
@@ -170,7 +208,7 @@ namespace InfinityForge.Automation
 
             pending = snapshot.Remainder;
             lastSettledUnix = snapshot.LastSettledUnixSeconds;
-            Statistics.Set(snapshot.LifetimeEarnings);
+            Statistics.Set(snapshot.LifetimeEarnings, snapshot.LifetimeOfflineEarnings);
 
             lastClock = clock();
             lastPayoutClock = lastClock;

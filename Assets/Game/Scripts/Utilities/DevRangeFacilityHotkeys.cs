@@ -3,6 +3,7 @@ using System.Text;
 using InfinityForge.Automation;
 using InfinityForge.Economy;
 using InfinityForge.Inventory;
+using InfinityForge.Saving;
 using InfinityForge.UI;
 using InfinityForge.Weapons;
 using UnityEngine;
@@ -21,6 +22,7 @@ namespace InfinityForge.Utilities
     ///   if every robot has one, it REPLACES the first robot's weapon (tests the swap, also with a full inventory).
     /// Ctrl+Shift+F9: return the first robot's weapon to the inventory.
     /// (Plain F9 still deletes the save, but only with no modifier keys held, so these never delete it.)
+    /// F11: simulate being away for 1 hour (Shift: 12 hours, Ctrl: 30 hours, which shows the offline cap) and pay offline production like a game start would.
     /// Put it on an object tagged "EditorOnly" so it is removed from builds.
     /// </summary>
     public class DevRangeFacilityHotkeys : MonoBehaviour
@@ -32,6 +34,8 @@ namespace InfinityForge.Utilities
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
+
+            if (keyboard.f11Key.wasPressedThisFrame) SimulateOffline(keyboard);
 
             bool f9 = keyboard.f9Key.wasPressedThisFrame;
             if (!f9 && !keyboard.f10Key.wasPressedThisFrame) return;
@@ -62,6 +66,25 @@ namespace InfinityForge.Utilities
             else if (shift) BuyNextStep();
 
             PrintState();
+        }
+
+        /// <summary>F11: pretend the game was closed for 1 hour. Shift+F11: 12 hours. Ctrl+F11: 30 hours (shows the cap).</summary>
+        private void SimulateOffline(Keyboard keyboard)
+        {
+            GameSaveController controller = FindAnyObjectByType<GameSaveController>();
+            if (controller == null)
+            {
+                Debug.LogWarning("Dev: no GameSaveController found.");
+                return;
+            }
+
+            bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+            bool ctrl = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed;
+            double hours = ctrl ? 30d : shift ? 12d : 1d;
+
+            SaveActionResult result = controller.DevSimulateOffline(hours);
+            if (result.Success) Debug.Log("Dev: " + result.Message);
+            else Debug.LogWarning("Dev: " + result.Message);
         }
 
         private void AssignNextWeapon()
