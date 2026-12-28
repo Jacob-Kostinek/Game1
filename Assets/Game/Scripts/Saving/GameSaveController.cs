@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using InfinityForge.Automation;
 using InfinityForge.Economy;
 using InfinityForge.Inventory;
 using InfinityForge.Progression;
@@ -45,7 +46,9 @@ namespace InfinityForge.Saving
         private PlayerCharacterLevel playerLevel;
         private PlayerInventory playerInventory;
         private PlayerEquipment playerEquipment;
+        private PlayerShootingRange shootingRange;
         private readonly List<SavedWeapon> preservedWeapons = new List<SavedWeapon>();
+        private SavedShootingRange preservedShootingRange; // kept when there is no facility component to load it into
         private float timer;
         private bool savingBlocked;
         private string blockedReason;
@@ -73,6 +76,7 @@ namespace InfinityForge.Saving
             playerLevel = GetComponent<PlayerCharacterLevel>(); // optional
             playerInventory = GetComponent<PlayerInventory>(); // optional
             playerEquipment = GetComponent<PlayerEquipment>(); // optional
+            shootingRange = GetComponent<PlayerShootingRange>(); // optional
 
             if (config == null)
             {
@@ -123,6 +127,7 @@ namespace InfinityForge.Saving
                     characterUpgradeLevels = new Dictionary<string, int>(upgrades.State.Levels)
                 };
                 CaptureWeapons(data);
+                CaptureShootingRange(data);
                 service.Save(data); // also verifies the written file before replacing the old save
 
                 LastSaveUnixSeconds = data.lastSavedUnixSeconds;
@@ -223,7 +228,17 @@ namespace InfinityForge.Saving
             {
                 case LoadStatus.Loaded:
                 case LoadStatus.LoadedFromBackup:
-                    Apply(result.Data);
+                    try
+                    {
+                        Apply(result.Data);
+                    }
+                    catch (Exception e)
+                    {
+                        // The save file itself is untouched. Do not save over it with a half-loaded game.
+                        Debug.LogError($"Loading the save failed part-way: {e}", this);
+                        Block("Loading your save failed part-way. Saving is switched off so your save file is not overwritten. Restart the game.");
+                        break;
+                    }
                     LastSaveUnixSeconds = result.Data.lastSavedUnixSeconds;
                     LastSaveVersion = result.Data.version;
                     StateChanged?.Invoke();
@@ -245,6 +260,8 @@ namespace InfinityForge.Saving
         private void ClearLiveState()
         {
             preservedWeapons.Clear();
+            preservedShootingRange = null;
+            if (shootingRange != null && shootingRange.Facility != null) shootingRange.Facility.Reset();
 
             if (WeaponsAvailable)
             {
@@ -262,12 +279,43 @@ namespace InfinityForge.Saving
             if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.SetTotalXp(data.totalXp);
 
             RestoreWeapons(data);
+            RestoreShootingRange(data);
 
             if (data.characterUpgradeLevels == null) return;
             foreach (KeyValuePair<string, int> entry in data.characterUpgradeLevels)
             {
                 upgrades.State.SetLevel(entry.Key, entry.Value); // unknown ids are kept so nothing is lost
             }
+        }
+
+        // ---- Shooting range facility (save version 3) ----
+
+        private bool RangeAvailable => shootingRange != null && shootingRange.Facility != null;
+
+        private void CaptureShootingRange(SaveData data)
+        {
+            // Without a facility component the saved section is written back unchanged, so nothing is lost.
+            data.shootingRange = RangeAvailable
+                ? ShootingRangeSaveMapper.ToSaved(shootingRange.Facility.ExportState())
+                : preservedShootingRange;
+        }
+
+        private void RestoreShootingRange(SaveData data)
+        {
+            if (!RangeAvailable)
+            {
+                preservedShootingRange = data.shootingRange;
+                return;
+            }
+
+            // Restoring never touches the wallet: the facility was already paid for when it was bought.
+            FacilityState state = ShootingRangeSaveMapper.FromSaved(data.shootingRange);
+            if (shootingRange.Facility.RestoreState(state, out string problem)) return;
+
+            Debug.LogError($"The shooting range data in the save could not be loaded: {problem}", this);
+            preservedShootingRange = data.shootingRange;
+            Block("The shooting range data in your save could not be loaded. Saving is switched off so your save file is not overwritten. Restart the game.");
+            throw new InvalidOperationException("Shooting range data could not be loaded: " + problem);
         }
 
         // ---- Weapons, equipment and locks (save version 2) ----

@@ -500,6 +500,7 @@ GameObject:
   - component: {fileID: 799102228}
   - component: {fileID: 799102230}
   - component: {fileID: 799102229}
+  - component: {fileID: 799102231}
   m_Layer: 0
   m_Name: Navigation
   m_TagString: Untagged
@@ -661,6 +662,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.SavePageView
   pageId: save
+--- !u!114 &799102231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 799102219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87c5f838a2eaa404d9873e979beba6ef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.PageAvailabilityHub
+  shootingRangePageId: shooting_range
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -826,6 +840,7 @@ GameObject:
   - component: {fileID: 998674295}
   - component: {fileID: 998674296}
   - component: {fileID: 998674297}
+  - component: {fileID: 998674298}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1081,6 +1096,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Inventory.PlayerWeaponTrading
   sellValues: {fileID: 11400000, guid: 4901d9146429b1240a078af7577a0ad3, type: 2}
+--- !u!114 &998674298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a84246c0d4450194d9f36f94570a19b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Automation.PlayerShootingRange
+  config: {fileID: 11400000, guid: a3bcb79cc1e83d140879341ad22015c5, type: 2}
 --- !u!1 &1131298177
 GameObject:
   m_ObjectHideFlags: 0
@@ -1145,6 +1173,7 @@ GameObject:
   - component: {fileID: 1185700344}
   - component: {fileID: 1185700345}
   - component: {fileID: 1185700346}
+  - component: {fileID: 1185700347}
   m_Layer: 0
   m_Name: DevTools
   m_TagString: Untagged
@@ -1258,6 +1287,18 @@ MonoBehaviour:
   - 0.75
   - 1
   benchmarkAccuracy: 0.75
+--- !u!114 &1185700347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1185700339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90af613ff46c4194893b13e01cba5606, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Utilities.DevRangeFacilityHotkeys
 --- !u!1 &1215125363
 GameObject:
   m_ObjectHideFlags: 0

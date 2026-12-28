@@ -111,5 +111,13 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - The visual range is optional and separate: visual bullets and destroyed targets never award money; the whole facility is manageable from the interface.
 - Out of scope for Phase 6: energy, maintenance fees, weapon durability, more robot tiers, robot mastery, mining, crafting, research.
 
+## Shooting range facility and ownership (Task 6.2, director-approved 2026-12-27)
+- Config: level 10, unlock 25,000, 1 starting lane, 1 starting robot, Basic Training Bot accuracy 60%, extra robot base 25,000, extra lane base 50,000, cost multiplier 1.5 per additional purchase (lane and robot scaling independent), initial max 10 lanes and 10 robots. Maxes are initial facility capacities, not permanent game-wide limits; all values configurable.
+- Armor: optional flat armor on targets; effective damage per hit = weapon damage - armor, minimum 1 for a valid weapon hit.
+- Ownership: each robot needs its own lane; empty lanes allowed; robots start without weapons and default to Paper; target unlocks are permanent and shared by the facility; robots pick any unlocked target independently; no duplicate facility or target purchases; failed purchases never deduct money or change state; lane and robot ids are stable and persist.
+- Navigation: the page shows the level requirement before level 10; from level 10 the purchase interface is reachable even when the player cannot afford 25,000; the facility stays locked until bought.
+- Saving: version 3; v2 saves migrate without losing progression and start with the range locked; loading never recharges; failed or invalid migrations never overwrite valid backups.
+- Dev tools (F10 family) exist only in the Editor and development builds.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

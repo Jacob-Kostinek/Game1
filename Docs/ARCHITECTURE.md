@@ -131,3 +131,11 @@ Everything else in this document is still planned.
 - Future mechanics extend the calculator in one place: reload (time added to the shot cycle), critical hits (expected damage per shot), weapon upgrades, robot bonuses and facility upgrades (through `ProductionModifiers`). Robot accuracy comes from the robot (Task 6.2); character training is never passed in.
 - Production is a rate (money per second). Runtime (6.4) and offline (6.5) will accumulate `MoneyOver(seconds)` and settle before any change that alters the rate.
 - Dev tools (`ProductionSelfTest`, `DevRangeHotkeys`) are compiled only in the Editor and development builds.
+
+## Shooting range facility and save v3 (Task 6.2)
+- `Automation/ShootingRangeFacility` (plain C#): all facility rules. Takes a `Wallet` per call, never holds one. `RangeResult` says why a request failed. `ExportState` / `RestoreState` use `FacilityState` (plain data); `Saving/ShootingRangeSaveMapper` converts it to `SavedShootingRange`.
+- `PlayerShootingRange` (MonoBehaviour on Player) wires facility, wallet, character level and `ShootingRangeConfig`. The page UI (6.6) will call its methods only.
+- `GameSaveController` captures/restores the range after the weapons; a restore failure blocks saving (never overwrite a save we could not read). Without the component, the saved section is preserved unchanged.
+- Page availability: `CompositePageAvailability` (per-page providers + data fallback) installed by `PageAvailabilityHub`; `ShootingRangeAvailability` gives the level lock.
+- `ProductionCalculator` takes target armor (min 1 damage per hit).
+

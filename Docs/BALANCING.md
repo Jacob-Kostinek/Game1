@@ -98,3 +98,9 @@ Findings with the preliminary values (60% accuracy, average rolls, money per hou
 - The director wants higher tiers NOT to be better for every weapon. See the options in the Task 6.1 report (retune rewards, or add a per-target hook such as armor later). No values were changed in 6.1.
 - Crossover rule for retuning: target A beats target B above an effective DPS of D* = (R_b H_a - R_a H_b) / (R_a S_b - R_b S_a) (R reward, H health, S respawn seconds, effective DPS = damage x fire rate x accuracy, ignoring whole-shot effects). A crossover only exists when the lower tier has the higher reward per health and the higher tier has the higher reward per respawn second.
 - Use F8 (equipped weapon) and Shift+F8 (benchmark) to see real numbers.
+
+## Shooting range facility and armor (Task 6.2, preliminary, director-approved)
+- Unlock level 10 / 25,000. Extra lane 50,000, extra robot 25,000, each x1.5 per additional purchase, independent scaling. Lane costs: 50,000, 75,000, 112,500, 168,750, 253,125, 379,688, 569,531, 854,297, 1,281,445. Robot costs: 25,000, 37,500, 56,250, 84,375, 126,563, 189,844, 284,766, 427,148, 640,723. Initial maximum 10 lanes / 10 robots. Basic Training Bot accuracy 60%.
+- Armor: Paper 0, Wooden 5, Steel 20. Without armor Steel was best for every weapon. With armor (60% accuracy): 6.5 dmg x 10/s -> Paper 0.600, Wooden 0.486, Steel 0.583 money/s (Paper best); 20 dmg x 4/s -> 0.615 / 1.488 / 0.237 (Wooden best); 100 dmg x 4/s -> 0.828 / 3.529 / 9.600 (Steel best).
+- Honest finding: armor varies the best target mainly for early weapons (item levels ~1-20). Damage grows x1.10 per item level, so Steel dominates again later, Paper is almost never best, and the minimum-1 damage rule can make Steel poor for weak weapons. To be rebalanced later (director aware).
+

@@ -25,6 +25,13 @@ namespace InfinityForge.Saving
                         version = 2;
                         break;
 
+                    case 2:
+                        // Version 3 only ADDS the shooting range section. A missing section means a locked facility,
+                        // so existing players keep all progression and start with the range locked.
+                        root["version"] = 3;
+                        version = 3;
+                        break;
+
                     default:
                         return false;
                 }

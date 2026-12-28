@@ -16,18 +16,21 @@ MonoBehaviour:
   - id: paper
     displayName: Paper Target
     health: 50
+    armor: 0
     reward: 2
     respawnSeconds: 2
     unlockCost: 0
   - id: wooden
     displayName: Wooden Target
     health: 250
+    armor: 5
     reward: 15
     respawnSeconds: 3
     unlockCost: 10000
   - id: steel
     displayName: Steel Target
     health: 1000
+    armor: 20
     reward: 100
     respawnSeconds: 5
     unlockCost: 50000

@@ -1,0 +1,24 @@
+using System.Collections.Generic;
+
+namespace InfinityForge.Automation
+{
+    /// <summary>The facility's saveable state as plain data (the save system converts it to and from the file format).</summary>
+    public sealed class FacilityState
+    {
+        public bool Unlocked;
+        public List<string> LaneIds = new List<string>();
+        public List<RobotState> Robots = new List<RobotState>();
+        public List<string> UnlockedTargetIds = new List<string>();
+
+        /// <summary>How many lanes / robots were bought beyond the starting ones. Drives the purchase cost.</summary>
+        public int AdditionalLanesPurchased;
+        public int AdditionalRobotsPurchased;
+    }
+
+    public sealed class RobotState
+    {
+        public string Id;
+        public string LaneId;
+        public string TargetId;
+    }
+}

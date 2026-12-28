@@ -8,7 +8,7 @@ namespace InfinityForge.Saving
     /// </summary>
     public class SaveData
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public int version = CurrentVersion;
 
@@ -39,5 +39,10 @@ namespace InfinityForge.Saving
         /// They are written back unchanged on every save so nothing is lost, and tried again on each load.
         /// </summary>
         public List<SavedWeapon> preservedWeapons = new List<SavedWeapon>();
+
+        // --- Added in version 3 ---
+
+        /// <summary>The shooting range facility. Null means the facility is locked (or the save is older than version 3).</summary>
+        public SavedShootingRange shootingRange;
     }
 }

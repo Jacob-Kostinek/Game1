@@ -40,6 +40,22 @@ namespace InfinityForge.Automation
             UnityEditor.EditorUtility.SetDirty(this);
             Debug.Log($"{name}: default targets added.", this);
         }
+
+        /// <summary>
+        /// Editor helper: copies the default ARMOR values onto existing targets with the same id
+        /// (targets created before armor existed have armor 0). Health, reward and costs are not changed.
+        /// </summary>
+        [ContextMenu("Apply Default Armor")]
+        private void ApplyDefaultArmor()
+        {
+            foreach (TargetDefinition fresh in TargetDefinition.DefaultTargets())
+            {
+                if (TryGet(fresh.id, out TargetDefinition existing)) existing.armor = fresh.armor;
+            }
+
+            UnityEditor.EditorUtility.SetDirty(this);
+            Debug.Log($"{name}: default armor applied.", this);
+        }
 #endif
 
         private void OnValidate()

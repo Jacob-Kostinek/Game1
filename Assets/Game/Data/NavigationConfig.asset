@@ -130,3 +130,16 @@ MonoBehaviour:
     lockedHint: 
     comingSoon: 0
     comingSoonText: 
+  - id: shooting_range
+    displayName: Shooting Range
+    category: 3
+    iconText: SR
+    shortcut: 0
+    alternateShortcut: 0
+    showsArena: 0
+    content: {fileID: 0}
+    combatBehavior: 0
+    startsLocked: 0
+    lockedHint: 
+    comingSoon: 0
+    comingSoonText: 

@@ -11,7 +11,12 @@ namespace InfinityForge.Automation
         public readonly bool IsValid;
         public readonly string InvalidReason;
 
+        /// <summary>Weapon damage per hit after modifiers, before the target's armor.</summary>
+        public readonly double DamageBeforeArmor;
+
+        /// <summary>Damage actually dealt per hit: damage minus armor, never below 1 (see ProductionCalculator).</summary>
         public readonly double EffectiveDamagePerShot;
+
         public readonly double EffectiveShotsPerSecond;
         public readonly double EffectiveAccuracy;
 
@@ -37,13 +42,14 @@ namespace InfinityForge.Automation
         public readonly double RewardPerKill;
         public readonly double MoneyPerSecond;
 
-        public ProductionResult(double effectiveDamage, double effectiveShotsPerSecond, double effectiveAccuracy,
-            double hitsToKill, double overkillDamage, double overkillFraction, double expectedShotsPerKill,
-            double secondsToKill, double respawnSeconds, double cycleSeconds, double killsPerSecond,
-            double rewardPerKill, double moneyPerSecond)
+        public ProductionResult(double damageBeforeArmor, double effectiveDamage, double effectiveShotsPerSecond,
+            double effectiveAccuracy, double hitsToKill, double overkillDamage, double overkillFraction,
+            double expectedShotsPerKill, double secondsToKill, double respawnSeconds, double cycleSeconds,
+            double killsPerSecond, double rewardPerKill, double moneyPerSecond)
         {
             IsValid = true;
             InvalidReason = null;
+            DamageBeforeArmor = damageBeforeArmor;
             EffectiveDamagePerShot = effectiveDamage;
             EffectiveShotsPerSecond = effectiveShotsPerSecond;
             EffectiveAccuracy = effectiveAccuracy;
@@ -63,6 +69,7 @@ namespace InfinityForge.Automation
         {
             IsValid = false;
             InvalidReason = reason;
+            DamageBeforeArmor = 0d;
             EffectiveDamagePerShot = 0d;
             EffectiveShotsPerSecond = 0d;
             EffectiveAccuracy = 0d;
@@ -79,6 +86,9 @@ namespace InfinityForge.Automation
         }
 
         public static ProductionResult Invalid(string reason) => new ProductionResult(reason);
+
+        /// <summary>Damage removed from each hit by the target's armor.</summary>
+        public double ArmorReductionPerHit => DamageBeforeArmor - EffectiveDamagePerShot;
 
         public double MoneyPerHour => MoneyPerSecond * 3600d;
 

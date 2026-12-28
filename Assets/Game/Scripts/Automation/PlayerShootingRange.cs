@@ -1,0 +1,75 @@
+using System;
+using InfinityForge.Economy;
+using InfinityForge.Progression;
+using UnityEngine;
+
+namespace InfinityForge.Automation
+{
+    /// <summary>
+    /// Scene wrapper that gives the player a shooting range facility. It connects the facility rules to the
+    /// wallet, the character level and the target catalog. The management page (Task 6.6) will use this.
+    /// Lives on the Player next to the wallet; it will move under the Bootstrap later.
+    /// </summary>
+    [RequireComponent(typeof(PlayerWallet))]
+    public class PlayerShootingRange : MonoBehaviour
+    {
+        [SerializeField] private ShootingRangeConfig config;
+
+        private PlayerWallet playerWallet;
+        private PlayerCharacterLevel playerLevel;
+
+        public ShootingRangeFacility Facility { get; private set; }
+        public ShootingRangeConfig Config => config;
+        public TargetCatalog Targets => config != null ? config.targetCatalog : null;
+
+        /// <summary>Raised when the facility changes.</summary>
+        public event Action Changed;
+
+        private void Awake()
+        {
+            playerWallet = GetComponent<PlayerWallet>();
+            playerLevel = GetComponent<PlayerCharacterLevel>(); // optional
+
+            RangeSettings settings;
+            if (config == null)
+            {
+                Debug.LogError("PlayerShootingRange: no Shooting Range Config assigned. Using the default values.", this);
+                settings = RangeSettings.Default();
+            }
+            else
+            {
+                settings = config.ToSettings();
+            }
+
+            Facility = new ShootingRangeFacility(settings);
+            Facility.Changed += OnFacilityChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (Facility != null) Facility.Changed -= OnFacilityChanged;
+        }
+
+        private void OnFacilityChanged() => Changed?.Invoke();
+
+        public int RequiredCharacterLevel => Facility.Settings.RequiredCharacterLevel;
+        public int CharacterLevel => playerLevel != null && playerLevel.Level != null ? playerLevel.Level.Level : 1;
+        public bool MeetsLevelRequirement => CharacterLevel >= RequiredCharacterLevel;
+
+        public RangeResult TryUnlockFacility() => Facility.TryUnlock(CharacterLevel, playerWallet.Wallet);
+        public RangeResult TryBuyLane() => Facility.TryBuyLane(playerWallet.Wallet);
+        public RangeResult TryBuyRobot() => Facility.TryBuyRobot(playerWallet.Wallet);
+
+        public RangeResult TryUnlockTarget(string targetId)
+            => Facility.TryUnlockTarget(FindTarget(targetId), playerWallet.Wallet);
+
+        public RangeResult TrySelectTarget(string robotId, string targetId)
+            => Facility.TrySelectTarget(robotId, FindTarget(targetId));
+
+        public TargetDefinition FindTarget(string targetId)
+        {
+            TargetCatalog catalog = Targets;
+            return catalog != null && catalog.TryGet(targetId, out TargetDefinition target) ? target : null;
+        }
+    }
+}

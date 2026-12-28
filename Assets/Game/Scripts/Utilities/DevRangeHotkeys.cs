@@ -50,7 +50,13 @@ namespace InfinityForge.Utilities
 
         private static void RunSelfTest()
         {
-            bool ok = ProductionSelfTest.Run(out string report);
+            Report(ProductionSelfTest.Run(out string production), production);
+            Report(ShootingRangeSelfTest.Run(out string facility), facility);
+            Report(InfinityForge.Saving.SaveMigrationSelfTest.Run(out string saving), saving);
+        }
+
+        private static void Report(bool ok, string report)
+        {
             if (ok) Debug.Log(report);
             else Debug.LogError(report);
         }
