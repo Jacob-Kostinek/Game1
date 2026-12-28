@@ -157,3 +157,6 @@ Everything else in this document is still planned.
 - `OfflineWelcomeView` polls `GameSaveController.OfflineSession` and builds the panel on the HUD document; it only reads.
 - Offline cap and efficiency live in `RangeSettings` (from the config asset), so permanent upgrades can later change them without touching the engine.
 
+## Shooting Range management page (Task 6.6)
+- `RangeProjection` (Automation, plain C#, read-only): `Income(weapon, accuracy, target)`, `Compare` (difference + optional percent), `AssignableWeapons`, `RankWeapons` (income order or `InventorySorter`), `EvaluateTargets` (best unlocked target), `Summarize` (overview counts from `RangeProduction.GetRobotMoneyPerSecond`), `PreviewBuyLane/Robot`.
+- `ShootingRangePageView` (UI): a page view on the PageHost object, `pageId = "shooting_range"`. Binds on first open. Subscribes to range, inventory, lock and equipment changes only while open and sets a dirty flag. Dirty = rebuild robot cards and the picker; otherwise only `UpdateLive` (numbers and button states) runs every 0.25 s. All actions go through `PlayerShootingRange`. Layout: `UI/UXML/ShootingRangePage.uxml`.

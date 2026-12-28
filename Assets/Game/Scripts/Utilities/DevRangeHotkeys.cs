@@ -56,6 +56,7 @@ namespace InfinityForge.Utilities
             Report(RobotWeaponSelfTest.Run(out string robots), robots);
             Report(RangeProductionSelfTest.Run(out string income), income);
             Report(OfflineProductionSelfTest.Run(out string offline), offline);
+            Report(RangeProjectionSelfTest.Run(out string projection), projection);
         }
 
         private static void Report(bool ok, string report)

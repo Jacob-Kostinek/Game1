@@ -780,3 +780,66 @@
     margin-bottom: 10px;
     white-space: normal;
 }
+
+/* ---- Shooting Range page ---- */
+
+.range-page {
+    padding-bottom: 20px;
+}
+
+.range-robot {
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    border-width: 1px;
+    border-left-width: 5px;
+    border-color: var(--color-border);
+    background-color: var(--color-card);
+}
+
+.range-robot--selected {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-dim);
+}
+
+.range-robot--idle {
+    border-left-color: var(--color-worse);
+}
+
+.range-robot__head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.range-robot__title {
+    font-size: var(--font-size-body);
+    -unity-font-style: bold;
+}
+
+.range-robot__buttons {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.range-robot__buttons .button {
+    margin-right: 8px;
+}
+
+.range-detail {
+    margin-top: 10px;
+}
+
+.range-row-best {
+    border-color: var(--color-better);
+}
+
+.range-tag {
+    color: var(--color-better);
+    font-size: var(--font-size-small);
+    -unity-font-style: bold;
+}
+
+.range-list-scroll {
+    max-height: 420px;
+}

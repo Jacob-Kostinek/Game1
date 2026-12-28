@@ -32,8 +32,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] 6.2 Facility and ownership (unlock, lanes, robots, armor, saving v3)
   - [x] 6.3 Robot weapon assignment
   - [x] 6.4 Passive income runtime
-  - [~] 6.5 Offline production — implemented, awaiting Editor test report
-  - [ ] 6.6 Range management page
+  - [x] 6.5 Offline production
+  - [~] 6.6 Range management page — implemented, awaiting Editor test report
   - [ ] 6.7 Facility upgrades
   - [ ] 6.8 Optional visual shooting range
 - [ ] Visual development milestone (after Phase 6): visual identity, graphical style, reusable UI theme, first polished arena, replace placeholders. Temporary interfaces stay simple until then.

@@ -134,10 +134,10 @@ MonoBehaviour:
     displayName: Shooting Range
     category: 3
     iconText: SR
-    shortcut: 0
+    shortcut: 21
     alternateShortcut: 0
     showsArena: 0
-    content: {fileID: 0}
+    content: {fileID: 9197481963319205126, guid: d5be9d6e2b9f9d24caba76625ede13a8, type: 3}
     combatBehavior: 0
     startsLocked: 0
     lockedHint: 

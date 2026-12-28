@@ -111,3 +111,5 @@ Findings with the preliminary values (60% accuracy, average rolls, money per hou
 ## Offline production (Task 6.5, preliminary, director-approved)
 - Cap 12 h (default), efficiency 100%, same rate as online. Example (10 damage, 4 shots/s, 60% accuracy, Paper, one robot): +0.49/s -> about 21,000 money for a full 12 h. Future capacity steps: 24 h, 48 h, 72 h, 7 d, 14 d, 30 d (permanent upgrades, not built).
 
+## Shooting Range page (Task 6.6)
+- No new balance values. The page only displays projections from the existing calculator (robot accuracy 60%, target armor).

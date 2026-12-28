@@ -143,5 +143,11 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - A payout is only final once a save containing wallet, remainder, statistics and timestamp succeeded; crashes, failed saves, repeated initialization, reloads and backup recovery cannot duplicate it.
 - Future (not built): permanent offline capacity upgrades (12 h default, then 24 h, 48 h, 72 h, 7 d, 14 d, 30 d). No prestige, ascension or resets with offline production.
 
+## Shooting Range management page (Task 6.6, director-approved 2026-12-27)
+- Shortcut G, Automation category, separate from the future Robots roster page. Arena combat pauses while open; passive production continues.
+- The page shows overview, purchases with reasons, robot cards, a weapon picker (default: projected income, highest first, with income change and percentage; zero current income handled without dividing by zero) and a manual target selector with the best unlocked target highlighted. No automatic changes.
+- All projections use the existing production calculator (robot accuracy and armor) and never modify production state. Rules stay in plain C# / `PlayerShootingRange`; the UI only presents.
+- Future (not built): automatic weapon assignment, automatic target optimization, bulk robot management and facility-wide optimization will be permanent progression / research unlocks.
+
 ## Tooling notes
 - Windows Build Support (Mono) is not listed as a module for 6000.7.0f1. Confirmed 2026-12-26: a standard Windows build succeeds and runs without installing any module (Mono is built in). CoreCLR (experimental) is not used. IL2CPP can be added later for release if wanted.

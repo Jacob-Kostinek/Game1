@@ -81,7 +81,7 @@ namespace InfinityForge.UI
             new PageDefinition { id = "combat", displayName = "Combat", category = NavigationCategory.Gameplay, iconText = "CB", showsArena = true },
             new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "IN", shortcut = Key.I },
             new PageDefinition { id = "character", displayName = "Character", category = NavigationCategory.Character, iconText = "CH", shortcut = Key.C, alternateShortcut = Key.B },
-            new PageDefinition { id = "shooting_range", displayName = "Shooting Range", category = NavigationCategory.Automation, iconText = "SR" },
+            new PageDefinition { id = "shooting_range", displayName = "Shooting Range", category = NavigationCategory.Automation, iconText = "SR", shortcut = Key.G },
             new PageDefinition { id = "marketplace", displayName = "Marketplace", category = NavigationCategory.Economy, iconText = "MK", comingSoon = true,
                 comingSoonText = "Buy and sell gear with other traders." },
             new PageDefinition { id = "research", displayName = "Research", category = NavigationCategory.Automation, iconText = "RS", comingSoon = true,
@@ -117,6 +117,8 @@ namespace InfinityForge.UI
                     pages.Add(fresh);
                     continue;
                 }
+
+                if (fresh.id == "shooting_range" && existing.shortcut == Key.None) existing.shortcut = fresh.shortcut;
 
                 if (fresh.comingSoon)
                 {

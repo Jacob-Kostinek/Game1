@@ -1,0 +1,43 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:ScrollView name="range-scroll" class="character-scroll">
+        <ui:VisualElement class="range-page">
+            <ui:Label name="range-status" class="status" text=" " />
+
+            <ui:VisualElement name="locked-card" class="card">
+                <ui:Label class="card-title card-title--small" text="Shooting Range" />
+                <ui:Label name="locked-text" class="text text--muted training-note" text="" />
+                <ui:Button name="unlock-button" class="button button--primary" text="Buy Shooting Range" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="facility-root">
+                <ui:VisualElement class="card">
+                    <ui:Label class="card-title card-title--small" text="Facility overview" />
+                    <ui:VisualElement name="row-income" class="stat-line"><ui:Label class="stat-line__label" text="Passive income" /><ui:Label class="stat-line__value text--money" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-hourly" class="stat-line"><ui:Label class="stat-line__label" text="Estimated per hour" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-lifetime" class="stat-line"><ui:Label class="stat-line__label" text="Lifetime range earnings" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-offline" class="stat-line"><ui:Label class="stat-line__label" text="Lifetime offline earnings" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-lanes" class="stat-line"><ui:Label class="stat-line__label" text="Lanes" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-robots" class="stat-line"><ui:Label class="stat-line__label" text="Robots" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-producing" class="stat-line"><ui:Label class="stat-line__label" text="Producing robots" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-noweapon" class="stat-line"><ui:Label class="stat-line__label" text="Robots without a weapon" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                    <ui:VisualElement name="row-empty" class="stat-line"><ui:Label class="stat-line__label" text="Empty lanes (no robot)" /><ui:Label class="stat-line__value" text="" /></ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="card">
+                    <ui:Label class="card-title card-title--small" text="Expand" />
+                    <ui:VisualElement class="button-row">
+                        <ui:Button name="buy-lane-button" class="button button--half" text="Buy Lane" />
+                        <ui:Button name="buy-robot-button" class="button button--half" text="Buy Robot" />
+                    </ui:VisualElement>
+                    <ui:Label name="lane-note" class="text text--small text--muted" text="" />
+                    <ui:Label name="robot-note" class="text text--small text--muted" text="" />
+                </ui:VisualElement>
+
+                <ui:Label class="section-title" text="Robots" />
+                <ui:VisualElement name="robots-container" />
+
+                <ui:VisualElement name="detail-root" class="card range-detail" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>
