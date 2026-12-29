@@ -1,5 +1,8 @@
 # Current Task
 
+## Update 2026-12-29 (V2.7 closed)
+V2.7 closed by the director. V2 Technical Foundation is complete. Waiting for the V3 direction; nothing in V3 has been started.
+
 ## Update 2026-12-29 (V2.7)
 V2.6 reviewed by the director ("looking good overall"). Fixed the damage number delay and implemented the whole V2.7 Performance Validation and Technical Closeout in one pass (tools only; nothing compiled, run or measured). Next: director compiles, runs the suites (Docs/V2_7_TESTS.md), reports results. V3 does not start until V2.7 results are reviewed.
 

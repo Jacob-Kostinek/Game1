@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 - V2.7 closed
+- Director reviewed V2.7 ("looks good"); V2.6 and the damage number timing fix confirmed good. Compile fixes: `BenchmarkReport` static field (UAL0010/0013), `PresentationLibrary` moved into its own file with the existing asset re-pointed (missing-script warning), `stats p99` rounding, and the V2.5 `aimed mode points at the chest point` self-test assumption (aim point is 10.0045 m away, not 10 m). The remaining Console warning is the expected presentation self-test listener exception.
+- Benchmark results are not recorded in the docs yet; run the suites whenever hardware numbers are wanted (Docs/V2_7_TESTS.md).
+
 ## 2026-12-29 - V2.7 Performance Validation and Technical Closeout (implemented in one pass; NOT compiled or run in Unity; nothing measured)
 - Damage number timing fix (V2.6 feedback): the first hit is shown in the same frame (all modes); Combined/Minimal now update the existing number within a configurable window (`PresentationLibrary.damageTiming`, defaults 0.2 s / 0.5 s) instead of holding hits back; positioned on creation (no top-left flash); overlay created at scene start. `DamageAggregator` replaced by `DamageCombiner`; self-test updated; diagnostics show merged/skipped.
 - New `Scripts/Benchmarks/` (dev only): Arena benchmark tool (Insert panel), scenarios/suites, JSON + markdown + CSV reports in the git-ignored `Benchmarks/Results/`, automatic like-for-like comparison, cleanup/scene-reload check, `RegressionSuite` (all self-tests; used by Ctrl+F8), `BenchmarkSelfTest`. `ReleaseFrameLogger` (all builds, inert unless `-ifFrameLog`). Editor menu `Tools > Infinity Forge > Benchmarks`.

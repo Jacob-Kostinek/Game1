@@ -909,6 +909,20 @@
     -unity-font-style: bold;
 }
 
+.settings-row__control {
+    min-width: 320px;
+    max-width: 380px;
+    flex-shrink: 0;
+    margin-left: var(--space-m);
+    font-size: var(--font-size-small);
+}
+
+.settings-reset {
+    margin-top: var(--space-m);
+    align-self: flex-start;
+    font-size: var(--font-size-small);
+}
+
 .settings-note {
     margin-top: 6px;
     color: var(--color-text-muted);
