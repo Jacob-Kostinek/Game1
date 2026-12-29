@@ -46,3 +46,16 @@ V2.1 approved. V2.4 Camera Adoption is implemented and awaits compile + the dire
 ## Update 2026-12-28 (V2.5)
 V2.4 approved. V2.5 implemented, awaiting compile + self-test + play test and the director's flat-vs-aimed / chest height decision (Docs/V2_5_AIMING_COLLISION.md). Next after approval: V2.2 Asset Pipeline (needs the Blender version).
 
+
+## Update 2026-12-28 (V2.2 proposal)
+V2.5 defaults recorded. Director confirmed Blender 5.3.1. Detailed V2.2 proposal written (Docs/V2_2_PROPOSAL.md); nothing implemented. Waiting for approval.
+
+
+
+## Update 2026-12-28 (V2.2)
+**V2.2 Asset Pipeline is IMPLEMENTED in one pass (director-approved), not yet compiled or run.** Next: the director compiles, runs the smoke test, generates the kit, tests the AssetPreview scene (Docs/V2_2_ASSET_PIPELINE_TESTS.md), then we review the whole milestone together before V2.3. V2.3, V2.6, V2.7 not started. V2.5 obstacle/accuracy/performance tests ride on this scene and stay UNVERIFIED.
+
+
+## Update 2026-12-29 (V2.2 close-out)
+Director verified: smoke test passes, kit generates/imports, prefabs work and look good, player cannot walk through obstacles, ordinary bullets stop at blocking obstacles. Enemies walking through obstacles is the known deferred limitation (future navigation with exceptions for flying/teleporting/phasing/obstacle-destroying enemies). Remaining before closing V2.2: the AssetPreview close-out checklist (low obstacle, doorway, cover, regeneration without breaking references, save protection, Git/LFS) in Docs/V2_2_ASSET_PIPELINE_TESTS.md. Performance and formal aim-accuracy tests are deferred to V2.7. Next: V2.3 Production Player and Swarmer Models after V2.2 is closed.
+Working agreement (2026-12-29): approved milestones are implemented in ONE development pass without separate approval of internal subtasks, unless a significant technical blocker or design decision needs the director.

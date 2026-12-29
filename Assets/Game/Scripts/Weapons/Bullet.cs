@@ -16,6 +16,9 @@ namespace InfinityForge.Weapons
     {
         [SerializeField] private float radius = 0.12f;
 
+        /// <summary>Sweep radius of this projectile (read-only; used by diagnostic tools).</summary>
+        public float Radius => radius;
+
         private static readonly List<ProjectileHit> hitBuffer = new List<ProjectileHit>(16);
 
         private Vector3 direction;

@@ -113,6 +113,13 @@ namespace InfinityForge.Saving
 
         private void OnApplicationQuit() => SaveNow();
 
+#if UNITY_EDITOR || DEBUG
+        /// <summary>Dev scenes (AssetPreview) call this so a test scene can never write over the real save. Development only.</summary>
+        public void BlockSavingForThisSession(string reason) { devSessionLock = true; Block(reason); }
+
+        [System.NonSerialized] private bool devSessionLock; // also stops the dev "delete save" command (see DeleteSaveAndSuppress)
+#endif
+
         private void Block(string reason)
         {
             savingBlocked = true;
@@ -212,6 +219,9 @@ namespace InfinityForge.Saving
         public SaveActionResult DeleteSaveAndSuppress()
         {
             if (service == null) return SaveActionResult.Fail("Saving is not set up.");
+#if UNITY_EDITOR || DEBUG
+            if (devSessionLock) return SaveActionResult.Fail("Deleting the save is disabled in this test scene (AssetPreview) so your real save cannot be touched.");
+#endif
 
             try
             {

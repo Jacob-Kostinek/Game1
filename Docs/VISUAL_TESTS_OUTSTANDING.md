@@ -61,3 +61,27 @@ Nothing below is marked verified. Status as of 2026-12-27 (end of V1.3 review).
 
 ## Director's qualitative feedback after V1.4 closeout (2026-12-28)
 Manual testing of the Camera Lab closeout: everything appeared to work well; satisfied with the camera experience, functionality and appearance; Chest aiming preferred over Collider aiming. This is an impression only. **Not verified / not reviewed:** guided test reports, aim accuracy measurements, projectile-collision edge cases, performance baselines, resolution/aspect tests, ground ring subtlety measurements. These remain required technical validation when the systems are adopted into production. The guided test (M) remains available in the lab and uses Collider mode; Chest-mode checks are done with the free lab tools (G, T, F11).
+
+
+## V2.5 tests (2026-12-28; none run, all UNVERIFIED)
+- [ ] Projectile collision self-test passes (15 checks) in Play Mode.
+- [ ] Obstacle collision in production: bullets stop at walls/props, enemies behind cover protected, shooting through openings, groups, while moving and zooming (needs the V2.2 kit + preview scene; the Arena Cube has no collider).
+- [ ] Formal aim accuracy measurements at C1 (zoom extremes, screen edges, moving).
+- [ ] Projectile performance (60+ enemies, SMG, high fire rates): frame time of the per-bullet overlap + sphere cast.
+- [ ] Aimed path vs flat path with muzzle heights 1.3 / 0.7 (experimental, optional).
+
+
+
+## V2.2 tests (2026-12-28; none run, all UNVERIFIED) - full list in Docs/V2_2_ASSET_PIPELINE_TESTS.md
+- [ ] Unity compile of the pipeline, importer, validator, preview scene code.
+- [ ] Blender 5.3.1 smoke test (scale, orientation, handedness, winding) and the gated generation.
+- [ ] Kit generation, prefabs, validation report, protection of edited .blend/prefabs, failure rollback.
+- [ ] AssetPreview scene: obstacle collision (also closes the V2.5 obstacle test), low-wall pass-through, doorway, player collision, shot-line agreement, reset, release-build exclusion.
+- [ ] Visual review of the kit (silhouette, scale, moss, flat shading) in the Arena lighting.
+
+
+## Status update 2026-12-29 (director-verified vs outstanding)
+VERIFIED: V2.2 Unity compile, Blender 5.3.1 smoke test (after two fixes), kit generation/import, prefabs, kit appearance, player collision with obstacles, ordinary bullets stopped by blocking obstacles (basic case).
+OUTSTANDING for closing V2.2: low-obstacle clearance, doorway shooting, enemies behind cover, regeneration keeping references, preview-scene save protection, reset, release-build exclusion, Git/LFS check (see V2_2_ASSET_PIPELINE_TESTS.md).
+DEFERRED to V2.7 Production Baseline (stay UNVERIFIED): projectile performance under load, formal aim-accuracy measurements at C1, weaker-hardware validation, aimed-path vs flat-path experiments.
+DEFERRED to a future gameplay milestone: enemy navigation around obstacles.

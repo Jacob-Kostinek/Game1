@@ -143,3 +143,16 @@ crashlytics-build.properties
 # Style Lab generated captures and contact sheets (Task V1.1). Baseline reports in StyleLab/Baselines ARE committed.
 /StyleLab/Captures/
 /StyleLab/Contact/
+
+# Asset pipeline (V2.2): Blender backups/autosaves anywhere, logs, local Blender path, staging, throwaway smoke output
+*.blend1
+*.blend2
+*.blend@
+/Logs/
+/SourceAssets/blender_path.local.txt
+/SourceAssets/_staging/
+/SourceAssets/Blender/blend/_backup/
+__pycache__/
+/Assets/Game/Models/Generated/_Smoke/
+/Assets/Game/Models/Generated/_Smoke.meta
+/SourceAssets/Blender/blend/_Smoke/

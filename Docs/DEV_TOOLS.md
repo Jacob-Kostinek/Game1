@@ -21,3 +21,7 @@
 
 ## Removed in V2.0
 - `Scripts/Weapons/WeaponConfig.cs` (+ .meta): the old prototype pistol data class. Nothing in code, scenes, prefabs or assets referenced it (no script GUID matches), weapons have come from `WeaponDefinition` assets since Task 4.3. The other listed scripts (`DebugUpgradeShop`, `DebugInventoryPanel`, `UiTheme`, `DebugHealthLabel`, `DebugRespawnLabel`, `DebugMoneyLabel`, `DebugLevelLabel`) were already gone from the project; nothing referenced them.
+
+
+## AssetPreview (V2.2)
+Dev scene `Scenes/Dev/AssetPreview.unity` + `AssetPreviewController` (compiled only under `UNITY_EDITOR || DEBUG`, lives under a `DevTools` object, scene blocked from release builds by ReleaseBuildGuard). Saving is blocked while it runs. Keys and panel: Docs/ASSET_PIPELINE.md.

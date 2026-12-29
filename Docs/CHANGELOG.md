@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-29 - V2.2 testing fixes and director results
+- Console warnings fixed (deprecated `FindObjectsSortMode` in `AssetPreviewController`/`AssetPreviewBuilder`; `[NoAutoStaticsCleanup]` on `EnvMaterialLibrary`).
+- Smoke test found and fixed: FBX export rotated 180 degrees about Y (`pipeline_config.json` `axis_forward` `-Z` -> `Z`); the smoke winding check now uses signed volume (the old bounds-centre test was wrong for non-convex shapes). Diagnosis text for 180-degree rotation added.
+- Save safety: `GameSaveController.BlockSavingForThisSession` now also disables the dev delete-save command (`DeleteSaveAndSuppress`), and `AssetPreviewController` blocks saving in `Awake`. Dev-only (`UNITY_EDITOR || DEBUG`); normal game behaviour unchanged.
+- `.gitignore`: `SourceAssets/Blender/blend/_Smoke/` ignored.
+- Director verified: smoke test, kit generation/import, prefabs, appearance, player collision, ordinary-bullet blocking. Enemies walking through obstacles confirmed as known deferred limitation. Docs updated; close-out checklist in `V2_2_ASSET_PIPELINE_TESTS.md`.
+
+## 2026-12-28 - V2.2 Asset Pipeline (implemented in one pass; NOT compiled in Unity, NOT run in Blender)
+- **Blender side** (`SourceAssets/`): `Blender/lib/if_geo.py` (pure-Python geometry), `if_pipeline.py` (staging, validation, sidecars, catalog, protection of edited `.blend`, rollback, smoke gate), `if_bpy.py` (only `bpy` adapter), `kit_env.py` (10 environmental assets), `scripts/smoke_test.py`, `scripts/env_kit.py`, `pipeline_config.json`, `tests/run_tests.py` (fake-adapter tests, passing in plain Python), PowerShell `generate.ps1`, `smoke_test.ps1`, `blender_common.ps1`, `README.md`.
+- **Unity editor tools** (`Scripts/Editor/AssetPipeline/`): `PipelineCore` (paths, Blender resolver, runner, sidecar models), `GeneratedAssetImporter` (enforced import settings), `EnvMaterialLibrary` (`IF_Env_*`), `KitPrefabBuilder`, `AssetValidator`, `AssetPipelineActions`, menu + window `Tools > Infinity Forge > Assets > Pipeline`, `AssetPreviewBuilder`.
+- **Runtime/dev code:** `Environment/GeneratedAssetInfo.cs` (metadata component, namespace `InfinityForge.EnvironmentKit`), `Environment/Dev/AssetPreviewController.cs` (dev only). Small non-behavioural API additions: `WeaponController.GetShotPreview/MuzzleHeight/MuzzleDistance` (Fire now uses GetShotPreview, same maths), `Bullet.Radius`, `GameSaveController.BlockSavingForThisSession` (dev guard).
+- Docs: `ASSET_STANDARDS.md`, `ASSET_PIPELINE.md`, `V2_2_ASSET_PIPELINE_TESTS.md`; `.gitignore` additions; ROADMAP item "Enemy navigation around environmental obstacles".
+- No gameplay, economy, progression, automation, inventory, equipment, save format, production UI, camera, audio or balance change. V2.3 not started.
+
+## 2026-12-28 - V2.2 proposal and V2.5 decisions (docs only)
+- Recorded the director's V2.5 defaults and the correction that the Arena Cube has no collider; added V2.5 outstanding tests. New `V2_2_PROPOSAL.md`. No code change.
+
 ## 2026-12-28 - V2.5 Chest Aiming and Projectile Collision (implemented, not built or tested in Unity)
 - `PlayerController`: aim plane = ground + Chest Height (default 1.0); new `AimPoint`, `GroundY`, `ChestHeight`.
 - `WeaponController`: `Bullet Path` (Flat At Muzzle Height default / Aimed At Chest Point), `Muzzle Height`, `Min Aimed Distance`, pure `ComputeDirection`. Dev key F9 toggles the path (DevRangeHotkeys).

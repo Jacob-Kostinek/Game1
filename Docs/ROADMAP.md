@@ -49,8 +49,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
     - [x] V2.0 Housekeeping (approved by the director 2026-12-28; see Docs/DEV_TOOLS.md)
     - [x] V2.1 Production Visual Foundation (approved 2026-12-28; see Docs/V2_1_VISUAL_FOUNDATION.md)
     - [x] V2.4 Camera Adoption (approved 2026-12-28; see Docs/V2_4_CAMERA_ADOPTION.md)
-    - [~] V2.5 Chest Aiming and Projectile Collision (IMPLEMENTED 2026-12-28, awaiting compile + test + the flat-vs-aimed decision; see Docs/V2_5_AIMING_COLLISION.md)
-    - [ ] V2.2 Asset Pipeline (needs Blender version)
+    - [~] V2.5 Chest Aiming and Projectile Collision (IMPLEMENTED + compiled; defaults decided 2026-12-28: chest 1.0 m, Flat At Muzzle Height; obstacle collision, accuracy and performance tests OUTSTANDING, to be done with the V2.2 kit; see Docs/V2_5_AIMING_COLLISION.md)
+    - [~] V2.2 Asset Pipeline (smoke test, kit generation, prefabs, collision of player and ordinary bullets VERIFIED by the director 2026-12-29; close-out preview tests remaining, see Docs/V2_2_ASSET_PIPELINE_TESTS.md; originally APPROVED 2026-12-28 and IMPLEMENTED; NOT yet compiled in Unity, NOT run in Blender; entire milestone to be tested together before V2.3; see Docs/ASSET_PIPELINE.md, ASSET_STANDARDS.md, V2_2_ASSET_PIPELINE_TESTS.md)
     - [ ] V2.3 First Asset Slice (Player + Swarmer)
     - [ ] V2.6 Presentation Services
     - [ ] V2.7 Production Baseline
@@ -70,6 +70,7 @@ Basic inventory, a few weapons, loot drops, one automated robot, passive income,
 
 
 ## Camera and combat follow-up tasks (updated 2026-12-28; none started, each needs its own approval)
+- Enemy navigation around environmental obstacles (director-confirmed 2026-12-29 as a future gameplay improvement, NOT in V2.2): enemies should navigate intelligently around obstacles, with exceptions for enemy types designed to fly, teleport, phase through objects or destroy obstacles (per-enemy movement capability). Today enemies walk in straight lines through walls. The asset standards already record blocksMovement/height/footprint per asset so a navigation layer can use them.
 - Production camera adoption: C1 Tactical + wheel zoom 0.75x-1.5x + ground ring (= V2.4).
 - Chest aiming adoption in production (= V2.5; compare flat vs aimed projectiles first; chest height) with the validation tests in CAMERA_DIRECTION.md.
 - Production projectile collision: first valid enemy or blocking obstacle, extensible for future weapon mechanics (not implemented).

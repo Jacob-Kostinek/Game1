@@ -1,6 +1,13 @@
 # V2.5 Chest Aiming and Projectile Collision
 
-Status: IMPLEMENTED 2026-12-28, not compiled or run by Claude. Needs the director's compile, self-test run and play test.
+Status: IMPLEMENTED 2026-12-28 and compiled by the director; production defaults DECIDED 2026-12-28 (below). Obstacle collision, formal accuracy measurements and projectile performance are NOT verified.
+
+## Director's decisions (2026-12-28)
+- Chest-plane aiming, chest height **1.0 m**.
+- Production bullet path **Flat At Muzzle Height**; muzzle height stays configurable; the **Aimed At Chest Point** path is preserved for future experimentation (F9 / Inspector).
+- Ordinary projectiles stop at the first valid enemy or blocking obstacle.
+- **Correction (Claude):** the Arena "Cube" has no collider (Transform + MeshFilter + MeshRenderer only), so the V2.5 test item "bullets stop at the Cube" could not work; there is no blocking obstacle in the production Arena. Obstacle collision will be tested with the V2.2 environmental kit in the asset preview scene.
+- Design note for assets: with flat bullets at 1.0 m, blockers must be clearly taller than 1.0 m + bullet radius (short wall 1.25 m); anything lower does not stop chest-height bullets.
 
 ## Aiming
 - The cursor ray is cast onto the **chest plane**: ground height + `Chest Height` (PlayerController, default 1.0 m; the old code used the player's centre, also 1.0 m, so aim feels the same).
@@ -33,3 +40,7 @@ Play checklist: see the final report. Formal accuracy/performance measurements r
 - Per bullet per frame: one overlap check + one sphere cast against all colliders (60 enemies + bullets): cost unmeasured; pooling and layer masks come with V2.6/V2.7.
 - Concave mesh colliders are supported for casts but not for the exact start-overlap contact point (uses the start point).
 - Aim assist and reticle remain deferred.
+
+
+## Update 2026-12-29
+Director confirmed with the V2.2 kit: ordinary bullets do not pass through blocking obstacles (basic case VERIFIED). Still UNVERIFIED: low-obstacle pass-over, doorway edge cases, groups, shooting while moving/zooming, formal accuracy and projectile performance (performance and accuracy deferred to V2.7).

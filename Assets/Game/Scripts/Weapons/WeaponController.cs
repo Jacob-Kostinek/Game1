@@ -78,14 +78,25 @@ namespace InfinityForge.Weapons
 
         private void Fire(Bullet bulletPrefab, WeaponStats stats)
         {
-            Vector3 flat = player.AimDirection;
-            Vector3 origin = new Vector3(transform.position.x, player.GroundY + muzzleHeight, transform.position.z);
-            Vector3 position = origin + flat * muzzleDistance;
-            Vector3 direction = ComputeDirection(position, player.AimPoint, flat, bulletPath, minAimedDistance);
+            GetShotPreview(out Vector3 origin, out Vector3 position, out Vector3 direction);
 
             Bullet bullet = Instantiate(bulletPrefab, position, Quaternion.LookRotation(direction));
             bullet.Launch(direction, stats.BulletSpeed, stats.Damage, stats.Range, transform, origin);
         }
+
+        /// <summary>Where and in which direction a shot fired right now would go: <paramref name="origin"/> = the sweep origin
+        /// (player centre at muzzle height), <paramref name="muzzle"/> = where the bullet appears, <paramref name="direction"/> = its
+        /// travel direction. Read-only; Fire uses exactly this, so diagnostic tools (AssetPreview shot lines) always show the real rule.</summary>
+        public void GetShotPreview(out Vector3 origin, out Vector3 muzzle, out Vector3 direction)
+        {
+            Vector3 flat = player.AimDirection;
+            origin = new Vector3(transform.position.x, player.GroundY + muzzleHeight, transform.position.z);
+            muzzle = origin + flat * muzzleDistance;
+            direction = ComputeDirection(muzzle, player.AimPoint, flat, bulletPath, minAimedDistance);
+        }
+
+        public float MuzzleHeight => muzzleHeight;
+        public float MuzzleDistance => muzzleDistance;
 
         /// <summary>Direction of a new bullet. Flat = the horizontal aim direction. Aimed = from the muzzle toward the chest-plane
         /// aim point (flat fallback when that point is too close or behind the muzzle). Pure function, covered by the self-test.</summary>

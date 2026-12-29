@@ -239,3 +239,10 @@ Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs
 ## Aiming and projectiles (V2.5)
 - `PlayerController.Aim` -> chest-plane `AimPoint` + flat `AimDirection`. `WeaponController.Fire` -> origin (ground + muzzle height), direction via `ComputeDirection`, `Bullet.Launch(..., spawnSweepFrom)`. `Bullet.Update` -> `ProjectileHitQuery.Query` (sorted hits) -> first valid hit.
 
+
+
+## Asset pipeline (V2.2)
+- `SourceAssets/Blender/` (outside Assets): `lib/if_geo.py` pure geometry, `lib/if_pipeline.py` pipeline core, `lib/if_bpy.py` the only bpy code, `lib/kit_env.py` asset definitions, `scripts/` entry points, `pipeline_config.json`. Output: `.blend` in `SourceAssets/Blender/blend/`, FBX + `.asset.json` sidecar in `Assets/Game/Models/Generated/`.
+- Unity: `Scripts/Editor/AssetPipeline/` (runner, importer, materials, prefab builder, validator, window, preview builder). Runtime: `InfinityForge.EnvironmentKit.GeneratedAssetInfo` (metadata only). Dev: `AssetPreviewController` (`UNITY_EDITOR || DEBUG`, object under `DevTools`).
+- Read-only production hooks for tools: `WeaponController.GetShotPreview`, `Bullet.Radius`; dev guard `GameSaveController.BlockSavingForThisSession`.
+- Details: Docs/ASSET_PIPELINE.md and Docs/ASSET_STANDARDS.md.
