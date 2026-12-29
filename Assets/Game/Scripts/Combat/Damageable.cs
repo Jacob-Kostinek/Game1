@@ -1,3 +1,4 @@
+using InfinityForge.Presentation;
 using UnityEngine;
 
 namespace InfinityForge.Combat
@@ -45,12 +46,18 @@ namespace InfinityForge.Combat
         {
             if (Health.IsDead) return;
 
+            double before = Health.Current;
             Health.ApplyDamage(amount);
+            double applied = before - Health.Current;   // what was really applied (limited by remaining health)
 
             if (logDamage)
             {
                 Debug.Log($"{name} took {amount:0.##} damage. Health: {Health.Current:0.##}/{Health.Max:0.##}", this);
             }
+
+            // Presentation hook (V2.6): one-way notification, never read back. There are no critical hits in the combat system yet.
+            if (applied > 0d)
+                PresentationEvents.RaiseDamage(new DamageEvent { target = this, amount = applied, critical = false, killed = Health.IsDead, position = transform.position });
         }
 
         private void EnsureHealth()

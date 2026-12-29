@@ -88,3 +88,6 @@ DEFERRED to a future gameplay milestone: enemy navigation around obstacles.
 
 ## V2.3 (2026-12-29) - all UNVERIFIED until the director reports
 Smoke test schema 2, character generation/import, pivots, prefabs, adoption, silhouette readability at 1280x720/1920x1080, group readability, animation, no gameplay change. Frame time and many-enemy cost are deferred to V2.7.
+
+## V2.6 (2026-12-29) - all UNVERIFIED until the director reports
+Compile; self-test; weapon effects per weapon; impacts (enemy, obstacle, ground via showcase/Aimed mode); death; damage numbers in all modes and with large values; loot per rarity (Ctrl+F12 and real drops); every Settings control; persistence across sessions; reset; reduced flashes/motion; screen shake; combat pause behaviour; scene change cleanup. Performance (frame time with hundreds of enemies, high fire rate, large loot piles, particle/draw-call cost, allocation) is deferred to V2.7 and unmeasured.

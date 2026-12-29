@@ -25,3 +25,6 @@
 
 ## AssetPreview (V2.2)
 Dev scene `Scenes/Dev/AssetPreview.unity` + `AssetPreviewController` (compiled only under `UNITY_EDITOR || DEBUG`, lives under a `DevTools` object, scene blocked from release builds by ReleaseBuildGuard). Saving is blocked while it runs. Keys and panel: Docs/ASSET_PIPELINE.md.
+
+## Presentation tools (V2.6, `UNITY_EDITOR || DEBUG`)
+In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, preferences status); Ctrl+F12 showcase (all effects and one loot visual per rarity, kept 30 s); Shift+F12 synthetic stress mode (about 300 impacts/s and numbers); Alt+F12 reset counters. `PresentationSelfTest` runs when play starts and with Ctrl+F8. Editor menu `Tools > Infinity Forge > Presentation`. Compiled out of release builds with the other dev tools; no object needs removing.

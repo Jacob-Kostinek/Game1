@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using InfinityForge.Combat;
 using InfinityForge.Core;
+using InfinityForge.Presentation;
 using UnityEngine;
 
 namespace InfinityForge.Weapons
@@ -26,6 +27,8 @@ namespace InfinityForge.Weapons
         private double damage;
         private float remainingRange;
         private Transform owner;
+        private WeaponCategory presentationCategory;
+        private string presentationWeaponId;
         private bool hasSweepStart;
         private Vector3 sweepStart;
 
@@ -40,6 +43,13 @@ namespace InfinityForge.Weapons
             owner = ownerTransform;
             sweepStart = spawnSweepFrom;
             hasSweepStart = true;
+        }
+
+        /// <summary>Which weapon fired this bullet, so effects can look different per weapon. Presentation only; changes nothing about the bullet.</summary>
+        public void SetPresentation(WeaponCategory category, string weaponId)
+        {
+            presentationCategory = category;
+            presentationWeaponId = weaponId;
         }
 
         public void Launch(Vector3 moveDirection, float moveSpeed, double damageAmount, float range, Transform ownerTransform)
@@ -82,7 +92,11 @@ namespace InfinityForge.Weapons
         private void Impact(ProjectileHit hit)
         {
             if (hit.target != null) hit.target.TakeDamage(damage);
-            transform.position = hit.point; // for future impact effects (V2.6)
+            transform.position = hit.point;
+
+            // Presentation hook (V2.6): where and on what the bullet hit. Raised after the damage was applied; effects never feed back.
+            HitSurface surface = hit.target != null ? HitSurface.Enemy : (hit.normal.y > 0.7f ? HitSurface.Ground : HitSurface.Obstacle);
+            PresentationEvents.RaiseImpact(new ImpactEvent { point = hit.point, normal = hit.normal, surface = surface, category = presentationCategory, weaponId = presentationWeaponId, critical = false });
             Destroy(gameObject);
         }
     }

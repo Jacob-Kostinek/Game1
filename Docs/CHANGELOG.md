@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-29 - V2.6 Presentation Services (expanded scope, implemented in one pass; NOT compiled or run in Unity)
+- New `Scripts/Presentation/`: `EffectsService` (shared pooled particle systems, pooled trails, per-kind budgets, distance/off-screen reduction, pause handling, scene cleanup), `EffectDefinitions` (data-driven weapon/surface/death/damage-number styles + limits, optional `PresentationLibrary` asset), `DamageNumbers` (pooled UI Toolkit labels, Barlow Condensed Bold, All/Combined/Critical only/Minimal/Disabled, aggregation, overflow merge), `LootPresentation` (7 rarity styles: beam, rings, halo, shards, embers, pulse; pooled, capped), `ScreenShake`, `VisualPreferences` + `VisualPreferencesStore` (own JSON file, versioned, clamped, safe on missing/invalid files), `PresentationEvents` (one-way gameplay -> presentation notifications), `PresentationRoot` (runtime bootstrap, no scene setup), dev-only `PresentationDiagnostics` and `PresentationSelfTest`.
+- Gameplay hooks (notification only, no behaviour change): `Damageable.TakeDamage` raises the damage actually applied; `Bullet` raises impacts and carries its weapon label; `WeaponController.Fire` raises the shot; `LootSpawner`/`LootPickup` attach loot visuals and raise drop/collect; `FollowCamera` adds the shake offset and exposes `WheelZoomEnabled`.
+- Settings page: new Graphics, Visual Effects, Combat Presentation, Camera and Accessibility sections with working controls and a reset button (`SettingsPageView`, `Theme.uss`).
+- Editor menu `Tools > Infinity Forge > Presentation` (optional editable library asset, show/delete preferences file). Ctrl+F8 self-test includes the presentation tests.
+- Unchanged: weapon stats, damage, hit detection, fire rate, loot rates, economy, progression, inventory, equipment, automation, character save format, audio.
+
+
+## 2026-12-29 - V2.3 closed
+- Smoke test fixes: `bakeAxisConversion = true` in `GeneratedAssetImporter` (identity part rotations, unmirrored meshes); `mirror_node_locations` option added but kept `false`. Director ran smoke test, character generation and prefab build successfully and closed V2.3.
+
 ## 2026-12-29 - V2.3 Production Player and Swarmer Models (implemented in one pass; NOT compiled in Unity, NOT run in Blender)
 - Pipeline extended for multi-part assets: parts with pivots at joints, `ATT_*` attachment points stored in the sidecar, character materials `IF_Chr_*` (Visor and Swarmer eye emissive), smoke test schema 2 (`Smoke_Parts`). **The old smoke pass no longer unlocks generation: re-run the smoke test first.**
 - New original assets `Chr_Player` (1,140 tris) and `Chr_Swarmer` (about 730 tris) from `SourceAssets/Blender/lib/kit_chr.py`, script `chr_kit.py`; prefabs in `Assets/Game/Prefabs/Characters/`.

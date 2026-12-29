@@ -246,3 +246,6 @@ Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs
 - Unity: `Scripts/Editor/AssetPipeline/` (runner, importer, materials, prefab builder, validator, window, preview builder). Runtime: `InfinityForge.EnvironmentKit.GeneratedAssetInfo` (metadata only). Dev: `AssetPreviewController` (`UNITY_EDITOR || DEBUG`, object under `DevTools`).
 - Read-only production hooks for tools: `WeaponController.GetShotPreview`, `Bullet.Radius`; dev guard `GameSaveController.BlockSavingForThisSession`.
 - Details: Docs/ASSET_PIPELINE.md and Docs/ASSET_STANDARDS.md.
+
+## Presentation services (V2.6)
+`Scripts/Presentation/`. One hidden `PresentationServices` object is created at runtime (`PresentationRoot`) and hosts `EffectsService`, `DamageNumbers`, `LootVisuals` and (dev only) `PresentationDiagnostics`. Gameplay raises one-way `PresentationEvents` (shot, impact, damage applied, loot dropped/collected); services listen. Data: `PresentationLibrary` (optional asset, code defaults otherwise), `VisualPreferences` in its own JSON file via `VisualPreferencesStore`. `PresentationRoot.ApplyPreferences` pushes camera zoom/wheel, ground ring and `VisualIntensity` values into the existing systems. The Settings page edits the preferences live. See `V2_6_PRESENTATION.md`.

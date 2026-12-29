@@ -1,4 +1,5 @@
 using InfinityForge.Inventory;
+using InfinityForge.Presentation;
 using InfinityForge.Player;
 using InfinityForge.Progression;
 using InfinityForge.Utilities;
@@ -82,6 +83,11 @@ namespace InfinityForge.Weapons
 
             Bullet bullet = Instantiate(bulletPrefab, position, Quaternion.LookRotation(direction));
             bullet.Launch(direction, stats.BulletSpeed, stats.Damage, stats.Range, transform, origin);
+
+            // Presentation (V2.6): label the bullet with its weapon and announce the shot. No gameplay value is read or changed.
+            WeaponDefinition definition = equipment.Definition;
+            bullet.SetPresentation(definition.category, definition.id);
+            PresentationEvents.RaiseShot(new ShotEvent { muzzle = position, direction = direction, category = definition.category, weaponId = definition.id, projectile = bullet.transform });
         }
 
         /// <summary>Where and in which direction a shot fired right now would go: <paramref name="origin"/> = the sweep origin

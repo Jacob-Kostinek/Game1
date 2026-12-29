@@ -1,4 +1,5 @@
 using InfinityForge.Core;
+using InfinityForge.Presentation;
 using InfinityForge.Utilities;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -44,6 +45,9 @@ namespace InfinityForge.Player
         [System.NonSerialized] private float zoomCurrent = 1f;
         [System.NonSerialized] private Camera cam;
 
+        /// <summary>Whether the mouse wheel changes the zoom (a visual preference; default on).</summary>
+        public bool WheelZoomEnabled { get { return wheelZoom; } set { wheelZoom = value; } }
+
         /// <summary>Current distance multiplier target (0.75-1.5).</summary>
         public float Zoom
         {
@@ -65,6 +69,7 @@ namespace InfinityForge.Player
             {
                 transform.position = target.position + offset;
                 transform.rotation = Quaternion.LookRotation(-offset.normalized, Vector3.up);
+                transform.position += ScreenShake.Tick(Time.unscaledDeltaTime);   // presentation only (V2.6)
                 return;
             }
 
@@ -80,6 +85,7 @@ namespace InfinityForge.Player
             if (cam != null) { cam.orthographic = false; cam.fieldOfView = fieldOfView; }
             transform.position = pos;
             transform.rotation = Quaternion.LookRotation(focus - pos, Vector3.up);
+            transform.position += ScreenShake.Tick(Time.unscaledDeltaTime);       // presentation only (V2.6): small, capped, switchable, last step
         }
 
         private void ReadWheel()

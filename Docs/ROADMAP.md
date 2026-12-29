@@ -51,8 +51,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
     - [x] V2.4 Camera Adoption (approved 2026-12-28; see Docs/V2_4_CAMERA_ADOPTION.md)
     - [~] V2.5 Chest Aiming and Projectile Collision (IMPLEMENTED + compiled; defaults decided 2026-12-28: chest 1.0 m, Flat At Muzzle Height; obstacle collision, accuracy and performance tests OUTSTANDING, to be done with the V2.2 kit; see Docs/V2_5_AIMING_COLLISION.md)
     - [x] V2.2 Asset Pipeline CLOSED by the director 2026-12-29 (smoke test, kit generation, prefabs, collision of player and ordinary bullets VERIFIED by the director 2026-12-29; close-out preview tests remaining, see Docs/V2_2_ASSET_PIPELINE_TESTS.md; originally APPROVED 2026-12-28 and IMPLEMENTED; NOT yet compiled in Unity, NOT run in Blender; entire milestone to be tested together before V2.3; see Docs/ASSET_PIPELINE.md, ASSET_STANDARDS.md, V2_2_ASSET_PIPELINE_TESTS.md)
-    - [~] V2.3 Production Player and Swarmer Models (IMPLEMENTED 2026-12-29 in one pass, not yet compiled/validated; see Docs/V2_3_CHARACTERS.md, V2_3_TESTS.md)
-    - [ ] V2.6 Presentation Services
+    - [x] V2.3 Production Player and Swarmer Models (CLOSED by the director 2026-12-29: "all of them ran successfully and V2.3 is done"; implemented in one pass; see Docs/V2_3_CHARACTERS.md, V2_3_TESTS.md)
+    - [~] V2.6 Presentation Services (EXPANDED by the director 2026-12-29 and IMPLEMENTED in one pass; NOT yet compiled or run in Unity. Pooled effects service, weapon presentation (Pistol/SMG/AR), enemy/obstacle/ground impacts, enemy death, floating damage numbers with 5 display modes, rarity loot presentation, separate persistent VisualPreferences file, Settings page controls, screen shake, reduced flashes/motion, dev diagnostics + self-tests. See Docs/V2_6_PRESENTATION.md, V2_6_TESTS.md)
     - [ ] V2.7 Production Baseline
 - [ ] Phase 7 — Character progression
 - [ ] Phase 8 — Arenas, dimensions, and bosses

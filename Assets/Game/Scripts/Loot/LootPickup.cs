@@ -1,4 +1,5 @@
 using InfinityForge.Inventory;
+using InfinityForge.Presentation;
 using InfinityForge.Weapons;
 using UnityEngine;
 
@@ -49,6 +50,9 @@ namespace InfinityForge.Loot
             if (playerInventory.Inventory.TryAdd(weapon))
             {
                 Debug.Log($"Picked up {label}");
+                LootVisual visual = GetComponent<LootVisual>();      // presentation only (V2.6)
+                if (visual != null)
+                    PresentationEvents.RaiseLootCollected(new LootEvent { position = transform.position, rarity = visual.Rarity, color = visual.Color });
                 weapon = null;
                 Destroy(gameObject);
             }

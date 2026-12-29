@@ -72,6 +72,7 @@ namespace InfinityForge.Utilities
             Report(FacilityUpgradesSelfTest.Run(out string upgrades), upgrades);
             Report(InfinityForge.UI.StatComparisonSelfTest.Run(out string comparison), comparison);
             Report(InfinityForge.RangeView.RangeViewSelfTest.Run(out string rangeView), rangeView);
+            Report(InfinityForge.Presentation.PresentationSelfTest.Run(out string presentation), presentation);
         }
 
         private static void Report(bool ok, string report)

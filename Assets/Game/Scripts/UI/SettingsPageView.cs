@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using InfinityForge.Presentation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -9,6 +12,8 @@ namespace InfinityForge.UI
     /// (Audio, Video, Controls, Gameplay). Only settings that do something are shown: Audio, Video and
     /// Gameplay currently say "coming later" because the game has nothing to configure there yet, and
     /// Controls lists the keyboard shortcuts as a read-only reference.
+    /// Visual and accessibility options (V2.6) are real: they edit VisualPreferences (its own file, never the character save) and take
+    /// effect immediately; changes are written to the file shortly after the last edit and when the page is closed.
     /// To add a real setting later: create its control (Slider, Toggle, ...) and add it to the section with
     /// SettingsRow.Create, then store the value in a settings service (not in this view).
     /// </summary>
@@ -23,6 +28,9 @@ namespace InfinityForge.UI
         private NavigationController navigation;
         private VisualElement list;
         private VisualElement controlsBody;
+        private VisualElement visualContainer;
+        private IVisualElementScheduledItem pendingSave;
+        private bool dirty;
 
         private void Awake()
         {
@@ -31,7 +39,11 @@ namespace InfinityForge.UI
         }
 
         private void OnEnable() => host.PageOpened += OnPageOpened;
-        private void OnDisable() => host.PageOpened -= OnPageOpened;
+        private void OnDisable()
+        {
+            host.PageOpened -= OnPageOpened;
+            FlushSave();
+        }
 
         private void OnPageOpened(PageDefinition page, VisualElement content)
         {
@@ -50,11 +62,89 @@ namespace InfinityForge.UI
         {
             AddComingLater("Audio", "Volume options will appear here when the game has sound.");
 
-            AddComingLater("Video", "Display options (resolution, window mode, interface scale) will appear here later.");
+            visualContainer = new VisualElement();
+            list.Add(visualContainer);
+            BuildVisualSections();
 
             list.Add(SettingsSection.Create("Controls", out controlsBody));
 
             AddComingLater("Gameplay", "Options such as automatic reload and automatic looting will appear here when those features are unlocked.");
+        }
+
+        // ------------------------------------------------------------------ visual and accessibility settings (V2.6)
+
+        private static VisualPreferences Prefs { get { return VisualPreferencesStore.Current; } }
+
+        private void BuildVisualSections()
+        {
+            visualContainer.Clear();
+
+            visualContainer.Add(SettingsSection.Create("Graphics", out VisualElement graphics));
+            AddPercent(graphics, "Particle density", "How many particles effects use. Lower this if the game runs slowly in big fights.", () => Prefs.particleDensity, v => Prefs.particleDensity = v);
+            graphics.Add(SettingsRow.CreateNote("Resolution, window mode and interface scale will appear here later."));
+
+            visualContainer.Add(SettingsSection.Create("Visual Effects", out VisualElement fx));
+            AddPercent(fx, "Muzzle flash intensity", "Brightness and size of the flash at the gun.", () => Prefs.muzzleFlashIntensity, v => Prefs.muzzleFlashIntensity = v);
+            AddPercent(fx, "Projectile trail visibility", "How visible the short trail behind each bullet is. 0 hides trails.", () => Prefs.projectileTrailVisibility, v => Prefs.projectileTrailVisibility = v);
+            AddPercent(fx, "Impact effect intensity", "Sparks and dust where bullets hit enemies, obstacles and the ground.", () => Prefs.impactIntensity, v => Prefs.impactIntensity = v);
+            AddPercent(fx, "Enemy death effect intensity", "The burst when an enemy dies.", () => Prefs.deathEffectIntensity, v => Prefs.deathEffectIntensity = v);
+            AddPercent(fx, "Loot effect intensity", "Beams, rings, crystals and sparks on dropped loot. 0 leaves only the plain item.", () => Prefs.lootEffectIntensity, v => Prefs.lootEffectIntensity = v);
+
+            visualContainer.Add(SettingsSection.Create("Combat Presentation", out VisualElement combat));
+            var modes = new List<string> { "All damage numbers", "Combined damage numbers", "Critical hits only", "Minimal damage numbers", "Disabled" };
+            var dropdown = new DropdownField(modes, (int)Prefs.damageNumberMode);
+            dropdown.RegisterValueChangedCallback(_ => { Prefs.damageNumberMode = (DamageNumberMode)dropdown.index; Changed(); });
+            combat.Add(SettingsRow.Create("Damage numbers", "All: every hit. Combined: rapid hits on one enemy are added together. Critical only: the game has no critical hits yet, so nothing shows. Minimal: a few small numbers.", dropdown));
+            AddPercent(combat, "Damage number size", "Text size (50% to 200%).", () => Prefs.damageNumberSize, v => Prefs.damageNumberSize = v, 0.5f, 2f);
+            AddPercent(combat, "Damage number opacity", "20% to 100%.", () => Prefs.damageNumberOpacity, v => Prefs.damageNumberOpacity = v, 0.2f, 1f);
+            AddPercent(combat, "Screen shake intensity", "Small camera shake from shooting and big events. 0 turns it off.", () => Prefs.screenShake, v => Prefs.screenShake = v);
+
+            visualContainer.Add(SettingsSection.Create("Camera", out VisualElement camera));
+            AddPercent(camera, "Default zoom", "Camera distance. 100% is the standard view (75% closer, 150% farther).", () => Prefs.cameraDefaultZoom, v => Prefs.cameraDefaultZoom = v, VisualPreferences.ZoomMin, VisualPreferences.ZoomMax);
+            AddToggle(camera, "Mouse wheel zoom", "Zoom with the mouse wheel during combat.", () => Prefs.mouseWheelZoom, v => Prefs.mouseWheelZoom = v);
+            AddToggle(camera, "Show player ground indicator", "The ring on the ground around the player.", () => Prefs.groundRingVisible, v => Prefs.groundRingVisible = v);
+            AddPercent(camera, "Ground indicator opacity", "How solid the ring is.", () => Prefs.groundRingOpacity, v => Prefs.groundRingOpacity = v);
+            var size = new Slider(VisualPreferences.RingSizeMin, VisualPreferences.RingSizeMax) { value = Prefs.groundRingSize, showInputField = true };
+            size.RegisterValueChangedCallback(e => { Prefs.groundRingSize = e.newValue; Changed(); });
+            camera.Add(SettingsRow.Create("Ground indicator size", "Diameter in metres (default 2.4).", size));
+
+            visualContainer.Add(SettingsSection.Create("Accessibility", out VisualElement access));
+            AddToggle(access, "Reduced flashes", "Dimmer, rarer muzzle flashes; no hit flashes or pulsing loot glow.", () => Prefs.reducedFlashes, v => Prefs.reducedFlashes = v);
+            AddToggle(access, "Reduced motion", "No screen shake; damage numbers do not drift; loot crystals and rings stay still.", () => Prefs.reducedMotion, v => Prefs.reducedMotion = v);
+            var reset = new Button(() => { VisualPreferencesStore.ResetToDefaults(); BuildVisualSections(); }) { text = "Reset visual settings to defaults" };
+            reset.AddToClassList("settings-reset");
+            access.Add(reset);
+            access.Add(SettingsRow.CreateNote("Visual settings are stored in their own file and never touch your character save."));
+        }
+
+        private void AddPercent(VisualElement body, string label, string description, Func<float> get, Action<float> set, float min = 0f, float max = 1f)
+        {
+            var slider = new SliderInt(Mathf.RoundToInt(min * 100f), Mathf.RoundToInt(max * 100f)) { value = Mathf.RoundToInt(get() * 100f), showInputField = true };
+            slider.RegisterValueChangedCallback(e => { set(e.newValue / 100f); Changed(); });
+            body.Add(SettingsRow.Create(label + " (%)", description, slider));
+        }
+
+        private void AddToggle(VisualElement body, string label, string description, Func<bool> get, Action<bool> set)
+        {
+            var toggle = new Toggle { value = get() };
+            toggle.RegisterValueChangedCallback(e => { set(e.newValue); Changed(); });
+            body.Add(SettingsRow.Create(label, description, toggle));
+        }
+
+        /// <summary>A value changed: apply it live right away and write the file shortly after the last edit.</summary>
+        private void Changed()
+        {
+            dirty = true;
+            VisualPreferencesStore.NotifyChanged();
+            if (pendingSave == null) pendingSave = list.schedule.Execute(FlushSave);
+            pendingSave.ExecuteLater(600);
+        }
+
+        private void FlushSave()
+        {
+            if (!dirty) return;
+            dirty = false;
+            VisualPreferencesStore.Save();
         }
 
         private void AddComingLater(string title, string text)

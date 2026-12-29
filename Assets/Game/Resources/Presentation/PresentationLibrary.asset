@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: PresentationLibrary
+  m_EditorClassIdentifier: Assembly-CSharp:InfinityForge.Presentation:PresentationLibrary
+  weapons:
+  - key: category:Pistol
+    muzzle:
+      flashColor: {r: 1, g: 0.88, b: 0.55, a: 1}
+      flashSize: 0.75
+      flashLife: 0.06
+      sparks: 3
+      sparkSpeed: 7
+      sparkSize: 0.07
+      sparkLife: 0.16
+      sparkSpread: 20
+      shake: 0.05
+    trail:
+      enabled: 1
+      color: {r: 1, g: 0.92, b: 0.65, a: 0.85}
+      width: 0.07
+      time: 0.1
+    impactScale: 1
+  - key: category:Smg
+    muzzle:
+      flashColor: {r: 1, g: 0.78, b: 0.38, a: 1}
+      flashSize: 0.45
+      flashLife: 0.04
+      sparks: 2
+      sparkSpeed: 6
+      sparkSize: 0.05
+      sparkLife: 0.12
+      sparkSpread: 30
+      shake: 0.018
+    trail:
+      enabled: 1
+      color: {r: 1, g: 0.75, b: 0.35, a: 0.6}
+      width: 0.04
+      time: 0.07
+    impactScale: 0.7
+  - key: category:AssaultRifle
+    muzzle:
+      flashColor: {r: 1, g: 0.7, b: 0.3, a: 1}
+      flashSize: 0.6
+      flashLife: 0.05
+      sparks: 4
+      sparkSpeed: 10
+      sparkSize: 0.06
+      sparkLife: 0.2
+      sparkSpread: 12
+      shake: 0.03
+    trail:
+      enabled: 1
+      color: {r: 1, g: 0.95, b: 0.75, a: 0.75}
+      width: 0.055
+      time: 0.14
+    impactScale: 0.9
+  enemyHit:
+    sparkColor: {r: 1, g: 0.35, b: 0.25, a: 1}
+    sparks: 6
+    sparkSpeed: 5.5
+    sparkSize: 0.09
+    sparkLife: 0.25
+    puffColor: {r: 0.85, g: 0.2, b: 0.18, a: 0.5}
+    puffs: 1
+    puffSize: 0.5
+    puffLife: 0.3
+    flashSize: 0.5
+    flashColor: {r: 1, g: 0.8, b: 0.7, a: 1}
+  enemyCritHit:
+    sparkColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+    sparks: 12
+    sparkSpeed: 8
+    sparkSize: 0.12
+    sparkLife: 0.32
+    puffColor: {r: 1, g: 0.7, b: 0.15, a: 0.6}
+    puffs: 2
+    puffSize: 0.8
+    puffLife: 0.35
+    flashSize: 0.9
+    flashColor: {r: 1, g: 0.95, b: 0.6, a: 1}
+  obstacleHit:
+    sparkColor: {r: 0.95, g: 0.9, b: 0.75, a: 1}
+    sparks: 5
+    sparkSpeed: 6.5
+    sparkSize: 0.07
+    sparkLife: 0.22
+    puffColor: {r: 0.62, g: 0.6, b: 0.55, a: 0.55}
+    puffs: 3
+    puffSize: 0.5
+    puffLife: 0.5
+    flashSize: 0
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+  groundHit:
+    sparkColor: {r: 0.75, g: 0.62, b: 0.4, a: 1}
+    sparks: 3
+    sparkSpeed: 4
+    sparkSize: 0.06
+    sparkLife: 0.25
+    puffColor: {r: 0.55, g: 0.47, b: 0.34, a: 0.5}
+    puffs: 3
+    puffSize: 0.6
+    puffLife: 0.55
+    flashSize: 0
+    flashColor: {r: 1, g: 1, b: 1, a: 1}
+  enemyDeath:
+    color: {r: 1, g: 0.45, b: 0.25, a: 1}
+    sparks: 14
+    sparkSpeed: 8
+    sparkSize: 0.1
+    puffs: 4
+    puffSize: 0.9
+    flashSize: 1.4
+    shake: 0.06
+  damageDealt:
+    color: {r: 1, g: 0.95, b: 0.8, a: 1}
+    fontSize: 30
+    opacity: 1
+    duration: 0.9
+    rise: 1.3
+    jitter: 0.35
+  damageCritical:
+    color: {r: 1, g: 0.78, b: 0.15, a: 1}
+    fontSize: 42
+    opacity: 1
+    duration: 1.1
+    rise: 1.6
+    jitter: 0.3
+  damageTaken:
+    color: {r: 1, g: 0.35, b: 0.35, a: 1}
+    fontSize: 34
+    opacity: 1
+    duration: 1
+    rise: 1.2
+    jitter: 0.2
+  limits:
+    maxFlashes: 24
+    maxImpacts: 48
+    maxDeaths: 16
+    maxEmbers: 64
+    maxTrails: 48
+    flashParticles: 96
+    sparkParticles: 700
+    puffParticles: 220
+    emberParticles: 400
+    cullDistance: 70
+    simplifyDistance: 38
+    offscreenMargin: 0.12
+    maxDamageNumbers: 40
+    maxNewNumbersPerFrame: 6
+    maxLootVisuals: 60

@@ -1,3 +1,4 @@
+using InfinityForge.Presentation;
 using InfinityForge.Utilities;
 using InfinityForge.Weapons;
 using UnityEngine;
@@ -94,6 +95,11 @@ namespace InfinityForge.Loot
             }
 
             pickup.AddComponent<LootPickup>().Initialize(weapon, label, pickupRadius, pickupLifetimeSeconds);
+
+            // Presentation (V2.6): rarity effects on the ground and a drop burst. Colour = the existing rarity tier colour.
+            Color rarityColor = tier != null ? tier.color : Color.white;
+            LootVisual.Attach(pickup, weapon.Rarity, rarityColor);
+            PresentationEvents.RaiseLootDropped(new LootEvent { position = pickup.transform.position, rarity = weapon.Rarity, color = rarityColor });
         }
     }
 }
