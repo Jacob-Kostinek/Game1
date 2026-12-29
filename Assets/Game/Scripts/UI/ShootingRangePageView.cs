@@ -284,7 +284,7 @@ namespace InfinityForge.UI
                 Tab captured = t;
                 Button chip = MakeButton(t == Tab.RangeView ? "Range View" : t.ToString(), () => { tab = captured; dirty = true; });
                 chip.RemoveFromClassList("button");
-                chip.AddToClassList("chip");
+                chip.AddToClassList("tab");
                 tabChips[t] = chip;
                 tabBar.Add(chip);
             }
@@ -295,6 +295,11 @@ namespace InfinityForge.UI
             buyLaneButton.clicked += () => Report(range.TryBuyLane(), "Lane bought.");
             buyRobotButton.clicked += () => Report(range.TryBuyRobot(), "Robot bought.");
             rightClose.clicked += CloseRight;
+
+            // Disabled purchase buttons say why (the same reason shown under them).
+            tooltips.Register(buyLaneButton, () => laneNote.text);
+            tooltips.Register(buyRobotButton, () => robotNote.text);
+            tooltips.Register(unlockButton, () => lockedText.text);
 
             root.RegisterCallback<GeometryChangedEvent>(evt =>
             {
@@ -340,6 +345,14 @@ namespace InfinityForge.UI
             message = result == RangeResult.Success ? success : result.Describe();
             messageIsError = result != RangeResult.Success;
             dirty = true;
+
+            // V3: also show it as a notification (presentation only).
+            if (result == RangeResult.Success)
+                UiOverlay.Notify("range:" + success, success.TrimEnd('.'), null, NotificationKind.Good, NotificationPriority.Normal, "range");
+            else if (result == RangeResult.NotEnoughMoney)
+                UiOverlay.InsufficientFunds();
+            else
+                UiOverlay.Notify("range-error", "Cannot do that", result.Describe(), NotificationKind.Bad, NotificationPriority.Normal, "warning");
         }
 
         private void SelectRobot(string robotId)
@@ -407,7 +420,7 @@ namespace InfinityForge.UI
                 // The cosmetic range only draws while this tab is visible on an open page of an unlocked facility.
                 viewTab.SetShown(isOpen && tab == Tab.RangeView && range.Facility.IsUnlocked);
             }
-            foreach (KeyValuePair<Tab, Button> entry in tabChips) entry.Value.EnableInClassList("chip--active", entry.Key == tab);
+            foreach (KeyValuePair<Tab, Button> entry in tabChips) entry.Value.EnableInClassList("tab--active", entry.Key == tab);
 
             tabRobots.EnableInClassList("range-split--narrow", narrow);
             rangeRight.EnableInClassList("range-right--drawer", narrow);
@@ -744,8 +757,8 @@ namespace InfinityForge.UI
                 int index = i;
                 Button chip = MakeButton(sortChoices[i].Label, () => { sortIndex = index; resetRightScroll = true; dirty = true; });
                 chip.RemoveFromClassList("button");
-                chip.AddToClassList("chip");
-                chip.EnableInClassList("chip--active", i == sortIndex);
+                chip.AddToClassList("tab");
+                chip.EnableInClassList("tab--active", i == sortIndex);
                 bar.Add(chip);
             }
             rightControls.Add(bar);

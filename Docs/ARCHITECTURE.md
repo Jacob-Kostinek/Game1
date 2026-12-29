@@ -252,3 +252,10 @@ Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs
 
 ## Benchmarks (V2.7)
 `Scripts/Benchmarks/` (namespace `InfinityForge.Benchmarks`, no asmdef). Dev-only (`UNITY_EDITOR || DEBUG`): `ArenaBenchmark` (runner and IMGUI panel, DontDestroyOnLoad object created at runtime), `BenchmarkScenarios`, `BenchmarkSelfTest`, `RegressionSuite`. Always compiled: `BenchmarkData` (`FrameStats`, `BenchmarkResult`, `BenchmarkReport`), `ReleaseFrameLogger` (inert without `-ifFrameLog`). The tool only calls public dev hooks on gameplay classes and reads presentation counters; gameplay never references it (except `DevRangeHotkeys` calling `RegressionSuite`).
+
+## Production UI (V3)
+- `Theme.uss`: P2 tokens on `.theme`; component classes at the bottom. Fonts via `-unity-font` (Barlow Regular body, SemiBold emphasis, Condensed Bold/SemiBold headings).
+- `Scripts/UI/Kit/`: `UiIcons`/`UiIcon` (Painter2D icon set), `UiKit` (button/chip/card/empty/locked/search/key-value factories, `UiTabs`, `CurrencyDisplay`, `UpgradeCard`), `UiTextFocus` (typing suppresses shortcuts), `InventoryViewFilter` (pure).
+- `Scripts/UI/Notifications/`: `NotificationQueue` (pure rules: merge, priority, max visible), `UiOverlay` (runtime host: toasts + modal dialog; subscribes to `CharacterLevel.LevelUp`, `PresentationEvents.LootCollected/InventoryFull`, `GameSaveController.StateChanged`; pages call `UiOverlay.Notify/Confirm`).
+- Navigation: `NavigationConfig.EffectivePages` is the sidebar list; `NavigationView` draws icons by page id; `TooltipController.Current` is the shared tooltip service.
+- Pages never contain gameplay rules; they call existing services and show results.

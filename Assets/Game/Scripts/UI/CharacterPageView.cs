@@ -21,14 +21,10 @@ namespace InfinityForge.UI
     [RequireComponent(typeof(TooltipController))]
     public class CharacterPageView : MonoBehaviour
     {
-        private sealed class UpgradeCard
+        private sealed class CardEntry
         {
             public CharacterUpgradeDefinition Definition;
-            public Label Level;
-            public Label Bonus;
-            public Label Next;
-            public Label Cost;
-            public Button Buy;
+            public UpgradeCard Card;
         }
 
         [Tooltip("The id of this page in the Navigation Config.")]
@@ -49,7 +45,9 @@ namespace InfinityForge.UI
         private bool dirty;
 
         private VisualElement upgradeList;
-        private readonly List<UpgradeCard> cards = new List<UpgradeCard>();
+        private readonly List<CardEntry> cards = new List<CardEntry>();
+        private VisualElement pageLayout;
+        private const float NarrowWidth = 1000f;
         private Label statLevel, statWeapon;
         private StatBarView xpBar;
         private Label healthValue, moneyValue, damageMultValue, fireMultValue, baseDpsValue, effectiveDpsValue;
@@ -141,6 +139,9 @@ namespace InfinityForge.UI
             baseDpsValue = ValueOf(root, "row-base-dps");
             effectiveDpsValue = ValueOf(root, "row-effective-dps");
             upgradeList = root.Q("upgrade-list");
+            pageLayout = root.Q(className: "character-page");
+            pageLayout.RegisterCallback<GeometryChangedEvent>(evt =>
+                pageLayout.EnableInClassList("character-page--narrow", evt.newRect.width > 0f && evt.newRect.width < NarrowWidth));
 
             tooltips.Register(root.Q("row-damage-mult"), () => "Total damage bonus from your permanent character training. Applies to every weapon you use.");
             tooltips.Register(root.Q("row-fire-mult"), () => "Total fire rate bonus from your permanent character training. Applies to every weapon you use.");
@@ -166,62 +167,28 @@ namespace InfinityForge.UI
             foreach (CharacterUpgradeDefinition definition in definitions)
             {
                 if (definition == null) continue;
-                var card = new UpgradeCard { Definition = definition };
-                upgradeList.Add(CreateCardElement(card));
-                cards.Add(card);
+                var entry = new CardEntry { Definition = definition, Card = new UpgradeCard(definition.displayName, DescriptionOf(definition)) };
+                CharacterUpgradeDefinition captured = definition;
+                entry.Card.Buy += () => OnBuyClicked(captured);
+                tooltips.Register(entry.Card.BuyButton, () => TrainingTooltip(captured));
+                upgradeList.Add(entry.Card);
+                cards.Add(entry);
             }
         }
 
-        private VisualElement CreateCardElement(UpgradeCard card)
+        private string TrainingTooltip(CharacterUpgradeDefinition definition)
         {
-            CharacterUpgradeDefinition definition = card.Definition;
-
-            var root = new VisualElement();
-            root.AddToClassList("card");
-            root.AddToClassList("upgrade-card");
-
-            var header = new VisualElement();
-            header.AddToClassList("split-row");
-            var name = new Label(definition.displayName);
-            name.AddToClassList("section-title");
-            card.Level = new Label();
-            card.Level.AddToClassList("text");
-            header.Add(name);
-            header.Add(card.Level);
-
-            var description = new Label(DescriptionOf(definition));
-            description.AddToClassList("text");
-            description.AddToClassList("text--small");
-            description.AddToClassList("text--muted");
-
-            card.Bonus = new Label();
-            card.Bonus.AddToClassList("text");
-            card.Bonus.AddToClassList("text--small");
-            card.Next = new Label();
-            card.Next.AddToClassList("text");
-            card.Next.AddToClassList("text--small");
-            card.Next.AddToClassList("delta--better"); // buying is a beneficial change (shared comparison colour)
-
-            card.Buy = new Button { focusable = false };
-            card.Buy.AddToClassList("button");
-            card.Buy.AddToClassList("button--primary");
-            card.Buy.style.marginTop = 8;
-            card.Buy.clicked += () => OnBuyClicked(card);
-
-            card.Cost = new Label();
-            card.Cost.AddToClassList("text");
-            card.Cost.AddToClassList("text--small");
-            card.Cost.AddToClassList("text--money"); // money is always gold
-
-            root.Add(header);
-            root.Add(description);
-            root.Add(card.Bonus);
-            root.Add(card.Next);
-            root.Add(card.Buy);
-            root.Add(card.Cost);
-
-            tooltips.Register(card.Buy, () => "Permanent character upgrade. It applies to all of your weapons and is never lost.");
-            return root;
+            CharacterUpgrades state = upgrades.State;
+            int level = state.GetLevel(definition);
+            string text = "Permanent CHARACTER upgrade (not an equipment upgrade). It applies to every weapon you use and is never lost.\n" +
+                          $"Now: +{UiFormat.Percent(definition.bonusPerLevel * level)} {StatName(definition.stat)}";
+            if (!state.IsMaxed(definition))
+            {
+                double cost = state.NextCost(definition);
+                text += $"\nNext: <color=#4ADE80>+{UiFormat.Percent(definition.bonusPerLevel * (level + 1))}</color> {StatName(definition.stat)} for {UiFormat.Number(cost)}";
+                if (playerWallet.Wallet.Balance < cost) text += $"\n<color=#FB7B7B>Need {UiFormat.Number(cost - playerWallet.Wallet.Balance)} more</color>";
+            }
+            return text;
         }
 
         private static string DescriptionOf(CharacterUpgradeDefinition definition)
@@ -260,10 +227,16 @@ namespace InfinityForge.UI
 
         // ---------- Clicks ----------
 
-        private void OnBuyClicked(UpgradeCard card)
+        private void OnBuyClicked(CharacterUpgradeDefinition definition)
         {
             // The existing purchase rule decides everything: cost, affordability, maximum level.
-            upgrades.State.TryPurchase(card.Definition, playerWallet.Wallet);
+            int before = upgrades.State.GetLevel(definition);
+            upgrades.State.TryPurchase(definition, playerWallet.Wallet);
+            int after = upgrades.State.GetLevel(definition);
+            if (after > before)
+                UiOverlay.Notify("train:" + definition.displayName, definition.displayName + " upgraded", $"Level {after}", NotificationKind.Good, NotificationPriority.Normal, "training");
+            else
+                UiOverlay.InsufficientFunds();
             dirty = true;
         }
 
@@ -330,31 +303,24 @@ namespace InfinityForge.UI
             Wallet wallet = playerWallet.Wallet;
             CharacterUpgrades state = upgrades.State;
 
-            foreach (UpgradeCard card in cards)
+            foreach (CardEntry entry in cards)
             {
-                CharacterUpgradeDefinition definition = card.Definition;
+                CharacterUpgradeDefinition definition = entry.Definition;
                 int level = state.GetLevel(definition);
                 bool maxed = state.IsMaxed(definition);
-
-                card.Level.text = definition.maxLevel > 0 ? $"Level {level} / {definition.maxLevel}" : $"Level {level}";
-                card.Bonus.text = $"Current bonus: +{UiFormat.Percent(definition.bonusPerLevel * level)} {StatName(definition.stat)}";
+                string levelText = definition.maxLevel > 0 ? $"Level {level} / {definition.maxLevel}" : $"Level {level}";
+                string current = $"Current bonus: +{UiFormat.Percent(definition.bonusPerLevel * level)} {StatName(definition.stat)}";
 
                 if (maxed)
                 {
-                    card.Next.text = "Maximum level reached";
-                    card.Buy.text = "Maxed";
-                    card.Buy.SetEnabled(false);
-                    card.Cost.text = " ";
+                    entry.Card.Set(levelText, current, "Maximum level reached", null, false, true, null);
                     continue;
                 }
 
                 double cost = state.NextCost(definition);
                 bool canBuy = state.CanPurchase(definition, wallet);
-
-                card.Next.text = $"Next level: +{UiFormat.Percent(definition.bonusPerLevel * (level + 1))} {StatName(definition.stat)}";
-                card.Buy.text = $"Buy for {UiFormat.Number(cost)}";
-                card.Buy.SetEnabled(canBuy);
-                card.Cost.text = canBuy ? " " : $"Need {UiFormat.Number(cost - wallet.Balance)} more";
+                string next = $"<color=#4ADE80>Next level: +{UiFormat.Percent(definition.bonusPerLevel * (level + 1))} {StatName(definition.stat)}</color>";
+                entry.Card.Set(levelText, current, next, cost, canBuy, false, canBuy ? null : $"Need {UiFormat.Number(cost - wallet.Balance)} more");
             }
         }
     }

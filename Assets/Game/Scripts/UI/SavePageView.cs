@@ -69,6 +69,7 @@ namespace InfinityForge.UI
 
             isOpen = false;
             pending = Pending.None; // a pending reload or delete never survives closing the page
+            UiOverlay.CloseDialog();
             Unsubscribe();
         }
 
@@ -139,10 +140,26 @@ namespace InfinityForge.UI
 
         // ---------- Actions ----------
 
+        // V3: confirmations use the shared modal dialog (UiOverlay). The old inline card stays hidden. If the dialog cannot be
+        // shown, nothing happens (a destructive action is never performed without its confirmation).
         private void Ask(Pending what)
         {
-            pending = what;
             message = null;
+            long saved = controller.LastSaveUnixSeconds;
+            if (what == Pending.Reload)
+            {
+                UiOverlay.Confirm("Reload last save?",
+                    $"Reloading will DISCARD all progress you made since your last save ({(saved > 0L ? TimeAgo(saved) : "never saved")}). This cannot be undone.",
+                    "Reload last save", true, () => { Show(controller.ReloadLastSave()); });
+            }
+#if UNITY_EDITOR || DEBUG
+            else if (what == Pending.Delete)
+            {
+                UiOverlay.Confirm("Delete save? (developer)",
+                    "DEVELOPER: this permanently deletes your save file and its backups, and switches saving off until the game restarts. This cannot be undone.",
+                    "Delete my save", true, () => { Show(controller.DeleteSaveAndSuppress()); });
+            }
+#endif
             dirty = true;
         }
 
@@ -174,6 +191,8 @@ namespace InfinityForge.UI
             message = result.Message;
             messageIsError = !result.Success;
             dirty = true;
+            if (result.Success) UiOverlay.Notify("save-action", "Save Management", result.Message, NotificationKind.Good, NotificationPriority.Normal, "save");
+            else UiOverlay.Error(result.Message);
         }
 
         // ---------- Drawing ----------

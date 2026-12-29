@@ -37,6 +37,9 @@ namespace InfinityForge.UI
         private Label incomeText;
         private Label weaponText;
         private Label respawnText;
+        private Label levelValue, weaponStats;
+        private VisualElement weaponCard;
+        private bool shownCollapsed;
 
         // Gameplay sources (read only)
         private Damageable playerHealth;
@@ -75,7 +78,13 @@ namespace InfinityForge.UI
             incomeText = root.Q<Label>("income-text"); // optional: older layouts have none
             weaponText = root.Q<Label>("weapon-text");
             respawnText = root.Q<Label>("respawn-text");
+            levelValue = root.Q<Label>("level-value");
+            weaponStats = root.Q<Label>("weapon-stats");
+            weaponCard = root.Q("hud-weapon");
             hudRoot = root.Q("hud-root");
+
+            VisualElement moneyRow = root.Q("money-row");
+            if (moneyRow != null) moneyRow.Insert(0, UiIcons.Create("coin", 28f, new Color(0.957f, 0.773f, 0.259f), new Color(0.957f, 0.773f, 0.259f)));
 
             respawnText.style.display = DisplayStyle.None;
             UiToolkitSetup.MakeNonInteractive(root); // the HUD never blocks the mouse
@@ -129,6 +138,14 @@ namespace InfinityForge.UI
             if (hudRoot == null) return;
             if (navigation == null) navigation = FindAnyObjectByType<NavigationController>();
 
+            // Corner groups sit to the right of the sidebar, so they follow whether it is expanded or collapsed.
+            bool collapsed = navigation != null && navigation.State.SidebarCollapsed;
+            if (collapsed != shownCollapsed)
+            {
+                shownCollapsed = collapsed;
+                hudRoot.EnableInClassList("hud-root--collapsed", collapsed);
+            }
+
             bool hide = navigation != null && navigation.State.CurrentPageStopsCombat;
             if (hide == hudHidden) return;
             hudHidden = hide;
@@ -156,15 +173,16 @@ namespace InfinityForge.UI
             shownXp = level.XpIntoLevel;
             shownXpNeeded = level.XpForNextLevel;
 
+            if (levelValue != null) levelValue.text = level.Level.ToString();
             if (level.IsMaxLevel)
             {
-                xpBar.Set(1f, $"Level {level.Level}  MAX");
+                xpBar.Set(1f, "MAX LEVEL");
                 return;
             }
 
             float fraction = level.XpForNextLevel > 0L ? (float)((double)level.XpIntoLevel / level.XpForNextLevel) : 0f;
             xpBar.Set(fraction,
-                $"Level {level.Level}   {NumberFormatter.Format(level.XpIntoLevel)} / {NumberFormatter.Format(level.XpForNextLevel)} XP");
+                $"{NumberFormatter.Format(level.XpIntoLevel)} / {NumberFormatter.Format(level.XpForNextLevel)} XP");
         }
 
         private void UpdateMoney()
@@ -175,7 +193,7 @@ namespace InfinityForge.UI
             if (balance == shownMoney) return;
 
             shownMoney = balance;
-            moneyText.text = $"Money  {NumberFormatter.Format(balance)}";
+            moneyText.text = NumberFormatter.Format(balance);
         }
 
         /// <summary>
@@ -219,16 +237,20 @@ namespace InfinityForge.UI
 
             if (weapon == null)
             {
-                weaponText.text = "No weapon";
+                weaponText.text = "No weapon equipped";
+                weaponStats.text = string.Empty;
                 weaponText.style.color = StyleKeyword.Null;
+                weaponCard.style.borderLeftColor = StyleKeyword.Null;
                 return;
             }
 
             RarityTier tier = equipment.Catalog != null ? equipment.Catalog.FindTier(weapon.Rarity) : null;
             string rarityName = tier != null ? tier.displayName : weapon.Rarity.ToString();
-            weaponText.text = $"{rarityName} {equipment.Definition.displayName}   Lv {weapon.ItemLevel}";
-            if (tier != null) weaponText.style.color = UiColors.Readable(tier.color);
-            else weaponText.style.color = StyleKeyword.Null;
+            weaponText.text = $"{rarityName} {equipment.Definition.displayName}";
+            weaponStats.text = $"Level {weapon.ItemLevel}   Base DPS {UiFormat.Number(weapon.Damage * weapon.ShotsPerSecond)}";
+            Color tint = tier != null ? UiColors.Readable(tier.color) : Color.white;
+            weaponText.style.color = tint;
+            weaponCard.style.borderLeftColor = tint;
         }
 
         private void UpdateRespawn()
@@ -249,7 +271,7 @@ namespace InfinityForge.UI
             if (seconds == shownRespawnSeconds) return;
 
             shownRespawnSeconds = seconds;
-            respawnText.text = $"Respawning in {seconds}";
+            respawnText.text = $"You were defeated\nRespawning in {seconds}";
             respawnText.style.display = DisplayStyle.Flex;
         }
     }

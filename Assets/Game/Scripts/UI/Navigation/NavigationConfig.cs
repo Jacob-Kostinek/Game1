@@ -76,22 +76,81 @@ namespace InfinityForge.UI
     {
         public List<PageDefinition> pages = DefaultPages();
 
+        [NonSerialized] private List<PageDefinition> effective;
+
+        /// <summary>Page ids from earlier versions that were replaced (V3). They are hidden from the sidebar.</summary>
+        private static bool IsRetired(string id) => id == "marketplace" || id == "robots";
+
+        /// <summary>
+        /// The pages the sidebar shows (V3): the V3 page list in its order, using the asset's own entry (layout, shortcuts, locks) when it
+        /// has one and a built-in entry otherwise, followed by any extra pages the asset defines. Nothing in the asset is changed, so
+        /// saves and scene references stay valid; the Editor menu "Infinity Forge > UI > Upgrade Navigation Config" writes this list into the asset.
+        /// </summary>
+        public IReadOnlyList<PageDefinition> EffectivePages
+        {
+            get
+            {
+                if (effective != null) return effective;
+
+                var result = new List<PageDefinition>();
+                var used = new HashSet<string>();
+                foreach (PageDefinition fresh in DefaultPages())
+                {
+                    PageDefinition own = null;
+                    foreach (PageDefinition p in pages) if (p != null && p.id == fresh.id) { own = p; break; }
+                    PageDefinition page = own ?? fresh;
+                    if (own != null)
+                    {
+                        if (fresh.id == "save") own.displayName = fresh.displayName;
+                        if (fresh.id == "inventory" || fresh.id == "character") own.category = fresh.category;
+                        if (own.shortcut == Key.None && own.alternateShortcut == Key.None) { own.shortcut = fresh.shortcut; own.alternateShortcut = fresh.alternateShortcut; }
+                    }
+                    result.Add(page);
+                    used.Add(fresh.id);
+                }
+                foreach (PageDefinition p in pages)
+                    if (p != null && !string.IsNullOrWhiteSpace(p.id) && !used.Contains(p.id) && !IsRetired(p.id)) result.Add(p);
+
+                effective = result;
+                return effective;
+            }
+        }
+
+        private void OnEnable() => effective = null;
+
+        private static PageDefinition Soon(string id, string name, NavigationCategory category, string text)
+            => new PageDefinition { id = id, displayName = name, category = category, iconText = id, comingSoon = true, comingSoonText = text };
+
         public static List<PageDefinition> DefaultPages() => new List<PageDefinition>
         {
-            new PageDefinition { id = "combat", displayName = "Combat", category = NavigationCategory.Gameplay, iconText = "CB", showsArena = true },
-            new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "IN", shortcut = Key.I },
-            new PageDefinition { id = "character", displayName = "Character", category = NavigationCategory.Character, iconText = "CH", shortcut = Key.C, alternateShortcut = Key.B },
-            new PageDefinition { id = "shooting_range", displayName = "Shooting Range", category = NavigationCategory.Automation, iconText = "SR", shortcut = Key.G },
-            new PageDefinition { id = "marketplace", displayName = "Marketplace", category = NavigationCategory.Economy, iconText = "MK", comingSoon = true,
-                comingSoonText = "Buy and sell gear with other traders." },
-            new PageDefinition { id = "research", displayName = "Research", category = NavigationCategory.Automation, iconText = "RS", comingSoon = true,
-                comingSoonText = "Spend resources on long-term research that improves production and automation." },
-            new PageDefinition { id = "robots", displayName = "Robots", category = NavigationCategory.Automation, iconText = "RB", comingSoon = true,
-                comingSoonText = "Build and manage robots that fight and produce for you." },
-            new PageDefinition { id = "statistics", displayName = "Statistics", category = NavigationCategory.Progress, iconText = "SX", comingSoon = true,
-                comingSoonText = "Lifetime statistics and records." },
-            new PageDefinition { id = "save", displayName = "Save", category = NavigationCategory.General, iconText = "SV" },
-            new PageDefinition { id = "settings", displayName = "Settings", category = NavigationCategory.General, iconText = "ST" },
+            // Gameplay
+            new PageDefinition { id = "combat", displayName = "Combat", category = NavigationCategory.Gameplay, iconText = "combat", showsArena = true },
+            Soon("dimensions", "Dimensions", NavigationCategory.Gameplay, "Travel to new dimensions with their own enemies and rewards."),
+            Soon("arenas", "Arenas", NavigationCategory.Gameplay, "Choose and challenge different arenas."),
+            Soon("bosses", "Bosses", NavigationCategory.Gameplay, "Fight powerful bosses for rare rewards."),
+            // Character
+            new PageDefinition { id = "character", displayName = "Character", category = NavigationCategory.Character, iconText = "character", shortcut = Key.C, alternateShortcut = Key.B },
+            new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "inventory", shortcut = Key.I },
+            Soon("skills", "Skills", NavigationCategory.Character, "Learn and level skills that change how you fight."),
+            Soon("talents", "Talents", NavigationCategory.Character, "Spend talent points on permanent specialisations."),
+            Soon("pets", "Pets", NavigationCategory.Character, "Collect companions that help you in combat."),
+            // Economy
+            Soon("shop", "Shop", NavigationCategory.Economy, "Buy supplies and equipment."),
+            Soon("crafting", "Crafting", NavigationCategory.Economy, "Craft and improve gear from materials."),
+            Soon("salvaging", "Salvaging", NavigationCategory.Economy, "Break down unwanted gear into materials."),
+            // Automation
+            new PageDefinition { id = "shooting_range", displayName = "Shooting Range", category = NavigationCategory.Automation, iconText = "shooting_range", shortcut = Key.G },
+            Soon("mining", "Mining", NavigationCategory.Automation, "Automated mining that produces resources over time."),
+            Soon("manufacturing", "Manufacturing", NavigationCategory.Automation, "Turn resources into goods on automated production lines."),
+            Soon("research", "Research", NavigationCategory.Automation, "Spend resources on long-term research that improves production and automation."),
+            // Progress
+            Soon("statistics", "Statistics", NavigationCategory.Progress, "Lifetime statistics and records."),
+            Soon("bestiary", "Bestiary", NavigationCategory.Progress, "A record of every enemy you have defeated."),
+            Soon("collections", "Collections", NavigationCategory.Progress, "Track the items and sets you have collected."),
+            Soon("achievements", "Achievements", NavigationCategory.Progress, "Goals and milestones with rewards."),
+            // General
+            new PageDefinition { id = "settings", displayName = "Settings", category = NavigationCategory.General, iconText = "settings" },
+            new PageDefinition { id = "save", displayName = "Save Management", category = NavigationCategory.General, iconText = "save" },
         };
 
         public PageDefinition Find(string id)

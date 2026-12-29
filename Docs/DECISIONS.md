@@ -353,3 +353,12 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Reports include the environment and visual settings, and comparisons warn when runs are not like-for-like. Editor runs are only compared with Editor runs.
 - Release-build validation uses a command-line-activated frame logger (`-ifFrameLog`) rather than shipping dev tooling.
 - No architectural optimization (bullet pooling, enemy pooling, particle redesign) is done without measurements and discussion. The only change made: `Damageable` per-hit log restricted to `Debug.isDebugBuild`.
+
+## 2026-12-29 - V3 decisions
+- Production UI keeps the existing architecture (PageHost, NavigationController, page views) and class names; the visual change is a token rewrite of `Theme.uss` plus a small component kit. No new UI framework.
+- Notifications and the confirmation dialog live in a runtime-created `UiOverlay` (no scene edit). Gameplay only raises one-way events; UI never changes gameplay. Two events were added: item name on `LootEvent` and `InventoryFull`.
+- Navigation list is data: `NavigationConfig.EffectivePages` merges the V3 list with the asset in memory (no asset write, no scene change). Retired ids `marketplace` / `robots` are hidden. Future pages are inert Coming Soon pages.
+- Keyboard: PageUp/PageDown cycle pages (arrow keys belong to player movement). Shortcuts are ignored while a text box has focus.
+- Destructive save actions use the modal dialog; if the dialog cannot be shown the action is not performed.
+- Only the inventory list is virtualized (the only unbounded list). Range lists stay as they are (bounded by facility caps); revisit if V2.7 benchmarks or many-robot tests show a cost.
+- Dev UI tools block saving for the session when they change inventory or money.

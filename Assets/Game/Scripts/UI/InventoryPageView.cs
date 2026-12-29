@@ -51,7 +51,14 @@ namespace InfinityForge.UI
         private Label capacityLabel, equippedName, equippedQuality, equippedInfo, equippedDps, equippedTraining;
         private Button equippedLockButton;
         private VisualElement sortBar;
-        private ScrollView list;
+        private ListView list;
+        private VisualElement filterRow, searchHost, listEmpty;
+        private Label filterSummary;
+        private readonly List<WeaponInstance> shown = new List<WeaponInstance>();
+        private readonly InventoryViewFilter filter = new InventoryViewFilter();
+        private DropdownField rarityDropdown, typeDropdown, lockDropdown;
+        private readonly List<Rarity> rarityChoices = new List<Rarity>();
+        private readonly List<WeaponCategory> typeChoices = new List<WeaponCategory>();
         private Label detailsEmpty;
         private VisualElement details;
         private Label detailName, detailSubtitle, qualityValue, sellValue, sellHint;
@@ -148,8 +155,12 @@ namespace InfinityForge.UI
             equippedTraining = root.Q<Label>("equipped-training");
             equippedLockButton = root.Q<Button>("equipped-lock-button");
             sortBar = root.Q("sort-bar");
-            list = root.Q<ScrollView>("weapon-list");
-            list.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            list = root.Q<ListView>("weapon-list");
+            filterRow = root.Q("filter-row");
+            searchHost = root.Q("search-host");
+            listEmpty = root.Q("list-empty");
+            filterSummary = root.Q<Label>("filter-summary");
+            SetupList();
             detailsEmpty = root.Q<Label>("details-empty");
             details = root.Q("details");
             detailName = root.Q<Label>("detail-name");
@@ -181,6 +192,7 @@ namespace InfinityForge.UI
             sellButton.clicked += OnSellClicked;
 
             BuildSortChips();
+            BuildFilters();
             RegisterStatTooltips(root);
 
             bound = true;
@@ -264,6 +276,7 @@ namespace InfinityForge.UI
             string previouslyEquippedId = equipment.HasWeapon ? equipment.Weapon.Id : null;
             if (equipment.TryEquip(weapon.Id))
             {
+                UiOverlay.Notify("equip", "Weapon equipped", FullName(weapon), NotificationKind.Good, NotificationPriority.Normal, "weapon");
                 // The old weapon goes back into the list: select it, so the comparison carries on instead of vanishing.
                 selectedId = previouslyEquippedId != null && playerInventory.Inventory.Find(previouslyEquippedId) != null
                     ? previouslyEquippedId
@@ -303,6 +316,8 @@ namespace InfinityForge.UI
                 if (trading.TrySell(weapon.Id, out double paid) == SellResult.Sold)
                 {
                     Debug.Log($"Sold {soldName} for {UiFormat.Number(paid)}");
+                    UiOverlay.Notify("sold", "Weapon sold", null, NotificationKind.Money, NotificationPriority.Normal, "coin", paid,
+                        (count, total) => $"+{UiFormat.Number(total)} money" + (count > 1 ? $" ({count} sales)" : $" for {soldName}"));
                     selectedId = neighbourId; // keep working down the list instead of losing the selection
                 }
             }
@@ -312,11 +327,10 @@ namespace InfinityForge.UI
         /// <summary>The weapon next to this one in the CURRENT sort order (the next, else the previous), or null.</summary>
         private string NeighbourOf(string weaponId)
         {
-            List<WeaponInstance> sorted = InventorySorter.Sort(playerInventory.Inventory.Items, sortKey, sortDescending, trading.GetSellValue);
-            int index = sorted.FindIndex(w => w.Id == weaponId);
+            int index = shown.FindIndex(w => w.Id == weaponId);
             if (index < 0) return null;
-            if (index + 1 < sorted.Count) return sorted[index + 1].Id;
-            return index > 0 ? sorted[index - 1].Id : null;
+            if (index + 1 < shown.Count) return shown[index + 1].Id;
+            return index > 0 ? shown[index - 1].Id : null;
         }
 
         // ---------- Drawing ----------
@@ -352,7 +366,7 @@ namespace InfinityForge.UI
             WeaponInstance weapon = equipment.Weapon;
             bool locked = playerInventory.Locks.IsLocked(weapon.Id);
 
-            equippedName.text = $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}{(locked ? " [L]" : "")}";
+            equippedName.text = $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}{(locked ? "  (locked)" : "")}";
             equippedName.style.color = RarityColor(weapon.Rarity);
             equippedInfo.text = weapon.ItemLevel.ToString();
             equippedQuality.text = UiFormat.Percent(WeaponRollQuality.Overall(weapon));
@@ -376,30 +390,136 @@ namespace InfinityForge.UI
             }
         }
 
+        // ---- the virtualized list: only the rows on screen exist, so full inventories stay cheap ----
+
+        private sealed class InvRow : VisualElement
+        {
+            public string WeaponId;
+            public readonly Label Name = new Label { pickingMode = PickingMode.Ignore };
+            public readonly Label Sub = new Label { pickingMode = PickingMode.Ignore };
+            public readonly Label Quality = new Label { pickingMode = PickingMode.Ignore };
+            public readonly UiIcon LockIcon = UiIcons.Create("lock", 16f, new Color(0.66f, 0.71f, 0.79f), new Color(0.957f, 0.773f, 0.259f));
+
+            public InvRow()
+            {
+                focusable = false;
+                AddToClassList("weapon-row");
+                AddToClassList("weapon-row--lv");
+                var info = new VisualElement { pickingMode = PickingMode.Ignore };
+                info.AddToClassList("weapon-row__info");
+                Name.AddToClassList("weapon-row__name");
+                Sub.AddToClassList("weapon-row__subtitle");
+                info.Add(Name);
+                info.Add(Sub);
+                var side = new VisualElement { pickingMode = PickingMode.Ignore };
+                side.AddToClassList("weapon-row__side");
+                LockIcon.style.display = DisplayStyle.None;
+                Quality.AddToClassList("weapon-row__quality");
+                side.Add(LockIcon);
+                side.Add(Quality);
+                Add(info);
+                Add(side);
+            }
+        }
+
+        private void SetupList()
+        {
+            list.itemsSource = shown;
+            list.selectionType = SelectionType.None;
+            list.makeItem = () =>
+            {
+                var row = new InvRow();
+                row.RegisterCallback<ClickEvent>(_ => { if (row.WeaponId != null) Select(row.WeaponId); });
+                tooltips.Register(row, () => row.WeaponId != null ? RowTooltip(playerInventory.Inventory.Find(row.WeaponId)) : null);
+                return row;
+            };
+            list.bindItem = (element, index) =>
+            {
+                var row = (InvRow)element;
+                if (index < 0 || index >= shown.Count) { row.WeaponId = null; return; }
+
+                WeaponInstance weapon = shown[index];
+                Color color = RarityColor(weapon.Rarity);
+                row.WeaponId = weapon.Id;
+                row.Name.text = DefinitionName(weapon);
+                row.Name.style.color = color;
+                row.Sub.text = $"{RarityName(weapon.Rarity)} \u00B7 Level {weapon.ItemLevel}";
+                row.Quality.text = UiFormat.Percent(WeaponRollQuality.Overall(weapon));
+                row.LockIcon.style.display = playerInventory.Locks.IsLocked(weapon.Id) ? DisplayStyle.Flex : DisplayStyle.None;
+                row.style.borderLeftColor = color;
+                row.EnableInClassList("weapon-row--selected", weapon.Id == selectedId);
+            };
+        }
+
+        private void BuildFilters()
+        {
+            VisualElement searchField = UiKit.MakeSearchField("Search by name or rarity", text => { filter.Search = text; dirty = true; }, out _);
+            searchHost.Add(searchField);
+
+            var rarityNames = new List<string> { "All rarities" };
+            foreach (Rarity rarity in Enum.GetValues(typeof(Rarity))) { rarityChoices.Add(rarity); rarityNames.Add(RarityName(rarity)); }
+            rarityDropdown = new DropdownField(rarityNames, 0);
+            rarityDropdown.RegisterValueChangedCallback(_ => { filter.RarityFilter = rarityDropdown.index == 0 ? (Rarity?)null : rarityChoices[rarityDropdown.index - 1]; dirty = true; });
+
+            var typeNames = new List<string> { "All types" };
+            WeaponCatalog catalog = playerInventory.Catalog;
+            if (catalog != null)
+                foreach (WeaponDefinition definition in catalog.definitions)
+                    if (definition != null && !typeChoices.Contains(definition.category)) { typeChoices.Add(definition.category); typeNames.Add(definition.category.ToString()); }
+            typeDropdown = new DropdownField(typeNames, 0);
+            typeDropdown.RegisterValueChangedCallback(_ => { filter.CategoryFilter = typeDropdown.index == 0 ? (WeaponCategory?)null : typeChoices[typeDropdown.index - 1]; dirty = true; });
+
+            lockDropdown = new DropdownField(new List<string> { "Locked + unlocked", "Locked only", "Unlocked only" }, 0);
+            lockDropdown.RegisterValueChangedCallback(_ => { filter.Lock = (LockFilter)lockDropdown.index; dirty = true; });
+
+            filterRow.Add(rarityDropdown);
+            filterRow.Add(typeDropdown);
+            filterRow.Add(lockDropdown);
+            UiKit.Tip(rarityDropdown, () => "Show only one rarity");
+            UiKit.Tip(typeDropdown, () => "Show only one weapon type");
+            UiKit.Tip(lockDropdown, () => "Show only locked or only unlocked weapons");
+        }
+
+        private void ClearFilters()
+        {
+            filter.Clear();
+            rarityDropdown.index = 0;
+            typeDropdown.index = 0;
+            lockDropdown.index = 0;
+            TextField box = searchHost.Q<TextField>();
+            if (box != null) box.SetValueWithoutNotify(string.Empty);
+            dirty = true;
+        }
+
         private void RefreshList(WeaponInventory inventory)
         {
-            float scrollY = list.scrollOffset.y;
-            list.contentContainer.Clear();
-
+            // Sort, then filter (display only). The list is a ListView, so scroll position survives refreshes and only visible rows are built.
             List<WeaponInstance> sorted = InventorySorter.Sort(inventory.Items, sortKey, sortDescending, trading.GetSellValue);
+            shown.Clear();
+            WeaponCatalog catalog = playerInventory.Catalog;
             foreach (WeaponInstance weapon in sorted)
             {
-                bool locked = playerInventory.Locks.IsLocked(weapon.Id);
-                WeaponInstance captured = weapon;
-
-                VisualElement row = WeaponListRow.Create(
-                    DefinitionName(weapon) + (locked ? " [L]" : ""),
-                    $"{RarityName(weapon.Rarity)} \u00B7 Level {weapon.ItemLevel}",
-                    UiFormat.Percent(WeaponRollQuality.Overall(weapon)),
-                    RarityColor(weapon.Rarity),
-                    weapon.Id == selectedId);
-
-                row.RegisterCallback<ClickEvent>(_ => Select(captured.Id));
-                tooltips.Register(row, () => RowTooltip(captured));
-                list.Add(row);
+                WeaponCategory category = default;
+                if (catalog != null && catalog.TryGetDefinition(weapon.DefinitionId, out WeaponDefinition definition)) category = definition.category;
+                if (filter.Matches(FullName(weapon), weapon.Rarity, category, playerInventory.Locks.IsLocked(weapon.Id))) shown.Add(weapon);
             }
+            list.RefreshItems();
 
-            list.schedule.Execute(() => list.scrollOffset = new Vector2(0f, scrollY)); // keep the scroll position
+            bool noItems = inventory.Count == 0;
+            bool noMatches = !noItems && shown.Count == 0;
+            filterSummary.text = filter.IsActive ? $"Showing {shown.Count} of {inventory.Count}" : " ";
+
+            listEmpty.Clear();
+            if (noItems)
+                listEmpty.Add(UiKit.MakeEmptyState("inventory", "No weapons yet", "Defeat enemies and walk over their loot to collect weapons."));
+            else if (noMatches)
+            {
+                VisualElement empty = UiKit.MakeEmptyState("search", "No weapons match", "Try different search words or clear the filters.");
+                empty.Add(UiKit.MakeButton("Clear filters", ClearFilters));
+                listEmpty.Add(empty);
+            }
+            listEmpty.style.display = noItems || noMatches ? DisplayStyle.Flex : DisplayStyle.None;
+            list.style.display = noItems || noMatches ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
         private void RefreshDetails()
@@ -508,6 +628,7 @@ namespace InfinityForge.UI
 
         private string RowTooltip(WeaponInstance weapon)
         {
+            if (weapon == null) return null;
             WeaponStats stats = StatsOf(weapon);
             return $"{FullName(weapon)}  (Level {weapon.ItemLevel})\n" +
                    $"Damage {UiFormat.Number(stats.Damage)}   Fire rate {UiFormat.Number(stats.ShotsPerSecond)}/s   DPS {UiFormat.Number(stats.Dps)}\n" +

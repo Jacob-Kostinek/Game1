@@ -2,13 +2,13 @@
     <ui:VisualElement name="nav-root" class="nav-root" picking-mode="Ignore">
         <ui:VisualElement name="sidebar" class="sidebar">
             <ui:VisualElement class="sidebar__header">
-                <ui:Label class="text sidebar__title" text="Menu" picking-mode="Ignore" />
+                <ui:Label class="text sidebar__title" text="MENU" picking-mode="Ignore" />
                 <ui:VisualElement name="collapse-button" class="nav-icon-button">
                     <ui:Label name="collapse-label" class="text" text="&lt;" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:ScrollView name="nav-list" class="sidebar__list" />
-            <ui:Label name="sidebar-hint" class="text text--muted sidebar__hint" text="Tab: collapse   Esc: close page" picking-mode="Ignore" />
+            <ui:Label name="sidebar-hint" class="text text--muted sidebar__hint" text="Tab: collapse   Esc: close   PgUp/PgDn: switch page" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="page-area" class="page-area" picking-mode="Ignore">
             <ui:VisualElement name="page-panel" class="panel page-panel">

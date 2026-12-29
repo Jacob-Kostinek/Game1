@@ -94,3 +94,6 @@ Compile; self-test; weapon effects per weapon; impacts (enemy, obstacle, ground 
 
 ## V2.6 feedback and V2.7 (2026-12-29) - all UNVERIFIED until the director reports
 Damage number timing after the fix (see V2_7_TESTS.md B); compile of the benchmark tools; all benchmark suites in Play Mode and in a Development Build; release-build frame log; cleanup/reload check; soak. Still manual/human: formal aim accuracy at C1, flat vs aimed path, enemy density readability, weaker hardware. V2.7 is the last milestone before V3; V3 starts only after the director reviews the V2.7 results.
+
+## V3 (2026-12-29) - all UNVERIFIED until the director reports
+Compile; Barlow fonts applied through USS; icons drawn correctly; every page at 1280x720 / 1920x1080 / 2560x1440 / 16:10 / 21:9; sidebar expanded/collapsed; notifications and dialog; inventory search/filters/virtualized list with a full inventory; tooltips at screen edges; combat-input blocking over pages; save/reload dialog flow. Full list: Docs/V3_TESTS.md. V3 performance is unmeasured; the V2.7 benchmark numbers are still outstanding.

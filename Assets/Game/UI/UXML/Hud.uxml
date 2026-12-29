@@ -1,18 +1,38 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="hud-root" class="hud-root">
-        <ui:VisualElement name="hud-status" class="panel hud-status">
-            <ui:VisualElement name="health-bar" class="bar">
-                <ui:VisualElement class="bar__fill bar__fill--health" />
-                <ui:Label class="bar__text" text="Health" />
+        <!-- top left: level badge, health, XP -->
+        <ui:VisualElement name="hud-top-left" class="hud-top-left">
+            <ui:VisualElement class="hud-level">
+                <ui:Label name="level-value" class="hud-level__value" text="1" />
             </ui:VisualElement>
-            <ui:VisualElement name="xp-bar" class="bar">
-                <ui:VisualElement class="bar__fill bar__fill--xp" />
-                <ui:Label class="bar__text" text="Level 1" />
+            <ui:VisualElement class="hud-bars">
+                <ui:VisualElement name="health-bar" class="bar bar--health">
+                    <ui:VisualElement class="bar__fill bar__fill--health" />
+                    <ui:Label class="bar__text" text="Health" />
+                </ui:VisualElement>
+                <ui:VisualElement name="xp-bar" class="bar bar--xp">
+                    <ui:VisualElement class="bar__fill bar__fill--xp" />
+                    <ui:Label class="bar__text" text="XP" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="money-text" class="text text--money" text="Money 0" />
+        </ui:VisualElement>
+
+        <!-- top right: money and passive income -->
+        <ui:VisualElement name="hud-top-right" class="hud-top-right">
+            <ui:VisualElement name="money-row" class="hud-money">
+                <ui:Label name="money-text" class="hud-money__value" text="0" />
+            </ui:VisualElement>
             <ui:Label name="income-text" class="text text--income" text="" />
         </ui:VisualElement>
-        <ui:Label name="weapon-text" class="text hud-weapon" text="" />
+
+        <!-- bottom left: equipped weapon -->
+        <ui:VisualElement name="hud-weapon" class="hud-bottom-left">
+            <ui:VisualElement>
+                <ui:Label name="weapon-text" class="hud-weapon__name" text="" />
+                <ui:Label name="weapon-stats" class="hud-weapon__stats" text="" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
         <ui:Label name="respawn-text" class="hud-respawn" text="" />
     </ui:VisualElement>
 </ui:UXML>

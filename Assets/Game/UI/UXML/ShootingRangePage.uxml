@@ -10,7 +10,7 @@
 
         <ui:VisualElement name="facility-root" class="range-facility">
             <ui:VisualElement name="overview-row" class="range-overview" />
-            <ui:VisualElement name="tab-bar" class="range-tabs" />
+            <ui:VisualElement name="tab-bar" class="range-tabs tabs" />
 
             <ui:VisualElement name="tab-robots" class="range-split">
                 <ui:VisualElement name="range-left" class="card range-left">

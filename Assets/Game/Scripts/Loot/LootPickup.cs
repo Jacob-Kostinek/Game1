@@ -16,6 +16,7 @@ namespace InfinityForge.Loot
         private float radius;
         private float expireAt;
         private PlayerInventory playerInventory;
+        private float nextFullNotice;
 
         public void Initialize(WeaponInstance weapon, string label, float radius, float lifetimeSeconds)
         {
@@ -52,9 +53,16 @@ namespace InfinityForge.Loot
                 Debug.Log($"Picked up {label}");
                 LootVisual visual = GetComponent<LootVisual>();      // presentation only (V2.6)
                 if (visual != null)
-                    PresentationEvents.RaiseLootCollected(new LootEvent { position = transform.position, rarity = visual.Rarity, color = visual.Color });
+                    PresentationEvents.RaiseLootCollected(new LootEvent { position = transform.position, rarity = visual.Rarity, color = visual.Color, label = label });
                 weapon = null;
                 Destroy(gameObject);
+            }
+            else if (Time.time >= nextFullNotice)
+            {
+                // The inventory is full: the item stays on the ground. Tell the player (presentation only), at most every few seconds.
+                nextFullNotice = Time.time + 4f;
+                LootVisual full = GetComponent<LootVisual>();
+                PresentationEvents.RaiseInventoryFull(new LootEvent { position = transform.position, rarity = full != null ? full.Rarity : default, color = full != null ? full.Color : Color.white, label = label });
             }
         }
     }

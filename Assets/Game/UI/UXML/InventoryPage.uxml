@@ -19,7 +19,7 @@
                         <ui:Label name="equipped-dps" class="equipped-stat__value" text="-" />
                     </ui:VisualElement>
                     <ui:VisualElement class="equipped-stat">
-                        <ui:Label class="equipped-stat__caption" text="Effective DPS (with training)" />
+                        <ui:Label class="equipped-stat__caption" text="DPS with training" />
                         <ui:Label name="equipped-training" class="equipped-stat__value" text="-" />
                     </ui:VisualElement>
                 </ui:VisualElement>
@@ -30,8 +30,12 @@
                 <ui:Label class="section-title list-header__title" text="Owned weapons" />
                 <ui:Label name="capacity-label" class="text text--small text--muted no-shrink" text="0 / 0 items" />
             </ui:VisualElement>
+            <ui:VisualElement name="search-host" class="no-shrink" />
+            <ui:VisualElement name="filter-row" class="filter-row no-shrink" />
             <ui:VisualElement name="sort-bar" class="sort-bar no-shrink" />
-            <ui:ScrollView name="weapon-list" class="weapon-list" />
+            <ui:Label name="filter-summary" class="text text--small text--muted no-shrink filter-summary" text=" " />
+            <ui:ListView name="weapon-list" class="weapon-list" fixed-item-height="62" virtualization-method="FixedHeight" selection-type="None" show-border="false" />
+            <ui:VisualElement name="list-empty" class="list-empty" />
         </ui:VisualElement>
 
         <ui:VisualElement name="inventory-right" class="inventory-right card">

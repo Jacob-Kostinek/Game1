@@ -112,6 +112,7 @@ namespace InfinityForge.UI
         {
             var content = new VisualElement();
             content.AddToClassList("coming-soon");
+            if (UiIcons.Has(page.id)) content.Add(UiIcons.Create(page.id, 48f, new Color(0.66f, 0.71f, 0.79f), new Color(0.376f, 0.647f, 0.98f)));
 
             var heading = new Label(page.displayName);
             heading.AddToClassList("card-title");

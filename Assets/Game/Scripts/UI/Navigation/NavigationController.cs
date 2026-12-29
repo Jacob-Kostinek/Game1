@@ -64,14 +64,42 @@ namespace InfinityForge.UI
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || config == null) return;
 
-            if (keyboard.tabKey.wasPressedThisFrame) State.ToggleSidebar();
             if (keyboard.escapeKey.wasPressedThisFrame) HandleEscape();
+            if (UiTextFocus.Active) return; // typing in a search box: letters and Tab are text, not shortcuts
 
-            foreach (PageDefinition page in config.pages)
+            if (keyboard.tabKey.wasPressedThisFrame) State.ToggleSidebar();
+
+            // Keyboard navigation of the sidebar (V3): while a page is open, Page Down / Page Up move to the next / previous
+            // available page. (Arrow keys stay free: they move the player in combat.)
+            if (State.IsPageOpen)
+            {
+                if (keyboard.pageDownKey.wasPressedThisFrame) CyclePage(1);
+                if (keyboard.pageUpKey.wasPressedThisFrame) CyclePage(-1);
+            }
+
+            foreach (PageDefinition page in config.EffectivePages)
             {
                 bool pressed = (page.shortcut != Key.None && keyboard[page.shortcut].wasPressedThisFrame)
                                || (page.alternateShortcut != Key.None && keyboard[page.alternateShortcut].wasPressedThisFrame);
                 if (pressed) TryOpen(page);
+            }
+        }
+
+        /// <summary>Opens the next (or previous) page that can be opened, in sidebar order. Skips Coming Soon and locked pages.</summary>
+        public void CyclePage(int direction)
+        {
+            IReadOnlyList<PageDefinition> list = config.EffectivePages;
+            int start = -1;
+            for (int i = 0; i < list.Count; i++)
+                if (State.CurrentPage != null && list[i].id == State.CurrentPage.id) { start = i; break; }
+            if (start < 0) return;
+
+            for (int step = 1; step < list.Count; step++)
+            {
+                PageDefinition candidate = list[((start + direction * step) % list.Count + list.Count) % list.Count];
+                if (candidate.showsArena || GetAvailability(candidate).State != PageState.Available) continue;
+                TryOpen(candidate);
+                return;
             }
         }
 

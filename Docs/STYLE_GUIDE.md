@@ -146,3 +146,6 @@ Production bullet path (flat vs aimed) and chest height; aim assist design (if e
 All formal aiming accuracy measurements (lab guided report not reviewed), projectile-collision behaviour in production, all performance baselines and frame times, 1280x720/1440p/16:10/21:9 checks, UI layout/contrast checks of P2 + Barlow in production, Faceted Natural vs Plain visual comparison screenshots, effect cap adequacy at Stress loads, production adoption of every item above. The director's manual Camera Lab play (2026-12-28) found everything working well and the camera experience satisfying; that is a qualitative impression only.
 ### Production tasks still to be approved separately
 Adopt C1 + zoom + ground ring in the production camera; adopt Chest aiming; production projectile collision (first valid hit, extensible); Settings page; apply P2 + Barlow + Duotone to production UI; promote shaders/profiles to production; first production assets.
+
+## V3 implementation status (2026-12-29)
+P2 palette, Barlow fonts, duotone icons and the management-interface patterns above were implemented as production UI in V3 (Docs/V3_UI.md). Unverified until the director reviews it in Unity.

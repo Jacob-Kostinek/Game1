@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-29 - V3 Production UI Overhaul (implemented in one pass; NOT compiled or run in Unity; nothing measured)
+- New theme tokens (P2 palette, Barlow / Barlow Condensed) in `Theme.uss`; reusable component kit (`Scripts/UI/Kit`), production icon set, tabs, upgrade card, search field, empty/locked states.
+- Navigation: full page list (Gameplay/Character/Economy/Automation/Progress/General), icons, selected bar, lock indicators, PageUp/PageDown cycling; future pages are inert Coming Soon. `NavigationConfig.EffectivePages` merges with the asset without editing it.
+- HUD redesign; notification system (`UiOverlay`, `NotificationQueue`) and modal confirmation dialog; rich tooltips with bottom/right clamping.
+- Inventory: search, rarity/type/lock filters, virtualized list. Character: reusable upgrade cards. Shooting Range: shared tab style, notifications, tooltips. Settings: tabbed groups. Save: modal confirmations.
+- Presentation-only gameplay hooks: `LootEvent.label`, `PresentationEvents.InventoryFull` (raised by `LootPickup` while the inventory is full).
+- Dev: Ctrl+F1 UI test panel, `UiSelfTest` in the regression suite. Docs: V3_UI.md, V3_TESTS.md.
+- Unchanged: combat, balance, loot rates, economy, progression, training costs, inventory/equipment rules, automation formulas, offline income, save formats, camera. V2.7 benchmark numbers still outstanding.
+
 ## 2026-12-29 - V2.7 closed
 - Director reviewed V2.7 ("looks good"); V2.6 and the damage number timing fix confirmed good. Compile fixes: `BenchmarkReport` static field (UAL0010/0013), `PresentationLibrary` moved into its own file with the existing asset re-pointed (missing-script warning), `stats p99` rounding, and the V2.5 `aimed mode points at the chest point` self-test assumption (aim point is 10.0045 m away, not 10 m). The remaining Console warning is the expected presentation self-test listener exception.
 - Benchmark results are not recorded in the docs yet; run the suites whenever hardware numbers are wanted (Docs/V2_7_TESTS.md).

@@ -1,5 +1,8 @@
 # Current Task
 
+## Update 2026-12-29 (V3)
+**V3 Production UI Overhaul** is implemented in one pass (Docs/V3_UI.md) and waits for the director's Unity compile, visual review and testing (Docs/V3_TESTS.md). Nothing was compiled, run or looked at; performance is unmeasured. V4 has NOT been started. The V2.7 benchmark numbers are still outstanding.
+
 ## Update 2026-12-29 (V2.7 closed)
 V2.7 closed by the director. V2 Technical Foundation is complete. Waiting for the V3 direction; nothing in V3 has been started.
 

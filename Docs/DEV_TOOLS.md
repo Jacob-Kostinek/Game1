@@ -35,3 +35,6 @@ In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, 
 - Editor menu `Tools > Infinity Forge > Benchmarks`: open results folder, compare two results, run all self-tests.
 - Results: `Benchmarks/Results/` (git-ignored). `ReleaseFrameLogger` (all builds) activates only with the command-line option `-ifFrameLog [seconds]` and writes `frame_log.csv` to the persistent data folder.
 - Hotkeys in use now: F2-F12 (see above), Home/Shift+Home (style lab), Insert/Up/Down/Enter/End (benchmark panel while open).
+
+## UI test tools (V3, `UNITY_EDITOR || DEBUG`)
+**Ctrl+F1** opens a panel: sample / burst notifications, confirmation dialog, fill inventory (to capacity or +25), money +1e6 / +1e12 / +1e18. The first inventory or money change switches saving OFF for the Play session. `UiSelfTest` runs with Ctrl+F8 (`PASS UI (V3)`). Compiled out of release builds.

@@ -42,6 +42,8 @@ namespace InfinityForge.Presentation
         public Vector3 position;
         public Rarity rarity;
         public Color color;
+        /// <summary>Display name of the item (for notifications). May be null.</summary>
+        public string label;
     }
 
     /// <summary>
@@ -57,6 +59,8 @@ namespace InfinityForge.Presentation
         public static event Action<DamageEvent> Damage;
         public static event Action<LootEvent> LootDropped;
         public static event Action<LootEvent> LootCollected;
+        /// <summary>The player walked over loot but the inventory was full (V3 notifications).</summary>
+        public static event Action<LootEvent> InventoryFull;
 
         private static bool loggedError;
 
@@ -65,6 +69,7 @@ namespace InfinityForge.Presentation
         public static void RaiseDamage(DamageEvent e) { try { Damage?.Invoke(e); } catch (Exception ex) { Report(ex); } }
         public static void RaiseLootDropped(LootEvent e) { try { LootDropped?.Invoke(e); } catch (Exception ex) { Report(ex); } }
         public static void RaiseLootCollected(LootEvent e) { try { LootCollected?.Invoke(e); } catch (Exception ex) { Report(ex); } }
+        public static void RaiseInventoryFull(LootEvent e) { try { InventoryFull?.Invoke(e); } catch (Exception ex) { Report(ex); } }
 
         private static void Report(Exception ex)
         {

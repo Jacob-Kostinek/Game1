@@ -1,35 +1,50 @@
 /*
- * Shared look of the interface. ONE place for colors, text sizes and spacing.
+ * V3 production theme: P2 palette, Barlow / Barlow Condensed. ONE place for colors, text sizes and spacing.
  * Every UI document gets the class "theme" on its root (done in code by UiToolkitSetup), which makes these
  * variables available to everything inside it. Rarity colors are NOT here: they come from the
  * Weapon Generation Config and are applied by code.
- * Placeholder styling: the visual development milestone will restyle this file.
+ * Component classes added in V3 are at the bottom of this file (section "V3 component library").
  */
 
 .theme {
-    --color-text: rgb(255, 255, 255);
-    --color-text-muted: rgb(180, 185, 195);
-    --color-panel: rgba(10, 12, 18, 0.65);
-    --color-bar-background: rgba(0, 0, 0, 0.60);
-    --color-health: rgb(220, 70, 70);
-    --color-xp: rgb(80, 170, 235);
-    --color-money: rgb(255, 214, 51);
-    --color-warning: rgb(255, 90, 90);
-    --color-accent: rgb(70, 130, 220);
-    --color-accent-dim: rgba(70, 130, 220, 0.45);
-    --color-better: rgb(90, 225, 120);
-    --color-worse: rgb(255, 100, 100);
-    --color-neutral: rgb(200, 205, 215);
-    --color-card: rgba(255, 255, 255, 0.05);
-    --color-border: rgba(255, 255, 255, 0.14);
+    /* V3 design tokens (P2 palette, STYLE_GUIDE section 15). Change colours HERE only. */
+    --color-bg: rgb(10, 14, 21);
+    --color-panel-solid: rgb(27, 36, 50);
+    --color-raised: rgb(38, 51, 73);
+    --color-border: rgb(82, 100, 124);
+    --color-border-strong: rgb(107, 127, 153);
+    --color-accent: rgb(59, 130, 246);
+    --color-accent-text: rgb(96, 165, 250);
+    --color-button: rgb(37, 99, 235);
+    --color-button-hover: rgb(59, 123, 245);
+    --color-text: rgb(248, 250, 252);
+    --color-text-muted: rgb(169, 182, 202);
+    --color-disabled-text: rgb(123, 139, 161);
+    --color-disabled-bg: rgb(32, 42, 57);
+    --color-selected: rgb(29, 58, 102);
+    --color-hover: rgb(44, 59, 82);
+    --color-money: rgb(244, 197, 66);
+    --color-better: rgb(74, 222, 128);
+    --color-worse: rgb(251, 123, 123);
+    --color-neutral: rgb(169, 182, 202);
+    --color-warning: rgb(251, 123, 123);
+    --color-health: rgb(239, 90, 90);
+    --color-xp: rgb(96, 165, 250);
+    --color-panel: rgba(10, 14, 21, 0.80);
+    --color-bar-background: rgba(5, 8, 12, 0.75);
+    --color-card: rgb(27, 36, 50);
+    --color-accent-dim: rgb(29, 58, 102);
 
-    --font-size-small: 18px;
-    --font-size-body: 22px;
-    --font-size-title: 44px;
+    --font-size-small: 16px;
+    --font-size-body: 18px;
+    --font-size-title: 40px;
 
     --space-s: 6px;
     --space-m: 12px;
-    --radius: 6px;
+    --radius: 4px;
+
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-Regular.ttf");
+    color: var(--color-text);
 }
 
 /* ---- Generic building blocks (reused by every page) ---- */
@@ -43,7 +58,7 @@
 .text {
     color: var(--color-text);
     font-size: var(--font-size-body);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     white-space: normal; /* explanatory text wraps instead of being cut off */
 }
 
@@ -95,7 +110,7 @@
     bottom: 0;
     color: var(--color-text);
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     -unity-text-align: middle-center;
 }
 
@@ -131,7 +146,7 @@
     top: 38%;
     color: var(--color-warning);
     font-size: var(--font-size-title);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     -unity-text-align: middle-center;
 }
 
@@ -151,7 +166,7 @@
 
 .offline-title {
     font-size: 30px;
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     margin-bottom: var(--space-m);
 }
 
@@ -174,7 +189,7 @@
 .sidebar {
     width: 300px;
     padding: 10px;
-    background-color: rgb(12, 14, 20);
+    background-color: var(--color-bg);
 }
 
 .sidebar--collapsed {
@@ -223,7 +238,7 @@
     padding-left: 4px;
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .sidebar--collapsed .nav-heading {
@@ -247,7 +262,7 @@
 }
 
 .nav-button:hover {
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: var(--color-hover);
 }
 
 .nav-button--active {
@@ -262,10 +277,10 @@
     width: 44px;
     height: 44px;
     border-radius: var(--radius);
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: var(--color-hover);
     color: var(--color-text);
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     -unity-text-align: middle-center;
 }
 
@@ -294,11 +309,11 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--radius);
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: var(--color-hover);
 }
 
 .nav-icon-button:hover {
-    background-color: rgba(255, 255, 255, 0.25);
+    background-color: var(--color-hover);
 }
 
 .page-area {
@@ -311,7 +326,7 @@
     flex-grow: 1;
     overflow: hidden; /* a page can never paint over the sidebar or spill out of its panel */
     max-width: 1500px;
-    background-color: rgb(14, 17, 24); /* fully opaque: the arena never shows through a management page */
+    background-color: rgb(14, 20, 30); /* fully opaque: the arena never shows through a management page */
 }
 
 .page-header {
@@ -341,7 +356,7 @@
     padding: 8px 12px;
     border-radius: var(--radius);
     border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.25);
+    border-color: var(--color-hover);
     background-color: rgba(0, 0, 0, 0.92);
     color: var(--color-text);
     font-size: var(--font-size-small);
@@ -361,13 +376,13 @@
 .card-title {
     color: var(--color-text);
     font-size: 30px;
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .section-title {
     color: var(--color-text);
     font-size: var(--font-size-body);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .section-label {
@@ -419,14 +434,14 @@
     padding: 0 12px;
     border-width: 0;
     border-radius: var(--radius);
-    background-color: rgba(255, 255, 255, 0.14);
+    background-color: var(--color-raised);
     color: var(--color-text);
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .button:hover {
-    background-color: rgba(255, 255, 255, 0.26);
+    background-color: var(--color-hover);
 }
 
 .button:disabled {
@@ -469,14 +484,14 @@
     margin: 0 8px 8px 0;
     padding: 6px 12px;
     border-radius: 12px;
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: var(--color-hover);
     color: var(--color-text-muted);
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .chip:hover {
-    background-color: rgba(255, 255, 255, 0.20);
+    background-color: var(--color-hover);
 }
 
 .chip--active {
@@ -516,7 +531,7 @@
     flex-basis: 0;
     min-width: 0;
     min-height: 0;
-    background-color: rgb(22, 26, 35);
+    background-color: var(--color-panel-solid);
 }
 
 .inventory-page--narrow {
@@ -563,7 +578,7 @@
     border-radius: var(--radius);
     border-width: 1px;
     border-color: var(--color-border);
-    background-color: rgb(30, 36, 48);
+    background-color: var(--color-raised);
 }
 
 .dps-banner__title {
@@ -573,7 +588,7 @@
 
 .dps-banner__value {
     font-size: 30px;
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     white-space: normal;
 }
 
@@ -627,7 +642,7 @@
 .equipped-stat__value {
     color: var(--color-text);
     font-size: 22px;
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     white-space: normal;
 }
 
@@ -671,7 +686,7 @@
 }
 
 .weapon-row:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: var(--color-hover);
 }
 
 .weapon-row--selected {
@@ -691,7 +706,7 @@
     white-space: normal; /* long names wrap inside the row */
     color: var(--color-text);
     font-size: var(--font-size-body);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .weapon-row__subtitle {
@@ -742,7 +757,7 @@
     flex-grow: 1.4;
     flex-basis: 0;
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     -unity-text-align: middle-right;
     white-space: normal;
 }
@@ -835,7 +850,7 @@
     margin-left: 8px;
     padding: 2px 8px;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.14);
+    background-color: var(--color-raised);
     color: var(--color-text-muted);
     font-size: 14px;
 }
@@ -865,7 +880,7 @@
     background-color: var(--color-accent-dim);
     color: var(--color-text);
     font-size: var(--font-size-body);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 /* ---- Settings page ---- */
@@ -906,7 +921,7 @@
 .settings-row__value {
     color: var(--color-text);
     font-size: var(--font-size-body);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .settings-row__control {
@@ -1023,7 +1038,7 @@
     border-radius: var(--radius);
     border-width: 1px;
     border-color: var(--color-border);
-    background-color: rgb(28, 33, 44);
+    background-color: var(--color-raised);
 }
 
 .range-tile__caption {
@@ -1034,7 +1049,7 @@
 .range-tile__value {
     color: var(--color-text);
     font-size: 28px;
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .range-tile__value--money {
@@ -1067,13 +1082,13 @@
 .range-left {
     width: 42%;
     margin-right: 10px;
-    background-color: rgb(22, 26, 35);
+    background-color: var(--color-panel-solid);
 }
 
 .range-right {
     flex-grow: 1;
     flex-basis: 0;
-    background-color: rgb(22, 26, 35);
+    background-color: var(--color-panel-solid);
 }
 
 .range-split--narrow .range-left {
@@ -1088,7 +1103,7 @@
     bottom: 0;
     width: 86%;
     border-color: var(--color-accent);
-    background-color: rgb(24, 29, 40);
+    background-color: var(--color-panel-solid);
 }
 
 .range-right__head {
@@ -1119,7 +1134,7 @@
     border-radius: var(--radius);
     border-left-width: 5px;
     border-color: var(--color-accent);
-    background-color: rgb(34, 42, 58);
+    background-color: var(--color-raised);
 }
 
 .range-summary__line {
@@ -1139,16 +1154,16 @@
     border-width: 1px;
     border-left-width: 5px;
     border-color: var(--color-border);
-    background-color: rgb(30, 36, 48);
+    background-color: var(--color-raised);
 }
 
 .range-row:hover {
-    background-color: rgb(42, 50, 66);
+    background-color: var(--color-hover);
 }
 
 .range-row--selected {
     border-color: var(--color-accent);
-    background-color: rgb(40, 62, 100);
+    background-color: var(--color-selected);
 }
 
 .range-row--idle {
@@ -1156,7 +1171,7 @@
 }
 
 .range-row--empty {
-    background-color: rgb(24, 28, 38);
+    background-color: var(--color-bg);
 }
 
 .range-row__line {
@@ -1168,7 +1183,7 @@
 .range-row__title {
     color: var(--color-text);
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .range-row__sub {
@@ -1188,11 +1203,11 @@
 .range-pick {
     padding: 4px 10px;
     margin-bottom: 4px;
-    background-color: rgb(30, 36, 48);
+    background-color: var(--color-raised);
 }
 
 .range-pick:hover {
-    background-color: rgb(42, 50, 66);
+    background-color: var(--color-hover);
 }
 
 .range-pick__right {
@@ -1202,12 +1217,12 @@
 .range-pick__income {
     color: var(--color-text);
     font-size: var(--font-size-small);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .range-pick__change {
     font-size: 16px;
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .range-row-best {
@@ -1220,7 +1235,7 @@
 
 .range-expansion {
     margin-bottom: 10px;
-    background-color: rgb(22, 26, 35);
+    background-color: var(--color-panel-solid);
 }
 
 /* Colour overrides that must win over the label classes above (higher specificity) */
@@ -1242,7 +1257,7 @@
 
 .range-upgrade {
     margin-bottom: 8px;
-    background-color: rgb(22, 26, 35);
+    background-color: var(--color-panel-solid);
 }
 
 .range-upgrade__head {
@@ -1312,7 +1327,7 @@
 
 .range-view__page {
     color: var(--color-text);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
     margin: 0 10px 0 4px;
 }
 
@@ -1334,7 +1349,7 @@
     border-radius: 6px;
     border-width: 1px;
     border-color: var(--color-border);
-    background-color: rgb(10, 12, 18);
+    background-color: var(--color-bg);
     -unity-background-scale-mode: scale-to-fit;
 }
 
@@ -1366,7 +1381,7 @@
 
 .range-view__lane {
     color: var(--color-text);
-    -unity-font-style: bold;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal;
 }
 
 .range-view__line {
@@ -1386,3 +1401,204 @@
 .range-view__line.text--money {
     color: var(--color-money);
 }
+
+
+/* ======================================================================================
+ * V3 component library (reusable; see Scripts/UI/Kit/UiKit.cs for the code that creates these)
+ * ====================================================================================== */
+
+.page-title, .card-title, .section-title, .nav-heading, .range-tile__value, .dps-banner__value, .equipped-stat__value,
+.hud-level, .hud-money__value, .currency__value, .stat-big, .dialog__title, .empty-state__title, .toast__title {
+    -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal;
+}
+.page-title { font-size: 34px; letter-spacing: 1px; }
+.page-panel { border-width: 1px; border-color: var(--color-border); border-radius: 6px; }
+.section-title { font-size: 22px; color: var(--color-text); letter-spacing: 0.5px; }
+.card { border-radius: 6px; background-color: var(--color-panel-solid); border-color: var(--color-border); }
+.card--selected { border-color: var(--color-accent); background-color: var(--color-selected); }
+.card--raised { background-color: var(--color-raised); }
+.text { white-space: normal; }
+
+/* buttons: default = secondary */
+.button { height: 38px; min-width: 38px; border-width: 1px; border-color: var(--color-border); background-color: var(--color-raised);
+    color: var(--color-text); font-size: var(--font-size-small); -unity-text-align: middle-center; }
+.button:hover { background-color: var(--color-hover); border-color: var(--color-border-strong); }
+.button:disabled { opacity: 1; background-color: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: var(--color-disabled-bg); }
+.button--primary { background-color: var(--color-button); border-color: var(--color-button); }
+.button--primary:hover { background-color: var(--color-button-hover); border-color: var(--color-button-hover); }
+.button--danger { background-color: rgb(153, 40, 40); border-color: rgb(153, 40, 40); }
+.button--danger:hover { background-color: rgb(190, 60, 60); border-color: rgb(190, 60, 60); }
+.button--ghost { background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
+.button--small { height: 30px; }
+.button--icon { width: 38px; padding: 0; align-items: center; justify-content: center; }
+.button-row .button { margin-right: 8px; }
+
+.icon { flex-shrink: 0; }
+.chip { border-width: 1px; border-color: var(--color-border); background-color: var(--color-panel-solid); color: var(--color-text-muted); padding: 4px 12px; margin: 0 6px 6px 0; border-radius: 4px; }
+.chip:hover { background-color: var(--color-hover); color: var(--color-text); }
+.chip--active { background-color: var(--color-selected); border-color: var(--color-accent); color: var(--color-text); }
+
+/* tabs */
+.tabs { flex-direction: row; flex-shrink: 0; border-bottom-width: 1px; border-color: var(--color-border); margin-bottom: 8px; }
+.tab { padding: 8px 18px; margin-bottom: -1px; border-bottom-width: 3px; border-color: rgba(0, 0, 0, 0); color: var(--color-text-muted);
+    font-size: 20px; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.tab:hover { color: var(--color-text); background-color: var(--color-hover); }
+.tab--active { color: var(--color-text); border-color: var(--color-accent); }
+
+/* search field and form controls */
+.search-field { flex-direction: row; align-items: center; height: 36px; padding: 0 8px; margin-bottom: 8px; flex-shrink: 0;
+    border-width: 1px; border-color: var(--color-border); border-radius: 4px; background-color: var(--color-bg); }
+.search-field__input { flex-grow: 1; margin: 0 4px; }
+.search-field__input > .unity-base-text-field__input { background-color: rgba(0, 0, 0, 0); border-width: 0; color: var(--color-text); font-size: var(--font-size-small); padding: 0; }
+.search-field__clear { width: 24px; height: 24px; padding: 0; margin: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.filter-row { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; align-items: center; margin-bottom: 2px; }
+.filter-row__label { color: var(--color-text-muted); font-size: 14px; margin-right: 8px; margin-bottom: 6px; }
+.theme .unity-base-popup-field__input, .theme .unity-base-text-field__input { background-color: var(--color-bg); border-color: var(--color-border); color: var(--color-text); border-radius: 4px; }
+.theme .unity-base-popup-field__text { color: var(--color-text); }
+.theme .unity-toggle__checkmark { background-color: var(--color-bg); border-color: var(--color-border-strong); border-radius: 3px; }
+.theme .unity-toggle__input:checked > .unity-toggle__checkmark { background-color: var(--color-button); border-color: var(--color-accent); }
+.theme .unity-base-slider__tracker { background-color: var(--color-bg); border-color: var(--color-border); }
+.theme .unity-base-slider__dragger { background-color: var(--color-accent); border-color: var(--color-accent-text); border-radius: 8px; }
+.theme .unity-base-field__label, .theme .unity-label { color: var(--color-text); }
+.theme .unity-base-slider .unity-base-text-field__input { min-width: 56px; }
+
+/* empty and locked states */
+.empty-state { align-items: center; justify-content: center; padding: 28px 16px; flex-grow: 1; }
+.empty-state__title { font-size: 24px; color: var(--color-text); margin-top: 8px; -unity-text-align: middle-center; white-space: normal; }
+.empty-state__text { color: var(--color-text-muted); font-size: var(--font-size-small); margin-top: 4px; -unity-text-align: middle-center; white-space: normal; max-width: 460px; }
+.locked-state { align-items: center; padding: 20px; border-width: 1px; border-color: var(--color-border); border-radius: 6px; background-color: var(--color-panel-solid); }
+
+/* currency and numbers */
+.currency { flex-direction: row; align-items: center; }
+.currency__value { color: var(--color-money); font-size: 22px; margin-left: 6px; }
+.stat-big { font-size: 28px; color: var(--color-text); }
+.kv-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom-width: 1px; border-color: rgb(46, 60, 82); }
+.kv-row__key { color: var(--color-text-muted); font-size: var(--font-size-small); flex-shrink: 1; margin-right: 12px; white-space: normal; }
+.kv-row__value { color: var(--color-text); font-size: var(--font-size-body); flex-shrink: 0; }
+
+/* progress bars: height by modifier, fill colour by modifier */
+.bar { border-radius: 3px; border-width: 1px; border-color: rgb(46, 60, 82); }
+.bar__text { -unity-text-align: middle-center; text-shadow: 1px 1px 2px rgb(0, 0, 0); }
+.bar__fill--xp { background-color: var(--color-xp); }
+.bar__fill--money { background-color: var(--color-money); }
+
+/* upgrade card (character training, later skills / talents / research) */
+.upgrade-card { margin-bottom: 8px; }
+.upgrade-card--locked { opacity: 0.6; }
+.upgrade-card--maxed { border-color: var(--color-better); }
+.upgrade-card__head { flex-direction: row; justify-content: space-between; align-items: center; }
+.upgrade-card__name { font-size: 20px; color: var(--color-text); flex-shrink: 1; white-space: normal; }
+.upgrade-card__level { color: var(--color-accent-text); font-size: var(--font-size-small); flex-shrink: 0; margin-left: 8px; }
+.upgrade-card__body { margin-top: 4px; }
+.upgrade-card__foot { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 8px; }
+.upgrade-card__foot .button { margin-bottom: 0; }
+.upgrade-card__reason { color: var(--color-text-muted); font-size: 14px; flex-shrink: 1; white-space: normal; margin-right: 8px; }
+
+/* tooltips (rich text allowed) */
+.tooltip { max-width: 380px; padding: 8px 12px; border-radius: 4px; border-width: 1px; border-color: var(--color-border-strong);
+    background-color: rgb(14, 20, 30); color: var(--color-text); font-size: var(--font-size-small); }
+
+/* notifications */
+.toast-stack { position: absolute; right: 24px; top: 92px; width: 380px; }
+.toast { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 8px 12px; border-radius: 4px; border-width: 1px; border-left-width: 5px;
+    border-color: var(--color-border); background-color: rgba(14, 20, 30, 0.94); }
+.toast__text { flex-grow: 1; flex-shrink: 1; margin-left: 10px; white-space: normal; }
+.toast__title { font-size: 20px; color: var(--color-text); }
+.toast__body { font-size: var(--font-size-small); color: var(--color-text-muted); }
+.toast--good { border-left-color: var(--color-better); }
+.toast--bad { border-left-color: var(--color-worse); }
+.toast--money { border-left-color: var(--color-money); }
+.toast--info { border-left-color: var(--color-accent); }
+.toast--major { background-color: rgba(29, 58, 102, 0.96); border-color: var(--color-accent-text); }
+.toast--major .toast__title { font-size: 26px; }
+.toast--fading { opacity: 0.0; }
+
+/* modal dialog */
+.dialog-scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(4, 7, 12, 0.72); align-items: center; justify-content: center; display: none; }
+.dialog { width: 520px; max-width: 92%; padding: 20px; border-radius: 6px; border-width: 1px; border-color: var(--color-border-strong); background-color: var(--color-panel-solid); }
+.dialog--danger { border-color: var(--color-worse); }
+.dialog__title { font-size: 28px; color: var(--color-text); margin-bottom: 8px; white-space: normal; }
+.dialog__body { font-size: var(--font-size-body); color: var(--color-text-muted); white-space: normal; margin-bottom: 16px; }
+.dialog__buttons { flex-direction: row; justify-content: flex-end; }
+.dialog__buttons .button { margin: 0 0 0 8px; min-width: 120px; }
+
+/* sidebar (V3) */
+.sidebar { width: 272px; padding: 10px 8px; background-color: var(--color-bg); border-right-width: 1px; border-color: var(--color-border); }
+.sidebar--collapsed { width: 72px; }
+.sidebar__title { color: var(--color-text); font-size: 24px; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; letter-spacing: 2px; }
+.nav-heading { font-size: 15px; letter-spacing: 2px; color: var(--color-text-muted); margin-top: 12px; padding-left: 8px; }
+.nav-heading:hover { color: var(--color-text); }
+.sidebar--collapsed .nav-heading { display: flex; height: 1px; font-size: 1px; margin: 8px 6px 4px 6px; padding: 0; background-color: rgb(46, 60, 82); color: rgba(0, 0, 0, 0); }
+.nav-button { height: 44px; padding: 0 6px; margin-bottom: 2px; border-left-width: 4px; border-color: rgba(0, 0, 0, 0); border-radius: 3px; }
+.nav-button:hover { background-color: var(--color-hover); }
+.nav-button--active { background-color: var(--color-selected); border-color: var(--color-accent); }
+.nav-button--active .nav-button__icon { background-color: rgba(0, 0, 0, 0); }
+.nav-button__icon { width: 32px; height: 32px; background-color: rgba(0, 0, 0, 0); align-items: center; justify-content: center; font-size: 14px; color: var(--color-text); }
+.nav-button__label { font-size: 20px; margin-left: 10px; color: var(--color-text); -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-SemiBold.ttf"); -unity-font-style: normal; white-space: nowrap; overflow: hidden; }
+.nav-button--locked .nav-button__label, .nav-button--soon .nav-button__label { color: var(--color-disabled-text); }
+.nav-button--locked { opacity: 0.7; }
+.nav-button--soon { opacity: 0.55; }
+.nav-button__lock { display: none; flex-shrink: 0; margin-left: 4px; }
+.nav-button--locked .nav-button__lock { display: flex; }
+.nav-button__badge { background-color: var(--color-raised); border-radius: 3px; font-size: 13px; padding: 1px 6px; color: var(--color-text-muted); }
+.nav-icon-button { width: 36px; height: 36px; background-color: var(--color-raised); border-width: 1px; border-color: var(--color-border); }
+.nav-icon-button:hover { background-color: var(--color-hover); }
+.page-area { padding: 16px; }
+.page-panel { padding: 14px 18px; background-color: rgb(14, 20, 30); max-width: 1600px; }
+.page-header { border-bottom-width: 1px; border-color: rgb(46, 60, 82); padding-bottom: 8px; margin-bottom: 12px; }
+
+/* combat HUD (V3): corners only, the centre stays clear */
+.hud-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.hud-top-left { position: absolute; left: 292px; top: 16px; width: 380px; flex-direction: row; align-items: center; }
+.hud-root--collapsed .hud-top-left { left: 92px; }
+.hud-level { width: 56px; height: 56px; flex-shrink: 0; margin-right: 10px; align-items: center; justify-content: center; border-radius: 28px; border-width: 2px;
+    border-color: var(--color-accent-text); background-color: var(--color-panel); }
+.hud-level__value { font-size: 28px; color: var(--color-text); -unity-text-align: middle-center; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.hud-bars { flex-grow: 1; padding: 6px 8px; border-radius: 4px; background-color: var(--color-panel); }
+.hud-bars .bar { margin-bottom: 4px; }
+.hud-bars .bar--health { height: 24px; }
+.hud-bars .bar--xp { height: 22px; margin-bottom: 0; }
+.hud-bars .bar--xp .bar__text { font-size: 14px; }
+.hud-top-right { position: absolute; right: 24px; top: 16px; align-items: flex-end; padding: 6px 12px; border-radius: 4px; background-color: var(--color-panel); }
+.hud-money { flex-direction: row; align-items: center; }
+.hud-money__value { font-size: 30px; color: var(--color-money); margin-left: 8px; }
+.hud-top-right .text--income { display: none; font-size: 15px; opacity: 1; }
+.hud-bottom-left { position: absolute; left: 292px; bottom: 20px; flex-direction: row; align-items: center; padding: 6px 12px; border-radius: 4px; border-left-width: 4px; border-color: var(--color-border); background-color: var(--color-panel); max-width: 460px; }
+.hud-root--collapsed .hud-bottom-left { left: 92px; }
+.hud-weapon__name { font-size: 20px; color: var(--color-text); white-space: normal; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-SemiBold.ttf"); -unity-font-style: normal; }
+.hud-weapon__stats { font-size: 15px; color: var(--color-text-muted); white-space: normal; }
+.hud-respawn { position: absolute; left: 50%; top: 28%; width: 420px; margin-left: -210px; padding: 12px; border-radius: 6px; border-width: 1px; border-color: var(--color-worse);
+    background-color: var(--color-panel); color: var(--color-worse); font-size: 36px; -unity-text-align: middle-center; white-space: normal;
+    -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+
+/* responsive helpers (classes are toggled from page code on width changes) */
+.page--compact .section-title { font-size: 20px; }
+.page--compact .kv-row__value { font-size: var(--font-size-small); }
+.scroll-fill { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+
+/* inventory (V3): filters, virtualized list rows */
+.filter-summary { margin-bottom: 4px; white-space: normal; }
+.filter-row .unity-base-popup-field { flex-grow: 1; flex-basis: 0; min-width: 104px; margin: 0 6px 6px 0; }
+.list-empty { display: none; flex-grow: 1; }
+.weapon-list .unity-scroll-view__content-container { padding-right: 4px; }
+.weapon-row--lv { flex-grow: 1; margin: 2px 2px 2px 0; padding: 4px 10px; }
+.weapon-row--lv .weapon-row__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 19px; }
+.weapon-row--lv .weapon-row__subtitle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
+.weapon-row__side { flex-direction: row; align-items: center; flex-shrink: 0; }
+.weapon-row__side .icon { margin-right: 6px; }
+.equipped-stat { width: 25%; padding-right: 6px; }
+.equipped-stat__value { font-size: 20px; }
+.equipped-stat__caption { font-size: 13px; }
+.inventory-page--narrow .equipped-stat { width: 50%; }
+
+/* character page (V3) */
+.character-page--narrow { flex-direction: column; align-items: stretch; }
+.character-page--narrow .character-left { width: auto; margin-right: 0; margin-bottom: 12px; }
+.upgrade-list { margin-top: 4px; }
+
+/* tabs: reset the built-in Button look (grey fill, margins, borders) so tabs read as flat underlined labels */
+.tab { background-color: rgba(0, 0, 0, 0); border-top-width: 0; border-left-width: 0; border-right-width: 0; border-bottom-width: 3px;
+    border-radius: 0; margin: 0 2px -1px 0; color: var(--color-text-muted); }
+.tab:hover { background-color: var(--color-hover); color: var(--color-text); }
+.tab--active { background-color: rgba(0, 0, 0, 0); border-bottom-color: var(--color-accent); color: var(--color-text); }
+.tab--active:hover { background-color: var(--color-hover); }

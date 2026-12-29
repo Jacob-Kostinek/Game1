@@ -75,7 +75,7 @@ namespace InfinityForge.UI
             {
                 VisualElement group = null;
 
-                foreach (PageDefinition page in navigation.Config.pages)
+                foreach (PageDefinition page in navigation.Config.EffectivePages)
                 {
                     if (page.category != category || string.IsNullOrWhiteSpace(page.id)) continue;
 
@@ -92,7 +92,7 @@ namespace InfinityForge.UI
             var group = new VisualElement();
             group.AddToClassList("nav-category");
 
-            var heading = new Label(category.ToString());
+            var heading = new Label(category.ToString().ToUpperInvariant());
             heading.AddToClassList("nav-heading");
             heading.RegisterCallback<ClickEvent>(_ => group.ToggleInClassList("nav-category--folded")); // click to fold a section
             group.Add(heading);
@@ -104,19 +104,22 @@ namespace InfinityForge.UI
             var button = new VisualElement { focusable = false };
             button.AddToClassList("nav-button");
 
-            string iconText = string.IsNullOrEmpty(page.iconText)
-                ? page.displayName.Substring(0, Math.Min(2, page.displayName.Length))
-                : page.iconText;
-
-            var icon = new Label(iconText) { pickingMode = PickingMode.Ignore };
+            // Icon: drawn from the production icon set by page id (or the page's icon name); letters only for an unknown icon.
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
             icon.AddToClassList("nav-button__icon");
+            string iconName = UiIcons.Has(page.id) ? page.id : (UiIcons.Has(page.iconText) ? page.iconText : null);
+            if (iconName != null) icon.Add(UiIcons.Create(iconName, 24f));
+            else icon.Add(new Label(string.IsNullOrEmpty(page.iconText) ? page.displayName.Substring(0, Math.Min(2, page.displayName.Length)) : page.iconText) { pickingMode = PickingMode.Ignore });
             var label = new Label(page.displayName) { pickingMode = PickingMode.Ignore };
             label.AddToClassList("nav-button__label");
             var badge = new Label("Soon") { pickingMode = PickingMode.Ignore }; // only visible for Coming Soon pages (see Theme.uss)
             badge.AddToClassList("nav-button__badge");
+            var lockIcon = UiIcons.Create("lock", 16f, new Color(0.66f, 0.71f, 0.79f), new Color(0.957f, 0.773f, 0.259f));
+            lockIcon.AddToClassList("nav-button__lock");
             button.Add(icon);
             button.Add(label);
             button.Add(badge);
+            button.Add(lockIcon);
 
             button.RegisterCallback<ClickEvent>(_ => navigation.TryOpen(page));
             tooltips.Register(button, () => TooltipFor(page));

@@ -10,13 +10,24 @@ namespace InfinityForge.UI
     /// Needs a Label named "tooltip" (class "tooltip") in this object's UI document.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class TooltipController : MonoBehaviour
     {
         [SerializeField, Min(0f)] private float showDelaySeconds = 0.35f;
 
+        /// <summary>The active tooltip service, so reusable components can register tooltips without a reference (V3). May be null.</summary>
+        public static TooltipController Current { get; private set; }
+
         private UIDocument document;
         private Label tooltip;
         private IVisualElementScheduledItem pendingShow;
+
+        private void Awake() => Current = this;
+
+        private void OnDestroy()
+        {
+            if (Current == this) Current = null;
+        }
 
         private bool EnsureBuilt()
         {
@@ -27,6 +38,7 @@ namespace InfinityForge.UI
             if (tooltip == null) return false;
 
             tooltip.pickingMode = PickingMode.Ignore;
+            tooltip.enableRichText = true; // tooltips may use <color=#4ADE80>..</color> to show better / worse values
             return true;
         }
 
@@ -57,6 +69,7 @@ namespace InfinityForge.UI
                 tooltip.text = text;
                 tooltip.style.display = DisplayStyle.Flex;
                 Place(position);
+                tooltip.RegisterCallbackOnce<GeometryChangedEvent>(_ => Place(position)); // re-place once its real size is known
             }).StartingIn((long)(showDelaySeconds * 1000f));
         }
 
@@ -72,11 +85,16 @@ namespace InfinityForge.UI
             float left = local.x + 18f;
             float top = local.y + 22f;
 
-            // Keep it on screen once its size is known.
+            // Keep it fully on screen once its size is known: shift left when it would run off the right edge,
+            // and flip above the pointer when it would run off the bottom edge.
             float parentWidth = tooltip.parent.resolvedStyle.width;
+            float parentHeight = tooltip.parent.resolvedStyle.height;
             float width = tooltip.resolvedStyle.width;
+            float height = tooltip.resolvedStyle.height;
             if (!float.IsNaN(width) && !float.IsNaN(parentWidth) && left + width > parentWidth - 8f)
                 left = Mathf.Max(8f, parentWidth - width - 8f);
+            if (!float.IsNaN(height) && !float.IsNaN(parentHeight) && top + height > parentHeight - 8f)
+                top = Mathf.Max(8f, local.y - height - 14f);
 
             tooltip.style.left = left;
             tooltip.style.top = top;
