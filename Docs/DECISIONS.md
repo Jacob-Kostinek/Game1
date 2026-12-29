@@ -274,3 +274,15 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Future Camera & Combat settings plan preserved (including reticle and ground ring customisation, off-screen indicators, prop fading, advanced camera, optional aim assist, reset, persistence). Most extra features optional.
 - The Camera Lab is considered complete (manual testing: works well, satisfied with appearance and functionality); it is not expanded further. No formal aim accuracy measurements, guided reports or performance benchmarks have been reviewed, so none are recorded as verified.
 - **V1.5 approved and delivered as `Docs/STYLE_GUIDE.md`**, the single authority for visual direction; conflicting statements in older documents are marked superseded. The V2 Technical Foundation proposal (`Docs/V2_PROPOSAL.md`) awaits approval; nothing in it is started.
+
+
+## 2026-12-28 - V2 Technical Foundation approved (director)
+- Whole V2 milestone approved, implemented ONE subtask at a time with testing and approval checkpoints. Order: V2.0, V2.1, V2.4, V2.5, V2.2, V2.3, V2.6, V2.7 (task identifiers unchanged). Camera and aiming come before detailed models because the camera perspective influences model, animation and environment design. Details in V2_PROPOSAL.md.
+- First production assets: Player + Swarmer. V2.4 ground ring defaults: cyan, 50% opacity, 2.4 m. V2.5: compare flat vs 3D chest-aimed projectiles before choosing; reliable collision at high speed/low frame rate; no weapon/balance change. V2.6: effect reductions never affect gameplay. Weaker-hardware validation stays outstanding; 1080p60 is the primary goal.
+- Restrictions unchanged: no economy, progression, automation, save-format, dimension, weapon-mechanic, full UI redesign, full Settings page, audio or multiplayer work in V2; no prestige/rebirth/ascension/resets ever.
+
+## 2026-12-28 - V2.0 Housekeeping decisions
+- Dev-tool guard symbol stays `UNITY_EDITOR || DEBUG` in 47 files. A trial switch to `DEVELOPMENT_BUILD` was reverted the same day: Unity 6.7 deprecates that directive (warning UAC0009) and recommends `DEBUG` / `UNITY_ENABLE_CHECKS` / `UNITY_INCLUDE_INSTRUMENTATION`.
+- `Editor/ReleaseBuildGuard.cs`: scene objects named `DevTools` are stripped from non-development builds automatically; release builds are blocked if a `Scenes/Dev` scene is enabled. The manual untag/re-tag routine is retired.
+- `WeaponConfig.cs` removed (unreferenced; replaced by `WeaponDefinition` in Task 4.3). The other previously listed obsolete scripts were already absent.
+- Company name already "Infinity Forge Games" (since Task 3.1); product name stays the working title "Game1". Renaming the product later changes the save folder; handle deliberately (DEV_TOOLS.md).

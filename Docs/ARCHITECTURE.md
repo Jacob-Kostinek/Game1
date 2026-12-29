@@ -35,7 +35,7 @@ See Assets/Game/ (Scripts by system, Scenes, Prefabs, Data, Models, Materials, T
 - `Bootstrap` MonoBehaviour (Assets/Game/Scripts/Core/Bootstrap.cs, namespace `InfinityForge.Core`): loads the Arena scene. It is the future place where core systems are created and connected.
 - Player (Assets/Game/Scripts/Player, namespace `InfinityForge.Player`): `PlayerController` (input + aiming, exposes `AimDirection`), `MovementMath` (pure rule), `PlayerMovementConfig` (ScriptableObject data), `FollowCamera` (presentation).
 - Combat (Assets/Game/Scripts/Combat, namespace `InfinityForge.Combat`): `Health` (plain C# rule: Max/Current/Damaged/Died), `Damageable` (MonoBehaviour wrapper; anything hurtable carries one).
-- Weapons (Assets/Game/Scripts/Weapons, namespace `InfinityForge.Weapons`): `WeaponConfig` (data per gun), `WeaponController` (trigger input -> shots), `FireRateLimiter` (pure rule), `Bullet` (projectile; prefab must have no collider; damages the first `Damageable` it sweeps into). Weapon is assigned directly for now; the equipment system will replace that.
+- Weapons (Assets/Game/Scripts/Weapons, namespace `InfinityForge.Weapons`): `WeaponDefinition`/`WeaponInstance` (data per weapon; the old prototype `WeaponConfig` was removed in V2.0), `WeaponController` (trigger input -> shots), `FireRateLimiter` (pure rule), `Bullet` (projectile; prefab must have no collider; damages the first `Damageable` it sweeps into). Weapon is assigned directly for now; the equipment system will replace that.
 - Player death: `PlayerDeathHandler` listens to the player's `Health.Died`, sets `PlayerController.InputEnabled=false`, waits `RespawnConfig.respawnDelaySeconds`, teleports to a respawn point, restores health.
 - `EnemySpawner` (+ `EnemySpawnerConfig`) tracks pending spawn times and subscribes to each spawned enemy's `Health.Died` to schedule replacements.
 - Progression (Assets/Game/Scripts/Progression, namespace `InfinityForge.Progression`): `CharacterStat` (enum), `CharacterUpgradeDefinition` (ScriptableObject with permanent id, base cost, cost growth, bonus per level, max level), `CharacterUpgrades` (plain C#: levels by id, purchase through the Wallet, additive multipliers), `PlayerCharacterUpgrades` (scene wrapper). `WeaponController` multiplies the equipped weapon's damage and fire rate by these character multipliers; weapons themselves know nothing about them. Per-weapon upgrades will live on weapon instances, and robots will not read character upgrades.
@@ -55,7 +55,7 @@ Everything else in this document is still planned.
 - `WeaponDefinition` (ScriptableObject, permanent string id) is the template of a weapon type. `WeaponInstance` is one generated weapon (GUID id, definition id, rarity, item level, rolled damage and shots/s, roll qualities). Instances are immutable: rolled values stay permanently attached to the weapon.
 - `WeaponGenerator` (plain C#) = definition base x item level multiplier x rarity roll multiplier. Randomness comes from `IRandomSource` so it can be tested with a fixed seed.
 - Rarity and item level are independent. Item level scales exponentially (damage x1.10 per level, fire rate x1.01 per level); rarity only adds a bounded roll multiplier. Adjacent rarity roll ranges overlap. The config warns if they do not.
-- Character training and future per-weapon upgrades are applied on top of the rolled values and never modify the instance's rolls. `WeaponConfig` (old prototype pistol) stays in use until Task 4.3 replaces it with equipped instances.
+- Character training and future per-weapon upgrades are applied on top of the rolled values and never modify the instance's rolls. (The old prototype `WeaponConfig` was replaced by equipped instances in Task 4.3 and deleted in V2.0.)
 - Future extension points (not built): more rolled stats (crit, magazine, reload, elemental), upgrade level, special attributes, lock flag, robot assignment, arena loot tables (they will choose rarity weights/item levels and call the generator).
 - `WeaponInstance` has one constructor with matching parameter names so Newtonsoft can load it in Task 4.5.
 
@@ -221,3 +221,7 @@ Everything else in this document is still planned.
 
 ### Camera Lab shot resolution (V1.4 closeout)
 `LabSimulation.RaycastShot(origin, dir, range, results)` fills a list of `LabRayHit` (enemy or obstacle, distance, point, normal) sorted nearest-first. `FireManual` applies the ordinary-projectile rule (first entry stops the bullet; an obstacle impact only spawns sparks). Future weapon behaviours are consumers of the same list (pierce = continue past entries, ricochet = re-cast from point with a reflected direction, explosive/area/chain = search from point/index). `LabObstacle` = vertical cylinder or AABB box. The production game has no such system yet; adopting collider aiming and projectile collision in production is a separate approved task.
+
+
+## Dev tools and release safety (V2.0)
+Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs` strips `DevTools` scene objects from non-development builds and blocks release builds that include `Scenes/Dev` scenes. See DEV_TOOLS.md.

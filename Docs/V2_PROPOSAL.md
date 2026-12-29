@@ -1,4 +1,13 @@
-# V2 - Technical Foundation (PROPOSAL, awaiting director approval; nothing started)
+# V2 - Technical Foundation (APPROVED 2026-12-28; implemented one subtask at a time)
+
+## Approved scope and order (director, 2026-12-28)
+Milestone approved with **one subtask at a time, each with testing and an approval checkpoint** (the milestone approval is not permission to build everything at once). Task identifiers are kept; the implementation order is:
+1. V2.0 Housekeeping  2. V2.1 Production Visual Foundation  3. V2.4 Camera Adoption  4. V2.5 Chest Aiming and Projectile Collision  5. V2.2 Asset Pipeline  6. V2.3 First Asset Slice (Player + Swarmer)  7. V2.6 Presentation Services  8. V2.7 Production Baseline.
+Reason for the order: the production camera and aiming direction should be settled before detailed models are built, since the camera perspective influences character, weapon, enemy, animation and environment design. Dependency note: V2.4/V2.5 do not need V2.1, but V2.4's ground ring and the Faceted Natural arena look benefit from V2.1 first; V2.2/V2.3 need V2.1 (shaders/materials). Nothing found that requires a different order. V2.2 starts only after the director confirms the Blender version. A Development Build with a Range View material is needed for V2.7 (open item: assign an Unlit base material to the Range View settings before the first build).
+Director refinements: V2.5 must compare flat muzzle-height projectiles against 3D projectiles aimed at the chest-plane point before choosing the production bullet path, keep projectile collision reliable at high speeds and low frame rates, and preserve all weapon stats, damage, fire rate, reload, rewards and balance. V2.4 ground ring defaults: cyan, 50% opacity, 2.4 m; camera controls must not interfere with menus, inventory scrolling, weapon controls or other UI. V2.3: Player (distinctive silhouette, weapon/equipment attachment points, future visible equipment progression) and Swarmer (Grasslands-appropriate, readable in groups, efficient animation, future variants). V2.6: pooled projectile/impact/muzzle/damage-number visuals, centralised intensity, density limits, distance simplification, accessibility, effects independent of gameplay math. V2.7: weaker-hardware validation stays outstanding; 1080p60 primary goal. Restrictions: no economy/progression/automation/save/dimension/weapon-mechanic/UI-redesign/Settings-page/audio/multiplayer changes; permanent progression philosophy unchanged (no prestige, rebirth, ascension or resets).
+
+# Original proposal text (2026-12-28)
+
 
 Purpose: move from visual experimentation to production. V2 prepares the real game (not the labs) for production-quality assets and for the camera, aiming and projectile direction approved in STYLE_GUIDE.md. It replaces the original milestone's "V2 Technical art foundation" and re-plans the rest of that milestone afterwards.
 

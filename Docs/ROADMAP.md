@@ -45,7 +45,15 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] V1.3 UI boards, icons, fonts, P1/P2 palettes, rarity readability, dimension palette boards (IMPLEMENTED and REVIEWED 2026-12-27; P2 + Duotone + Barlow Condensed/Barlow approved; layout/perf tests outstanding, see VISUAL_TESTS_OUTSTANDING.md)
   - [x] V1.4 Camera Lab (implemented as an isolated lab, closeout done; director's manual testing satisfied 2026-12-28; formal reports/benchmarks NOT reviewed; production camera unchanged)
   - [x] V1.5 Final style guide: Docs/STYLE_GUIDE.md (delivered 2026-12-28, awaiting the director's review)
-  - [ ] V2 Technical Foundation: proposal in Docs/V2_PROPOSAL.md awaiting approval (V3-V8 of the original milestone are re-planned after V2)
+  - [~] V2 Technical Foundation (APPROVED 2026-12-28, Docs/V2_PROPOSAL.md; one subtask at a time, order: V2.0, V2.1, V2.4, V2.5, V2.2, V2.3, V2.6, V2.7)
+    - [~] V2.0 Housekeeping (IMPLEMENTED 2026-12-28, awaiting the director's test; see Docs/DEV_TOOLS.md)
+    - [ ] V2.1 Production Visual Foundation
+    - [ ] V2.4 Camera Adoption
+    - [ ] V2.5 Chest Aiming and Projectile Collision
+    - [ ] V2.2 Asset Pipeline (needs Blender version)
+    - [ ] V2.3 First Asset Slice (Player + Swarmer)
+    - [ ] V2.6 Presentation Services
+    - [ ] V2.7 Production Baseline
 - [ ] Phase 7 — Character progression
 - [ ] Phase 8 — Arenas, dimensions, and bosses
 - [ ] Phase 9 — Crafting and additional automation
@@ -62,8 +70,8 @@ Basic inventory, a few weapons, loot drops, one automated robot, passive income,
 
 
 ## Camera and combat follow-up tasks (updated 2026-12-28; none started, each needs its own approval)
-- Production camera adoption: C1 Tactical + wheel zoom 0.75x-1.5x + ground ring.
-- Chest aiming adoption in production (decide bullet path: flat vs aimed; chest height) with the validation tests in CAMERA_DIRECTION.md.
+- Production camera adoption: C1 Tactical + wheel zoom 0.75x-1.5x + ground ring (= V2.4).
+- Chest aiming adoption in production (= V2.5; compare flat vs aimed projectiles first; chest height) with the validation tests in CAMERA_DIRECTION.md.
 - Production projectile collision: first valid enemy or blocking obstacle, extensible for future weapon mechanics (not implemented).
 - Settings page "Camera & Combat" section, persistence of preferences (with the future Settings phase); reticle customisation deferred to that stage.
 - Future visual development task: proper dither- or alpha-based environmental prop fading (replaces the lab stand-in).

@@ -12,8 +12,8 @@ See Docs/STYLE_LAB.md: runtime-built Grassland and Facility, procedural Player/S
 ## Honest status
 V1.2 could not be compiled or run by Claude (no Unity, no C# or shader compiler); only brace/#if balance was checked. The first Unity import is the first compile; expect fix-up iterations. No performance numbers exist yet.
 
-## Housekeeping still open (director)
-Delete obsolete scripts (DebugUpgradeShop, DebugInventoryPanel, UiTheme, DebugHealthLabel / RespawnLabel / MoneyLabel / LevelLabel, WeaponConfig); set Company / Product names; untag DevTools for build tests and re-tag before release; assign a Base Material (Unlit) to the Range View settings before the first build; supply dev PC specs and the installed Blender version.
+## Housekeeping (V2.0)
+Done in V2.0 (see DEV_TOOLS.md): obsolete script removed, dev tools hardened, company name verified. Still open for the director: assign a Base Material (Unlit) to the Range View settings before the first build (needed for V2.7), and note the product-name/save-folder caveat.
 
 ## Note
 If UI text ever disappears in Play mode, restart the Unity Editor (font atlas glitch seen 2026-12-27; not a project bug).
@@ -29,3 +29,7 @@ V1.4 closeout implemented in the lab (obstacle collision, guided collider-aim te
 
 ## Update 2026-12-28 (V1.5)
 V1.4 closed (director: manual testing satisfied; formal measurements not reviewed). V1.5 delivered: `Docs/STYLE_GUIDE.md` is the single authority; older docs reconciled (Chest aiming replaces Collider as preferred default; Faceted Natural preliminarily approved). Awaiting the director's review of the guide and approval of `Docs/V2_PROPOSAL.md`. Nothing in V2 is started. Production unchanged.
+
+
+## Update 2026-12-28 (V2)
+V2 Technical Foundation approved, one subtask at a time; order V2.0, V2.1, V2.4, V2.5, V2.2, V2.3, V2.6, V2.7. **Current: V2.0 Housekeeping implemented, awaiting the director's test and approval before V2.1.** Production gameplay, saves, economy, progression and UI unchanged.

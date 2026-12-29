@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 - V2.0 Housekeeping (implemented, not built or tested in Unity)
+- Dev-tool compile guard: a trial change to `DEVELOPMENT_BUILD` caused 50 UAC0009 deprecation warnings in Unity 6.7 and was reverted; guards remain `UNITY_EDITOR || DEBUG` (no net change in the 47 files).
+- New `Editor/ReleaseBuildGuard.cs`: strips `DevTools` scene objects from non-development builds, blocks release builds containing `Scenes/Dev` scenes, menu `Tools > Infinity Forge > Dev > Check release safety (V2.0)`.
+- Removed `Scripts/Weapons/WeaponConfig.cs` (+ meta), unreferenced. Company name verified as Infinity Forge Games; product name unchanged.
+- Docs: new DEV_TOOLS.md; V2_PROPOSAL marked approved with the revised order; ROADMAP, DECISIONS, ARCHITECTURE, CURRENT_TASK updated. No gameplay, economy, progression, automation, save or UI change.
+
 ## 2026-12-28 - V1.5 Style guide (docs only)
 - Added `STYLE_GUIDE.md` (approved / preliminary / open / unverified decisions) and `V2_PROPOSAL.md`. Rewrote `CAMERA_DIRECTION.md` (Chest aiming preferred, projectile collision separate). Reconciled DECISIONS (superseded markers + final entry), ROADMAP, VISUAL_DIRECTION, VISUAL_TESTS_OUTSTANDING (qualitative feedback recorded, nothing marked verified), CAMERA_LAB, STYLE_LAB, proposals, PERFORMANCE_BASELINE, GAME_DESIGN pointer. No code change.
 
