@@ -84,6 +84,9 @@ namespace InfinityForge.Player
             if (config == null || !InputEnabled) return;
 
             Move();
+#if UNITY_EDITOR || DEBUG
+            if (devAimOverride) { ApplyAim(devAimPoint); return; }
+#endif
             Aim();
         }
 
@@ -113,7 +116,11 @@ namespace InfinityForge.Player
             Plane aimPlane = new Plane(Vector3.up, new Vector3(0f, GroundY + chestHeight, 0f));
             if (!aimPlane.Raycast(ray, out float distance)) return;
 
-            Vector3 target = ray.GetPoint(distance);
+            ApplyAim(ray.GetPoint(distance));
+        }
+
+        private void ApplyAim(Vector3 target)
+        {
             AimPoint = target;
             Vector3 flat = target - transform.position;
             flat.y = 0f;
@@ -122,5 +129,18 @@ namespace InfinityForge.Player
             AimDirection = flat.normalized;
             transform.rotation = Quaternion.LookRotation(AimDirection, Vector3.up);
         }
+
+#if UNITY_EDITOR || DEBUG
+        [System.NonSerialized] private bool devAimOverride;
+        [System.NonSerialized] private Vector3 devAimPoint;
+
+        /// <summary>Benchmark tool only (V2.7, dev builds): aim at a fixed point instead of the mouse so runs are repeatable. Pass false to return to the mouse.</summary>
+        public void DevSetAimOverride(bool enabled, Vector3 point)
+        {
+            devAimOverride = enabled;
+            devAimPoint = point;
+            if (enabled) ApplyAim(point);
+        }
+#endif
     }
 }

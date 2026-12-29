@@ -61,24 +61,8 @@ namespace InfinityForge.Utilities
 
         private static void RunSelfTest()
         {
-            Report(ProjectileCollisionSelfTest.Run(out string projectiles), projectiles);
-            Report(ProductionSelfTest.Run(out string production), production);
-            Report(ShootingRangeSelfTest.Run(out string facility), facility);
-            Report(InfinityForge.Saving.SaveMigrationSelfTest.Run(out string saving), saving);
-            Report(RobotWeaponSelfTest.Run(out string robots), robots);
-            Report(RangeProductionSelfTest.Run(out string income), income);
-            Report(OfflineProductionSelfTest.Run(out string offline), offline);
-            Report(RangeProjectionSelfTest.Run(out string projection), projection);
-            Report(FacilityUpgradesSelfTest.Run(out string upgrades), upgrades);
-            Report(InfinityForge.UI.StatComparisonSelfTest.Run(out string comparison), comparison);
-            Report(InfinityForge.RangeView.RangeViewSelfTest.Run(out string rangeView), rangeView);
-            Report(InfinityForge.Presentation.PresentationSelfTest.Run(out string presentation), presentation);
-        }
-
-        private static void Report(bool ok, string report)
-        {
-            if (ok) Debug.Log(report);
-            else Debug.LogError(report);
+            InfinityForge.Benchmarks.RegressionSuite.Run(out string report, out bool ok);
+            if (ok) Debug.Log(report); else Debug.LogError(report);
         }
 
         private bool HasTargets(out System.Collections.Generic.List<TargetDefinition> targets)

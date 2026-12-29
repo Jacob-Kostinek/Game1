@@ -50,7 +50,7 @@ namespace InfinityForge.Combat
             Health.ApplyDamage(amount);
             double applied = before - Health.Current;   // what was really applied (limited by remaining health)
 
-            if (logDamage)
+            if (logDamage && Debug.isDebugBuild)   // V2.7: no per-hit string building or log writes in release builds
             {
                 Debug.Log($"{name} took {amount:0.##} damage. Health: {Health.Current:0.##}/{Health.Max:0.##}", this);
             }

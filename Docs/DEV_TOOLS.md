@@ -28,3 +28,10 @@ Dev scene `Scenes/Dev/AssetPreview.unity` + `AssetPreviewController` (compiled o
 
 ## Presentation tools (V2.6, `UNITY_EDITOR || DEBUG`)
 In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, preferences status); Ctrl+F12 showcase (all effects and one loot visual per rarity, kept 30 s); Shift+F12 synthetic stress mode (about 300 impacts/s and numbers); Alt+F12 reset counters. `PresentationSelfTest` runs when play starts and with Ctrl+F8. Editor menu `Tools > Infinity Forge > Presentation`. Compiled out of release builds with the other dev tools; no object needs removing.
+
+## Benchmark tools (V2.7, `UNITY_EDITOR || DEBUG`)
+- **Insert**: show/hide the benchmark panel (Arena only). Up/Down choose a suite, Enter runs it, End aborts. Runs block saving for the Play session and replace the arena population: restart Play Mode afterwards.
+- **Ctrl+F8** now runs `RegressionSuite` (all self-tests incl. the benchmark maths).
+- Editor menu `Tools > Infinity Forge > Benchmarks`: open results folder, compare two results, run all self-tests.
+- Results: `Benchmarks/Results/` (git-ignored). `ReleaseFrameLogger` (all builds) activates only with the command-line option `-ifFrameLog [seconds]` and writes `frame_log.csv` to the persistent data folder.
+- Hotkeys in use now: F2-F12 (see above), Home/Shift+Home (style lab), Insert/Up/Down/Enter/End (benchmark panel while open).

@@ -144,7 +144,7 @@ namespace InfinityForge.Presentation
             sb.AppendLine("Trails  active " + s.activeTrails + "  pooled " + s.pooledTrails + "  capacity " + s.trailCapacity);
             sb.AppendLine("Particles  flash " + s.particlesFlash + "  spark " + s.particlesSpark + "  puff " + s.particlesPuff + "  ember " + s.particlesEmber);
             sb.AppendLine("Effects  played " + s.played + "  recycled " + s.recycled + "  skipped " + s.skipped + "  culled(distance) " + s.culledDistance + "  culled(off-screen) " + s.culledOffscreen);
-            sb.AppendLine("Damage numbers  active " + root.Numbers.ActiveCount + "/" + root.Numbers.Capacity + "  shown " + root.Numbers.Spawned + "  aggregated events " + root.Numbers.AggregatedEvents + "  recycled " + root.Numbers.Recycled);
+            sb.AppendLine("Damage numbers  active " + root.Numbers.ActiveCount + "/" + root.Numbers.Capacity + "  shown " + root.Numbers.Spawned + "  merged hits " + root.Numbers.AggregatedEvents + "  skipped " + root.Numbers.SkippedOverflow + "  recycled " + root.Numbers.Recycled);
             sb.AppendLine("Loot visuals  active " + root.Loot.ActiveCount + "/" + root.Loot.Capacity + "  pooled " + root.Loot.PooledCount + "  recycled " + root.Loot.Recycled + "  skipped " + root.Loot.Skipped);
             sb.AppendLine("Screen shake trauma " + ScreenShake.Trauma.ToString("0.00") + "   prefs: " + VisualPreferencesStore.LastLoadStatus);
             GUI.Box(new Rect(10, 10, 760, 150), sb.ToString(), style);

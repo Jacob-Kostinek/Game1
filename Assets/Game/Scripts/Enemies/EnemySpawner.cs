@@ -18,6 +18,10 @@ namespace InfinityForge.Enemies
         [SerializeField] private EnemySpawnerConfig config;
         [SerializeField] private EnemyController enemyPrefab;
 
+        /// <summary>Read-only access for the dev benchmark tool (V2.7).</summary>
+        public EnemyController EnemyPrefab => enemyPrefab;
+        public EnemySpawnerConfig Config => config;
+
         private readonly List<float> pendingSpawnTimes = new List<float>();
         private Transform player;
         private bool wasPaused;

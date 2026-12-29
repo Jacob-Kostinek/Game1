@@ -84,6 +84,19 @@ namespace InfinityForge.Presentation
         [Tooltip("Random sideways offset in metres so numbers do not stack.")] public float jitter = 0.35f;
     }
 
+    /// <summary>When floating numbers appear and how long hits on one target are combined. Separate from how long a number stays on screen (DamageNumberStyle.duration).</summary>
+    [Serializable]
+    public class DamageNumberTiming
+    {
+        [Tooltip("Combined mode: hits on the same target within this many seconds after the first (which is shown at once) update that number. 0.05 to 1.")]
+        public float combinedWindowSeconds = 0.2f;
+        [Tooltip("Minimal mode: per-target window in seconds. 0.05 to 2.")]
+        public float minimalWindowSeconds = 0.5f;
+
+        public float CombinedWindow { get { return Mathf.Clamp(combinedWindowSeconds, 0.05f, 1f); } }
+        public float MinimalWindow { get { return Mathf.Clamp(minimalWindowSeconds, 0.05f, 2f); } }
+    }
+
     /// <summary>Concurrency and distance limits. Presentation may be reduced or skipped when they are hit; gameplay never is.</summary>
     [Serializable]
     public class EffectLimits
@@ -107,44 +120,6 @@ namespace InfinityForge.Presentation
         public int maxDamageNumbers = 40;
         public int maxNewNumbersPerFrame = 6;
         public int maxLootVisuals = 60;
-    }
-
-    /// <summary>
-    /// Designer-editable presentation data (optional asset at Resources/Presentation/PresentationLibrary, created by
-    /// Tools > Infinity Forge > Presentation > Create Library). Without the asset the same defaults come from <see cref="PresentationDefaults"/>.
-    /// </summary>
-    [CreateAssetMenu(menuName = "Infinity Forge/Presentation Library", fileName = "PresentationLibrary")]
-    public class PresentationLibrary : ScriptableObject
-    {
-        public List<WeaponPresentation> weapons = new List<WeaponPresentation>();
-        public SurfaceStyle enemyHit = new SurfaceStyle();
-        public SurfaceStyle enemyCritHit = new SurfaceStyle();
-        public SurfaceStyle obstacleHit = new SurfaceStyle();
-        public SurfaceStyle groundHit = new SurfaceStyle();
-        public DeathStyle enemyDeath = new DeathStyle();
-        public DamageNumberStyle damageDealt = new DamageNumberStyle();
-        public DamageNumberStyle damageCritical = new DamageNumberStyle();
-        public DamageNumberStyle damageTaken = new DamageNumberStyle();
-        public EffectLimits limits = new EffectLimits();
-
-        public static PresentationLibrary CreateDefault()
-        {
-            var lib = CreateInstance<PresentationLibrary>();
-            lib.hideFlags = HideFlags.DontSave;
-            PresentationDefaults.Populate(lib);
-            return lib;
-        }
-
-        public WeaponPresentation Find(string weaponId, WeaponCategory category)
-        {
-            if (!string.IsNullOrEmpty(weaponId))
-                for (int i = 0; i < weapons.Count; i++)
-                    if (weapons[i] != null && weapons[i].key == weaponId) return weapons[i];
-            string catKey = "category:" + category;
-            for (int i = 0; i < weapons.Count; i++)
-                if (weapons[i] != null && weapons[i].key == catKey) return weapons[i];
-            return weapons.Count > 0 ? weapons[0] : null;
-        }
     }
 
     /// <summary>Production defaults for the three existing weapon types and all surfaces.</summary>
@@ -185,6 +160,7 @@ namespace InfinityForge.Presentation
 
             lib.damageDealt = new DamageNumberStyle { color = new Color(1f, 0.95f, 0.8f), fontSize = 30f, duration = 0.9f, rise = 1.3f, jitter = 0.35f };
             lib.damageCritical = new DamageNumberStyle { color = new Color(1f, 0.78f, 0.15f), fontSize = 42f, duration = 1.1f, rise = 1.6f, jitter = 0.3f };
+            lib.damageTiming = new DamageNumberTiming { combinedWindowSeconds = 0.2f, minimalWindowSeconds = 0.5f };
             lib.damageTaken = new DamageNumberStyle { color = new Color(1f, 0.35f, 0.35f), fontSize = 34f, duration = 1.0f, rise = 1.2f, jitter = 0.2f };
             lib.limits = new EffectLimits();
         }

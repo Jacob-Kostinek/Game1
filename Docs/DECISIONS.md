@@ -345,3 +345,11 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Screen shake is position-only, capped (weapons 0.30 trauma, events 0.55), disabled by Reduced Motion; it nudges the camera by at most a few centimetres at normal fire, which shifts the mouse aim point negligibly.
 - Bullets are still instantiated and destroyed (gameplay object lifecycle untouched); pooling projectiles is a separate, gameplay-adjacent change left for later.
 - Ground impacts occur when a bullet hits a surface whose normal points up; the Arena has no ground collider and bullets fly flat, so they appear in the Aimed bullet path mode or on floors with colliders (Ctrl+F12 showcase plays all kinds).
+
+## 2026-12-29 - V2.7 decisions
+- Director feedback on V2.6: damage numbers must appear immediately. Root cause by code reading: Combined (default) held hits for 0.35 s, Minimal for 1.0 s; labels were placed one frame late; overlay created on first hit. Not measured. New rule: the first hit is always shown at once; combining updates the visible number; aggregation window (0.2 s / 0.5 s, `PresentationLibrary.damageTiming`) is separate from the display duration.
+- Benchmarks drive the real game (real enemy prefab, real weapon fire path, fixed seeds, stationary player, fixed aim sweep) instead of a synthetic scene, so results describe production code. They start from default visual preferences (never the player's saved ones), never write preferences, and block saving for the Play session. After a suite, Play Mode must be restarted.
+- Console logging is suppressed (errors still shown) during runs because `Damageable` logs every hit in Editor/dev builds; a dedicated scenario measures logging separately. Reports always state whether logging was on.
+- Reports include the environment and visual settings, and comparisons warn when runs are not like-for-like. Editor runs are only compared with Editor runs.
+- Release-build validation uses a command-line-activated frame logger (`-ifFrameLog`) rather than shipping dev tooling.
+- No architectural optimization (bullet pooling, enemy pooling, particle redesign) is done without measurements and discussion. The only change made: `Damageable` per-hit log restricted to `Debug.isDebugBuild`.

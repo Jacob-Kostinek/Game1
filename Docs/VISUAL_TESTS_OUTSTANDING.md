@@ -91,3 +91,6 @@ Smoke test schema 2, character generation/import, pivots, prefabs, adoption, sil
 
 ## V2.6 (2026-12-29) - all UNVERIFIED until the director reports
 Compile; self-test; weapon effects per weapon; impacts (enemy, obstacle, ground via showcase/Aimed mode); death; damage numbers in all modes and with large values; loot per rarity (Ctrl+F12 and real drops); every Settings control; persistence across sessions; reset; reduced flashes/motion; screen shake; combat pause behaviour; scene change cleanup. Performance (frame time with hundreds of enemies, high fire rate, large loot piles, particle/draw-call cost, allocation) is deferred to V2.7 and unmeasured.
+
+## V2.6 feedback and V2.7 (2026-12-29) - all UNVERIFIED until the director reports
+Damage number timing after the fix (see V2_7_TESTS.md B); compile of the benchmark tools; all benchmark suites in Play Mode and in a Development Build; release-build frame log; cleanup/reload check; soak. Still manual/human: formal aim accuracy at C1, flat vs aimed path, enemy density readability, weaker hardware. V2.7 is the last milestone before V3; V3 starts only after the director reviews the V2.7 results.

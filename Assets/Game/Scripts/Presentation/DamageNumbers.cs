@@ -22,59 +22,94 @@ namespace InfinityForge.Presentation
     }
 
     /// <summary>
-    /// Adds damage events together per target (Combined and Minimal modes, and overflow protection in All mode). Plain C#, no Unity types.
+    /// Combines hits on the same target into ONE floating number without ever delaying the first one (V2.6 timing fix). Plain C#, no Unity types.
+    /// The first hit is shown at once by the caller and registered with <see cref="Begin"/>. Further hits on the same target (and the same
+    /// "taken" flag) that arrive before the window ends are merged into that entry and the caller updates the existing number with the running
+    /// total. After the window a new number starts. The window is separate from how long a number stays on screen.
     /// </summary>
-    public sealed class DamageAggregator
+    public sealed class DamageCombiner
     {
-        public struct Entry
+        public sealed class Entry
         {
             public int key;
-            public double amount;
-            public int hits;
-            public bool critical;
             public bool taken;
-            public float firstTime;
-            public Vector3 position;
+            public double total;
+            public int hits;
+            public float windowEnd;
+            public object handle;     // the on-screen number this entry belongs to (opaque here)
         }
 
-        private readonly List<Entry> entries = new List<Entry>();
-        public int AggregatedEvents;
+        private readonly List<Entry> entries = new List<Entry>(32);
+        private readonly Stack<Entry> spare = new Stack<Entry>();
+        public int Merged;
 
-        public int PendingCount { get { return entries.Count; } }
+        public int Count { get { return entries.Count; } }
 
-        public void Add(int key, double amount, bool critical, bool taken, Vector3 position, float now)
+        /// <summary>Merges <paramref name="amount"/> into a still-open entry of this target. Returns false if there is none (the caller then shows a new number).</summary>
+        public bool TryMerge(int key, bool taken, double amount, float now, out Entry entry)
         {
-            AggregatedEvents++;
             for (int i = 0; i < entries.Count; i++)
             {
-                if (entries[i].key != key || entries[i].taken != taken) continue;
                 Entry e = entries[i];
-                e.amount += amount; e.hits++; e.critical |= critical; e.position = position;
-                entries[i] = e;
-                return;
+                if (e.key != key || e.taken != taken) continue;
+                if (now >= e.windowEnd || e.handle == null) { Recycle(i); break; }   // window over: this target starts a new number
+                e.total += amount;
+                e.hits++;
+                Merged++;
+                entry = e;
+                return true;
             }
-            entries.Add(new Entry { key = key, amount = amount, hits = 1, critical = critical, taken = taken, firstTime = now, position = position });
+            entry = null;
+            return false;
         }
 
-        /// <summary>Moves every entry that is at least <paramref name="window"/> seconds old into <paramref name="output"/>.</summary>
-        public void Flush(float now, float window, List<Entry> output)
+        /// <summary>Registers a newly shown number so later hits inside <paramref name="window"/> seconds can update it.</summary>
+        public Entry Begin(int key, bool taken, double amount, float now, float window, object handle)
+        {
+            for (int i = 0; i < entries.Count; i++)
+                if (entries[i].key == key && entries[i].taken == taken) { Recycle(i); break; }
+            Entry e = spare.Count > 0 ? spare.Pop() : new Entry();
+            e.key = key; e.taken = taken; e.total = amount; e.hits = 1; e.windowEnd = now + window; e.handle = handle;
+            entries.Add(e);
+            return e;
+        }
+
+        /// <summary>The number was removed from the screen: its entry can no longer take hits.</summary>
+        public void Forget(object handle)
         {
             for (int i = entries.Count - 1; i >= 0; i--)
-            {
-                if (now - entries[i].firstTime < window) continue;
-                output.Add(entries[i]);
-                entries.RemoveAt(i);
-            }
+                if (ReferenceEquals(entries[i].handle, handle)) Recycle(i);
         }
 
-        public void Clear() { entries.Clear(); }
+        /// <summary>Drops entries whose window is over (keeps the list small).</summary>
+        public void Prune(float now)
+        {
+            for (int i = entries.Count - 1; i >= 0; i--)
+                if (now >= entries[i].windowEnd) Recycle(i);
+        }
+
+        public void Clear()
+        {
+            for (int i = entries.Count - 1; i >= 0; i--) Recycle(i);
+        }
+
+        private void Recycle(int index)
+        {
+            Entry e = entries[index];
+            e.handle = null;
+            entries.RemoveAt(index);
+            spare.Push(e);
+        }
     }
 
     /// <summary>
     /// Floating damage numbers (V2.6): pooled UI Toolkit labels on a display-only overlay (Barlow font, never intercepts the mouse). Numbers
-    /// show the damage ACTUALLY applied (reported by Damageable). Display modes: All, Combined, Critical only, Minimal, Disabled. The number of live
-    /// labels is capped; when the cap or the per-frame spawn limit is reached, new damage is merged into the aggregator instead of being
-    /// queued, so nothing can grow without bound. Hidden and frozen while arena combat is paused.
+    /// show the damage ACTUALLY applied (reported by Damageable) and appear in the same frame as the confirmed hit (V2.6 timing fix).
+    /// Display modes: All (one number per hit), Combined (first hit at once, later hits on the same target within the aggregation window update
+    /// that number), Critical only, Minimal (damage dealt only, first hit at once, longer per-target window), Disabled. The number of live labels
+    /// is capped (oldest is recycled); when the per-frame spawn limit is hit the hit is merged into a live number of the same target if there
+    /// is one, otherwise skipped. Nothing is queued, so nothing is ever shown late and nothing can grow without bound.
+    /// Hidden and frozen while arena combat is paused.
     /// </summary>
     public sealed class DamageNumbers : MonoBehaviour
     {
@@ -83,33 +118,41 @@ namespace InfinityForge.Presentation
             public Label label;
             public Vector3 worldStart;
             public float age, duration, rise, baseFont, opacity, jitterX;
-            public bool active;
+            public bool active, placed, critical, taken;
+            public double total;
+            public int hits;
         }
+
+        private const int MaxCreateAttempts = 8;
 
         private PresentationLibrary library;
         private EffectLimits limits;
+        private DamageNumberTiming timing;
         private UIDocument document;
         private VisualElement overlay;
         private Font font;
         private readonly List<Live> pool = new List<Live>();
         private readonly Stack<Live> free = new Stack<Live>();
-        private readonly DamageAggregator aggregator = new DamageAggregator();
-        private readonly List<DamageAggregator.Entry> flushBuffer = new List<DamageAggregator.Entry>(16);
+        private readonly DamageCombiner combiner = new DamageCombiner();
         private Camera cam;
         private int spawnedThisFrame, lastSpawnFrame = -1;
-        private bool triedCreate;
+        private int createAttempts;
 
         public int ActiveCount { get; private set; }
         public int Capacity { get { return limits != null ? limits.maxDamageNumbers : 0; } }
-        public int AggregatedEvents { get { return aggregator.AggregatedEvents; } }
+        /// <summary>Hits folded into an already visible number instead of getting their own.</summary>
+        public int AggregatedEvents { get { return combiner.Merged; } }
         public int Recycled { get; private set; }
         public int Spawned { get; private set; }
         public int DroppedDisabled { get; private set; }
+        /// <summary>Hits not shown because the per-frame spawn limit was hit and no live number of that target could take them.</summary>
+        public int SkippedOverflow { get; private set; }
 
         public void Initialize(PresentationLibrary lib)
         {
             library = lib;
             limits = lib.limits ?? new EffectLimits();
+            timing = lib.damageTiming ?? new DamageNumberTiming();
         }
 
         private void OnEnable() { PresentationEvents.Damage -= OnDamage; PresentationEvents.Damage += OnDamage; }
@@ -117,9 +160,14 @@ namespace InfinityForge.Presentation
 
         private static bool IsTaken(Damageable t) { return t.TryGetComponent(out InfinityForge.Player.PlayerController _); }
 
+        private float WindowFor(DamageNumberMode mode)
+        {
+            return mode == DamageNumberMode.Minimal ? timing.MinimalWindow : timing.CombinedWindow;
+        }
+
         private void OnDamage(DamageEvent e)
         {
-            if (e.target == null || e.amount <= 0d) return;
+            if (limits == null || e.target == null || e.amount <= 0d) return;
             VisualPreferences p = VisualPreferencesStore.Current;
             DamageNumberMode mode = p.damageNumberMode;
             if (mode == DamageNumberMode.Disabled) { DroppedDisabled++; return; }
@@ -130,14 +178,26 @@ namespace InfinityForge.Presentation
             Vector3 pos = e.position + Vector3.up * 0.9f;
             int key = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(e.target);   // identity key (GetInstanceID is obsolete)
             float now = Time.time;
-
             bool combine = mode == DamageNumberMode.Combined || mode == DamageNumberMode.Minimal;
-            if (!combine)
+
+            DamageCombiner.Entry entry;
+            if (combine && combiner.TryMerge(key, taken, e.amount, now, out entry))
             {
-                // All: show at once unless too many are alive / spawned this frame; then merge instead of queueing
-                if (ActiveCount < limits.maxDamageNumbers && CanSpawnThisFrame()) { Spawn(e.amount, e.critical, taken, pos, 1, false); return; }
+                ApplyMerge((Live)entry.handle, entry, e.critical);
+                return;
             }
-            aggregator.Add(key, e.amount, e.critical, taken, pos, now);
+
+            if (!CanSpawnThisFrame())
+            {
+                // Per-frame limit: fold into this target's live number if its window is still open, otherwise skip (never delay).
+                if (!combine && combiner.TryMerge(key, taken, e.amount, now, out entry)) ApplyMerge((Live)entry.handle, entry, e.critical);
+                else SkippedOverflow++;
+                return;
+            }
+
+            if (ActiveCount >= limits.maxDamageNumbers) RecycleOldest();
+            Live n = Spawn(e.amount, e.critical, taken, pos, mode);
+            if (n != null) combiner.Begin(key, taken, e.amount, now, WindowFor(mode), n);
         }
 
         private bool CanSpawnThisFrame()
@@ -153,17 +213,10 @@ namespace InfinityForge.Presentation
             if (overlay != null) overlay.style.display = paused ? DisplayStyle.None : DisplayStyle.Flex;
             if (paused) return;
 
-            VisualPreferences p = VisualPreferencesStore.Current;
-            float window = p.damageNumberMode == DamageNumberMode.Minimal ? 1.0f : 0.35f;
-            if (p.damageNumberMode == DamageNumberMode.All) window = 0.1f;    // only overflow sits in the aggregator
-            flushBuffer.Clear();
-            aggregator.Flush(Time.time, window, flushBuffer);
-            for (int i = 0; i < flushBuffer.Count; i++)
-            {
-                DamageAggregator.Entry en = flushBuffer[i];
-                if (ActiveCount >= limits.maxDamageNumbers) RecycleOldest();
-                Spawn(en.amount, en.critical, en.taken, en.position, en.hits, true);
-            }
+            // Create the overlay before the first hit so the first number never pays for it.
+            if (overlay == null && createAttempts < MaxCreateAttempts) EnsureOverlay();
+
+            combiner.Prune(Time.time);
 
             if (ActiveCount == 0) return;
             Camera c = Cam();
@@ -175,18 +228,27 @@ namespace InfinityForge.Presentation
                 if (!n.active) continue;
                 n.age += dt;
                 if (n.age >= n.duration) { Release(n); continue; }
-                float t = n.age / n.duration;
-                float eased = 1f - (1f - t) * (1f - t);
-                Vector3 world = n.worldStart + new Vector3(n.jitterX, n.rise * eased, 0f);
-                Vector3 vp = c.WorldToViewportPoint(world);
-                if (vp.z < 0f) { n.label.style.display = DisplayStyle.None; continue; }
-                n.label.style.display = DisplayStyle.Flex;
-                Vector2 panelPos = RuntimePanelUtils.CameraTransformWorldToPanel(overlay.panel, world, c);
-                n.label.style.left = panelPos.x;
-                n.label.style.top = panelPos.y;
-                float fade = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
-                n.label.style.opacity = n.opacity * fade;
+                Place(n, c);
             }
+        }
+
+        /// <summary>Positions and fades one number. Returns false while the camera or panel is not ready (the label stays hidden until then).</summary>
+        private bool Place(Live n, Camera c)
+        {
+            if (c == null || overlay == null || overlay.panel == null) return false;
+            float t = Mathf.Clamp01(n.age / n.duration);
+            float eased = 1f - (1f - t) * (1f - t);
+            Vector3 world = n.worldStart + new Vector3(n.jitterX, n.rise * eased, 0f);
+            Vector3 vp = c.WorldToViewportPoint(world);
+            if (vp.z < 0f) { n.label.style.display = DisplayStyle.None; return true; }
+            Vector2 panelPos = RuntimePanelUtils.CameraTransformWorldToPanel(overlay.panel, world, c);
+            n.label.style.left = panelPos.x;
+            n.label.style.top = panelPos.y;
+            float fade = t < 0.6f ? 1f : 1f - (t - 0.6f) / 0.4f;
+            n.label.style.opacity = n.opacity * fade;
+            n.label.style.display = DisplayStyle.Flex;     // shown only after it has a position (no flash at the top-left corner)
+            n.placed = true;
+            return true;
         }
 
         private Camera Cam()
@@ -195,11 +257,37 @@ namespace InfinityForge.Presentation
             return cam;
         }
 
-        private void Spawn(double amount, bool critical, bool taken, Vector3 pos, int hits, bool combined)
+        private DamageNumberStyle StyleFor(bool critical, bool taken)
         {
-            if (!EnsureOverlay()) return;
+            return critical ? library.damageCritical : (taken ? library.damageTaken : library.damageDealt);
+        }
+
+        private string TextFor(Live n)
+        {
+            return DamageNumberFormat.Format(n.total) + (n.critical ? "!" : string.Empty);
+        }
+
+        private void ApplyMerge(Live n, DamageCombiner.Entry entry, bool critical)
+        {
+            if (n == null || !n.active) return;
+            n.total = entry.total;
+            n.hits = entry.hits;
+            if (critical && !n.critical)
+            {
+                n.critical = true;
+                DamageNumberStyle s = library.damageCritical;
+                n.label.style.color = s.color;
+                n.baseFont = s.fontSize * VisualPreferencesStore.Current.damageNumberSize;
+                n.label.style.fontSize = n.baseFont;
+            }
+            n.label.text = TextFor(n);
+        }
+
+        private Live Spawn(double amount, bool critical, bool taken, Vector3 pos, DamageNumberMode mode)
+        {
+            if (!EnsureOverlay()) return null;
             VisualPreferences p = VisualPreferencesStore.Current;
-            DamageNumberStyle style = critical ? library.damageCritical : (taken ? library.damageTaken : library.damageDealt);
+            DamageNumberStyle style = StyleFor(critical, taken);
             Live n = free.Count > 0 ? free.Pop() : null;
             if (n == null)
             {
@@ -207,26 +295,33 @@ namespace InfinityForge.Presentation
                 if (n == null) n = CreateLive();
             }
 
-            bool minimal = p.damageNumberMode == DamageNumberMode.Minimal;
+            bool minimal = mode == DamageNumberMode.Minimal;
             bool reducedMotion = p.reducedMotion;
             n.active = true;
+            n.placed = false;
             n.age = 0f;
+            n.critical = critical;
+            n.taken = taken;
+            n.total = amount;
+            n.hits = 1;
             n.duration = Mathf.Max(0.3f, style.duration * (minimal ? 0.8f : 1f) * (reducedMotion ? 0.8f : 1f));
             n.rise = reducedMotion ? 0f : style.rise;
             n.jitterX = reducedMotion ? 0f : Random.Range(-style.jitter, style.jitter);
             n.worldStart = pos;
-            n.baseFont = style.fontSize * p.damageNumberSize * (minimal ? 0.8f : 1f) * (combined && hits > 3 ? 1.1f : 1f);
+            n.baseFont = style.fontSize * p.damageNumberSize * (minimal ? 0.8f : 1f);
             n.opacity = Mathf.Clamp01(style.opacity * p.damageNumberOpacity);
 
-            n.label.text = DamageNumberFormat.Format(amount) + (critical ? "!" : string.Empty);
+            n.label.text = TextFor(n);
             n.label.style.color = style.color;
             n.label.style.fontSize = n.baseFont;
             n.label.style.opacity = n.opacity;
-            n.label.style.display = DisplayStyle.Flex;
+            n.label.style.display = DisplayStyle.None;      // hidden until positioned, then shown by Place
 
             ActiveCount++;
             Spawned++;
             spawnedThisFrame++;
+            Place(n, Cam());                                 // visible in the same frame as the hit when the panel is ready
+            return n;
         }
 
         /// <summary>Developer/showcase: shows one number regardless of the display mode (still pooled and capped).</summary>
@@ -234,7 +329,7 @@ namespace InfinityForge.Presentation
         {
             if (limits == null) return;
             if (ActiveCount >= limits.maxDamageNumbers) RecycleOldest();
-            Spawn(amount, critical, taken, position, 1, false);
+            Spawn(amount, critical, taken, position, DamageNumberMode.All);
         }
 
         private Live CreateLive()
@@ -243,6 +338,7 @@ namespace InfinityForge.Presentation
             label.pickingMode = PickingMode.Ignore;
             label.style.position = Position.Absolute;
             label.style.left = 0; label.style.top = 0;
+            label.style.display = DisplayStyle.None;
             label.style.translate = new Translate(Length.Percent(-50f), Length.Percent(-50f));
             label.style.unityTextAlign = TextAnchor.MiddleCenter;
             label.style.whiteSpace = WhiteSpace.NoWrap;
@@ -260,6 +356,7 @@ namespace InfinityForge.Presentation
         {
             n.active = false;
             n.label.style.display = DisplayStyle.None;
+            combiner.Forget(n);
             free.Push(n);
             ActiveCount = Mathf.Max(0, ActiveCount - 1);
         }
@@ -274,14 +371,18 @@ namespace InfinityForge.Presentation
 
         private bool EnsureOverlay()
         {
-            if (overlay != null) return true;     // the panel can attach a frame later; Update guards against a missing panel
-            if (triedCreate) return false;
-            triedCreate = true;
+            if (overlay != null) return true;     // the panel can attach a frame later; Place guards against a missing panel
+            if (createAttempts >= MaxCreateAttempts) return false;
+            createAttempts++;
 
             UIDocument existing = null;
             foreach (UIDocument d in FindObjectsByType<UIDocument>())
                 if (d != document && d.panelSettings != null) { existing = d; break; }
-            if (existing == null) { Debug.LogWarning("[Presentation] No UIDocument with PanelSettings found: damage numbers are disabled in this scene."); return false; }
+            if (existing == null)
+            {
+                if (createAttempts >= MaxCreateAttempts) Debug.LogWarning("[Presentation] No UIDocument with PanelSettings found: damage numbers are disabled in this scene.");
+                return false;
+            }
 
             font = Resources.Load<Font>("Fonts/BarlowCondensed-Bold");
             if (font == null) Debug.LogWarning("[Presentation] Barlow Condensed Bold not found in Resources/Fonts; damage numbers use the default font.");
@@ -298,14 +399,14 @@ namespace InfinityForge.Presentation
             return true;
         }
 
-        /// <summary>Drops every number and pending aggregation (scene change).</summary>
+        /// <summary>Drops every number and open aggregation window (scene change).</summary>
         public void ClearTransient()
         {
             for (int i = 0; i < pool.Count; i++) if (pool[i].active) Release(pool[i]);
-            aggregator.Clear();
+            combiner.Clear();
             ActiveCount = 0;
             if (document != null) Destroy(document.gameObject);
-            overlay = null; document = null; triedCreate = false;
+            overlay = null; document = null; createAttempts = 0;
             pool.Clear(); free.Clear();
         }
     }

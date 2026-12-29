@@ -117,7 +117,7 @@ namespace InfinityForge.Weapons
             Vector3 d1 = WeaponController.ComputeDirection(muzzlePos, aim, flat, BulletPathMode.FlatAtMuzzleHeight, 1.5f);
             Check("flat mode ignores aim point height", d1 == flat);
             Vector3 d2 = WeaponController.ComputeDirection(muzzlePos, aim, flat, BulletPathMode.AimedAtChestPoint, 1.5f);
-            Check("aimed mode points at the chest point", Vector3.Distance(muzzlePos + d2 * 10f, aim) < 0.001f && d2.y < 0f);
+            Check("aimed mode points at the chest point", Vector3.Distance(muzzlePos + d2 * (aim - muzzlePos).magnitude, aim) < 0.001f && d2.y < 0f);
             Vector3 d3 = WeaponController.ComputeDirection(muzzlePos, new Vector3(0, 1f, 1.5f), flat, BulletPathMode.AimedAtChestPoint, 1.5f);
             Check("aimed mode falls back to flat when too close", d3 == flat);
             Vector3 d4 = WeaponController.ComputeDirection(muzzlePos, new Vector3(0, 1f, -5f), flat, BulletPathMode.AimedAtChestPoint, 1.5f);

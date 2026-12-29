@@ -10,7 +10,7 @@ namespace InfinityForge.Presentation
 {
     /// <summary>
     /// DEVELOPER TOOL (V2.6): checks preferences (defaults, clamping, JSON round trip, invalid / missing / newer files, persistence), the effect budget
-    /// (cap, expiry, recycle, skip), damage aggregation, number formatting, the rarity style ladder, library defaults and, in Play Mode, that a throwing
+    /// (cap, expiry, recycle, skip), damage combining, number formatting, the rarity style ladder, library defaults and, in Play Mode, that a throwing
     /// presentation listener cannot change a gameplay result. Runs when play starts and is included in Ctrl+F8.
     /// </summary>
     public static class PresentationSelfTest
@@ -89,20 +89,27 @@ namespace InfinityForge.Presentation
             var one = new EffectBudget(0);
             Check("budget: capacity never below 1", one.Capacity == 1);
 
-            // ---------- damage aggregation
-            var agg = new DamageAggregator();
-            agg.Add(1, 10d, false, false, Vector3.zero, 0f);
-            agg.Add(1, 15d, false, false, Vector3.zero, 0.1f);
-            agg.Add(2, 5d, false, false, Vector3.zero, 0.1f);
-            agg.Add(1, 3d, false, true, Vector3.zero, 0.1f);     // damage taken stays separate
-            var outList = new List<DamageAggregator.Entry>();
-            agg.Flush(0.2f, 0.35f, outList);
-            Check("aggregate: nothing flushed before the window ends", outList.Count == 0 && agg.PendingCount == 3);
-            agg.Flush(0.5f, 0.35f, outList);
-            double target1 = 0d; int hits1 = 0;
-            foreach (var en in outList) if (en.key == 1 && !en.taken) { target1 = en.amount; hits1 = en.hits; }
-            Check("aggregate: per-target sum and hit count", outList.Count == 3 && Mathf.Approximately((float)target1, 25f) && hits1 == 2);
-            Check("aggregate: flushed", agg.PendingCount == 0);
+            // ---------- damage combining (first hit is never delayed)
+            var comb = new DamageCombiner();
+            object numA = new object(), numB = new object();
+            DamageCombiner.Entry ce;
+            Check("combine: first hit has nothing to merge into (shown at once)", !comb.TryMerge(1, false, 10d, 0f, out ce));
+            comb.Begin(1, false, 10d, 0f, 0.2f, numA);
+            Check("combine: later hit inside the window merges", comb.TryMerge(1, false, 15d, 0.1f, out ce) && Mathf.Approximately((float)ce.total, 25f) && ce.hits == 2 && ReferenceEquals(ce.handle, numA));
+            Check("combine: another target is separate", !comb.TryMerge(2, false, 5d, 0.1f, out ce));
+            Check("combine: damage taken is separate", !comb.TryMerge(1, true, 3d, 0.1f, out ce));
+            Check("combine: after the window a new number starts", !comb.TryMerge(1, false, 4d, 0.25f, out ce));
+            comb.Begin(1, false, 4d, 0.25f, 0.2f, numB);
+            Check("combine: new window merges into the new number", comb.TryMerge(1, false, 6d, 0.3f, out ce) && Mathf.Approximately((float)ce.total, 10f) && ReferenceEquals(ce.handle, numB));
+            comb.Forget(numB);
+            Check("combine: a removed number takes no more hits", !comb.TryMerge(1, false, 1d, 0.31f, out ce) && comb.Count == 0);
+            comb.Begin(3, false, 1d, 0f, 0.2f, numA);
+            comb.Prune(1f);
+            Check("combine: prune drops finished windows", comb.Count == 0);
+            comb.Begin(4, false, 1d, 0f, 0.2f, numA); comb.Clear();
+            Check("combine: clear", comb.Count == 0);
+            var tm = new DamageNumberTiming { combinedWindowSeconds = 99f, minimalWindowSeconds = -1f };
+            Check("combine: window settings are clamped", Mathf.Approximately(tm.CombinedWindow, 1f) && Mathf.Approximately(tm.MinimalWindow, 0.05f));
 
             // ---------- number format
             Check("format 0", DamageNumberFormat.Format(0d) == "0");

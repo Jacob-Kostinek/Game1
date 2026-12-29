@@ -65,11 +65,31 @@ namespace InfinityForge.Weapons
 
             Mouse mouse = Mouse.current;
             bool triggerHeld = player.InputEnabled && !UiPointer.IsOverUi && mouse != null && mouse.leftButton.isPressed;
+#if UNITY_EDITOR || DEBUG
+            if (devForceTrigger) triggerHeld = true;   // benchmark tool (V2.7): hold the trigger without the mouse; the normal fire-rate limiter still applies
+#endif
 
             WeaponStats stats = EffectiveStats;
             int shots = limiter.Tick(Time.deltaTime, triggerHeld, (float)stats.ShotsPerSecond);
             for (int i = 0; i < shots; i++) Fire(bulletPrefab, stats);
         }
+
+#if UNITY_EDITOR || DEBUG
+        [System.NonSerialized] private bool devForceTrigger;
+
+        /// <summary>Benchmark tool only (V2.7, dev builds): holds the trigger down as if the left mouse button were pressed.</summary>
+        public bool DevForceTrigger { get => devForceTrigger; set => devForceTrigger = value; }
+
+        /// <summary>Benchmark tool only (V2.7, dev builds): fires exactly one shot of the equipped weapon through the normal Fire path, ignoring the fire-rate limiter (for stress tests).</summary>
+        public bool DevFireOnce()
+        {
+            if (!HasEquippedWeapon) return false;
+            Bullet prefab = equipment.Definition.bulletPrefab;
+            if (prefab == null) return false;
+            Fire(prefab, EffectiveStats);
+            return true;
+        }
+#endif
 
         public double DamageMultiplier =>
             characterUpgrades != null ? characterUpgrades.State.GetMultiplier(CharacterStat.Damage) : 1d;

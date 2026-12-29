@@ -47,3 +47,6 @@ No scene or prefab setup is needed (services create themselves).
 
 ## Not measured (V2.7)
 Frame time, allocation, draw calls and GPU cost under load; weaker hardware; particle and label cost.
+
+## Update 2026-12-29 (V2.7)
+Damage number checks changed: the first hit appears at once in every mode; Combined updates the same number for 0.2 s. Re-test with Docs/V2_7_TESTS.md section B.

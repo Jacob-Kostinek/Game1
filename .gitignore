@@ -156,3 +156,6 @@ __pycache__/
 /Assets/Game/Models/Generated/_Smoke/
 /Assets/Game/Models/Generated/_Smoke.meta
 /SourceAssets/Blender/blend/_Smoke/
+
+# Benchmark results (V2.7). Copy a result you want to keep into Docs/ or Benchmarks/Baselines/ (committed).
+/Benchmarks/Results/

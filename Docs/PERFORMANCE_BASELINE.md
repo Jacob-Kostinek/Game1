@@ -48,5 +48,18 @@ Wider/farther cameras show more enemies, shadows and effects. Planned (single ca
 C1 Tactical (65 deg, 20, FOV 45) is the intended default camera, so any camera measurements should use C1 first (single camera, split view off). Still nothing measured; formal benchmarks were not requested by the director for the lab and remain required when the camera is adopted in production (1080p, 720p, 1440p, 21:9; Grassland Heavy and Facility Extreme/Stress; compare against the current camera because the wider view shows more enemies).
 
 
+## V2.7 (2026-12-29): measurement tools exist, results table below is still EMPTY
+Tools: see Docs/V2_7_PERFORMANCE.md (Insert panel, suites Standard / DamageNumbers / VisualSettings / Soak / CleanupAndReload / Regression, release frame log `-ifFrameLog`). Fill the table only with numbers from `Benchmarks/Results/*_suite_*.md` reported by the director, with runtime kind (Editor or Development build), resolution and equipped weapon.
+
+| Scenario | Runtime | Res | avg ms | p99 ms | 1% low FPS | draw calls | GC KB/frame | Status |
+|---|---|---|---|---|---|---|---|---|
+| Idle | - | - | - | - | - | - | - | NOT MEASURED |
+| CombatLight | - | - | - | - | - | - | - | NOT MEASURED |
+| CombatDense | - | - | - | - | - | - | - | NOT MEASURED |
+| CombatExtreme | - | - | - | - | - | - | - | NOT MEASURED |
+| FireStress | - | - | - | - | - | - | - | NOT MEASURED |
+| CollisionStress | - | - | - | - | - | - | - | NOT MEASURED |
+| Soak10min | - | - | - | - | - | - | - | NOT MEASURED |
+
 ## V2.6 additions to measure in V2.7 (nothing measured yet)
 Frame time and allocation with: 100-300 enemies and an SMG at its highest rate (Shift+F12 stress as a worst case for impacts/numbers); 60 visible loot visuals of mixed rarity; Combined vs All damage numbers; particle density 100% vs 50%; the number of draw calls added by the four shared particle systems, up to 48 trails and up to 60 loot visuals (each loot visual is up to about 10 small meshes, not batched); UI Toolkit cost of 40 live damage-number labels. Defaults to tune from the results: `EffectLimits` in `PresentationLibrary`.

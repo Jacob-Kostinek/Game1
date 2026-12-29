@@ -1,5 +1,8 @@
 # Current Task
 
+## Update 2026-12-29 (V2.7)
+V2.6 reviewed by the director ("looking good overall"). Fixed the damage number delay and implemented the whole V2.7 Performance Validation and Technical Closeout in one pass (tools only; nothing compiled, run or measured). Next: director compiles, runs the suites (Docs/V2_7_TESTS.md), reports results. V3 does not start until V2.7 results are reviewed.
+
 ## Update 2026-12-29
 
 **V2.6 Presentation Services (expanded scope)** is implemented and waits for the director's Unity compile, play testing and review: Docs/V2_6_TESTS.md. V2.7 does not start until V2.6 is reviewed. Nothing in V2.6 has been compiled or run (no Unity here); performance is unmeasured (V2.7).
