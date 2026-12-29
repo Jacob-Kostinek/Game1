@@ -18,6 +18,12 @@ namespace InfinityForge.Weapons
     {
         [Tooltip("How far in front of the player's center bullets appear.")]
         [SerializeField] private float muzzleDistance = 1f;
+        [Tooltip("Height of the muzzle above the ground (metres). 1.0 = the old behaviour; the real value will come from the player model's attachment point (V2.3).")]
+        [SerializeField] private float muzzleHeight = 1f;
+        [Tooltip("Flat: bullets fly horizontally at muzzle height (the aim point is only used for the direction on the ground). Aimed: bullets fly in 3D from the muzzle toward the chest-plane aim point.")]
+        [SerializeField] private BulletPathMode bulletPath = BulletPathMode.FlatAtMuzzleHeight;
+        [Tooltip("Aimed mode only: when the aim point is closer than this (horizontally), fall back to a flat shot so the direction cannot flip.")]
+        [SerializeField] private float minAimedDistance = 1.5f;
 
         private readonly FireRateLimiter limiter = new FireRateLimiter();
         private PlayerController player;
@@ -36,6 +42,8 @@ namespace InfinityForge.Weapons
 
         /// <summary>Equipped weapon's stats with character training applied. Check HasEquippedWeapon first.</summary>
         public WeaponStats EffectiveStats => equipment.BaseStats.WithMultipliers(DamageMultiplier, FireRateMultiplier);
+
+        public BulletPathMode BulletPath { get => bulletPath; set => bulletPath = value; }
 
         public bool HasEquippedWeapon => equipment != null && equipment.HasWeapon;
 
@@ -70,11 +78,31 @@ namespace InfinityForge.Weapons
 
         private void Fire(Bullet bulletPrefab, WeaponStats stats)
         {
-            Vector3 direction = player.AimDirection;
-            Vector3 position = transform.position + direction * muzzleDistance;
+            Vector3 flat = player.AimDirection;
+            Vector3 origin = new Vector3(transform.position.x, player.GroundY + muzzleHeight, transform.position.z);
+            Vector3 position = origin + flat * muzzleDistance;
+            Vector3 direction = ComputeDirection(position, player.AimPoint, flat, bulletPath, minAimedDistance);
 
             Bullet bullet = Instantiate(bulletPrefab, position, Quaternion.LookRotation(direction));
-            bullet.Launch(direction, stats.BulletSpeed, stats.Damage, stats.Range, transform);
+            bullet.Launch(direction, stats.BulletSpeed, stats.Damage, stats.Range, transform, origin);
         }
+
+        /// <summary>Direction of a new bullet. Flat = the horizontal aim direction. Aimed = from the muzzle toward the chest-plane
+        /// aim point (flat fallback when that point is too close or behind the muzzle). Pure function, covered by the self-test.</summary>
+        public static Vector3 ComputeDirection(Vector3 muzzle, Vector3 aimPoint, Vector3 flatDirection, BulletPathMode mode, float minDistance)
+        {
+            if (mode != BulletPathMode.AimedAtChestPoint) return flatDirection;
+            Vector3 to = aimPoint - muzzle;
+            Vector3 toFlat = new Vector3(to.x, 0f, to.z);
+            if (toFlat.magnitude < minDistance || Vector3.Dot(toFlat, flatDirection) <= 0f) return flatDirection;
+            return to.normalized;
+        }
+    }
+
+    /// <summary>Production bullet path choices compared in V2.5 (director decides which becomes the default).</summary>
+    public enum BulletPathMode
+    {
+        FlatAtMuzzleHeight = 0,
+        AimedAtChestPoint = 1
     }
 }

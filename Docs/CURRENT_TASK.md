@@ -42,3 +42,7 @@ V2.0 approved. V2.1 Production Visual Foundation is implemented and awaits compi
 ## Update 2026-12-28 (V2.4)
 V2.1 approved. V2.4 Camera Adoption is implemented and awaits compile + the director's test (Docs/V2_4_CAMERA_ADOPTION.md). Next after approval: V2.5 Chest Aiming and Projectile Collision.
 
+
+## Update 2026-12-28 (V2.5)
+V2.4 approved. V2.5 implemented, awaiting compile + self-test + play test and the director's flat-vs-aimed / chest height decision (Docs/V2_5_AIMING_COLLISION.md). Next after approval: V2.2 Asset Pipeline (needs the Blender version).
+

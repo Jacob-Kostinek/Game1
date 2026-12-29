@@ -48,8 +48,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [~] V2 Technical Foundation (APPROVED 2026-12-28, Docs/V2_PROPOSAL.md; one subtask at a time, order: V2.0, V2.1, V2.4, V2.5, V2.2, V2.3, V2.6, V2.7)
     - [x] V2.0 Housekeeping (approved by the director 2026-12-28; see Docs/DEV_TOOLS.md)
     - [x] V2.1 Production Visual Foundation (approved 2026-12-28; see Docs/V2_1_VISUAL_FOUNDATION.md)
-    - [~] V2.4 Camera Adoption (IMPLEMENTED 2026-12-28, awaiting compile + the director's test; see Docs/V2_4_CAMERA_ADOPTION.md)
-    - [ ] V2.5 Chest Aiming and Projectile Collision
+    - [x] V2.4 Camera Adoption (approved 2026-12-28; see Docs/V2_4_CAMERA_ADOPTION.md)
+    - [~] V2.5 Chest Aiming and Projectile Collision (IMPLEMENTED 2026-12-28, awaiting compile + test + the flat-vs-aimed decision; see Docs/V2_5_AIMING_COLLISION.md)
     - [ ] V2.2 Asset Pipeline (needs Blender version)
     - [ ] V2.3 First Asset Slice (Player + Swarmer)
     - [ ] V2.6 Presentation Services

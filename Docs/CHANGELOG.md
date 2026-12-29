@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 - V2.5 Chest Aiming and Projectile Collision (implemented, not built or tested in Unity)
+- `PlayerController`: aim plane = ground + Chest Height (default 1.0); new `AimPoint`, `GroundY`, `ChestHeight`.
+- `WeaponController`: `Bullet Path` (Flat At Muzzle Height default / Aimed At Chest Point), `Muzzle Height`, `Min Aimed Distance`, pure `ComputeDirection`. Dev key F9 toggles the path (DevRangeHotkeys).
+- New `Weapons/ProjectileHitQuery.cs` (all hits sorted, start-overlap aware, owner/trigger/dead filtering); `Bullet` uses it, sweeps from the muzzle origin on its first frame. Damage, speed, range, fire rate unchanged.
+- New `Weapons/ProjectileCollisionSelfTest.cs` (registered in the existing self-test run). Docs: `V2_5_AIMING_COLLISION.md`.
+
 ## 2026-12-28 - V2.4 Camera Adoption (implemented, not built or tested in Unity)
 - `Player/FollowCamera.cs` rewritten: approved C1 Tactical (pitch 65, distance 20, FOV 45), rigid follow, mouse-wheel zoom as distance multiplier 0.75x-1.5x (0.05 per notch, smoothed). Wheel ignored over interface (`UiPointer`), while combat is paused by a page (`CombatPause`) and when the window is unfocused. `Use Legacy Camera` checkbox restores the old fixed camera (offset 0,14,-9). Zoom is not saved yet.
 - New `Player/PlayerGroundRing.cs`: cyan, 50% opacity, 2.4 m ring on the ground (public colour/opacity/size/visible + reset for the future settings page). New editor tool `Editor/CameraAdoptionTools.cs` (menu `Tools > Infinity Forge > Camera > Add/Remove player ground ring ... (V2.4)`) creates `Materials/Visual/IF_GroundRing.mat` and adds the component.

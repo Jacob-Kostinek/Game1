@@ -1,0 +1,35 @@
+# V2.5 Chest Aiming and Projectile Collision
+
+Status: IMPLEMENTED 2026-12-28, not compiled or run by Claude. Needs the director's compile, self-test run and play test.
+
+## Aiming
+- The cursor ray is cast onto the **chest plane**: ground height + `Chest Height` (PlayerController, default 1.0 m; the old code used the player's centre, also 1.0 m, so aim feels the same).
+- `PlayerController.AimPoint` (3D point on the plane), `GroundY` and `ChestHeight` are exposed. The player still turns toward the flat direction.
+
+## Bullet path: the open decision (flat vs aimed) - you decide
+`WeaponController` has `Bullet Path`, `Muzzle Height` (default 1.0) and `Min Aimed Distance`. Press **F9** in Play Mode (dev builds) to switch live; the Console prints the mode.
+- **Flat At Muzzle Height (default, current behaviour):** bullets fly horizontally at muzzle height.
+- **Aimed At Chest Point:** bullets fly in 3D from the muzzle to the chest-plane point; flat fallback when the point is closer than 1.5 m or behind the muzzle.
+With Muzzle Height = Chest Height (1.0) both are identical. They differ only when the muzzle is higher or lower than the chest plane, which will happen with the real player model (V2.3). Analytic comparison (geometry only, not measured in play), muzzle 1.3 m, chest plane 1.0 m, enemies 2 m tall:
+- Flat: bullet height stays 1.3 m, hits any enemy at any distance within range (0-2 m body).
+- Aimed: descends 0.3 m over the muzzle-to-cursor distance and keeps descending past the cursor point. Floor reached after about 4.3x that distance: cursor 3 m away -> about 9 m, 5 m -> about 17 m, 10 m -> about 39 m. Targets behind the cursor point can be missed and shots stop at the floor before the weapon's range (35-50 m).
+Recommendation (not a decision): keep **Flat** with the chest-plane cursor; it is predictable, range is unchanged and enemies are tall enough. Try F9 with Muzzle Height 1.3 and 0.7 to judge for yourself. The chest height value (1.0) is also yours to confirm.
+
+## Collision
+- `ProjectileHitQuery` (Weapons): swept-sphere query that returns ALL valid hits sorted by distance, plus colliders the start point already overlaps (a plain SphereCast skips those). Ordinary bullets use hit 0 = first valid enemy or blocking obstacle. Piercing/ricochet/explosive/area/chain/energy weapons can later walk the list; none implemented.
+- `Bullet` sweeps the whole path of every frame (speed x frame time), so high speed and low FPS cannot tunnel. The first sweep starts at the player's muzzle origin, so an enemy touching the muzzle is hit.
+- Valid hit = solid (non-trigger) collider, not the shooter's, not a dead Damageable. A dying enemy (destroyed at end of frame) no longer swallows bullets fired the same frame; damage per bullet is unchanged.
+- **Environment convention:** anything that should block bullets needs a normal (non-trigger) collider; anything that should not (grass, decals, pickup zones, sensors) has no collider or a trigger collider. Layers are not used yet (everything is Default).
+- Floor: with Flat bullets the floor is never touched; in Aimed mode a descending bullet stops on the floor collider.
+
+## Unchanged
+Weapon stats, damage, fire rate, rewards, balance, economy, saves, UI, camera. No new weapon mechanics.
+
+## Tests (self-test + play)
+Self-test `ProjectileCollisionSelfTest` (Play Mode start, Ctrl+F8): ordering, wall blocks enemy, owner ignored, trigger ignored, dead enemy skipped, start-inside-collider, sweep from origin, thin plate at 50 m per step, empty path, direction maths (flat, aimed, close and behind fallbacks, equal heights). It logs one "took 1000 damage" line for the dead-enemy check.
+Play checklist: see the final report. Formal accuracy/performance measurements remain unverified (VISUAL_TESTS_OUTSTANDING.md, PERFORMANCE_BASELINE.md).
+
+## Known limitations
+- Per bullet per frame: one overlap check + one sphere cast against all colliders (60 enemies + bullets): cost unmeasured; pooling and layer masks come with V2.6/V2.7.
+- Concave mesh colliders are supported for casts but not for the exact start-overlap contact point (uses the start point).
+- Aim assist and reticle remain deferred.

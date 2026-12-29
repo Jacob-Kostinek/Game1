@@ -236,3 +236,6 @@ Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs
 - `Player/FollowCamera`: C1 Tactical pose from pitch/distance/FOV, zoom multiplier smoothed, wheel gated by `UiPointer` + `CombatPause`. `PlayerController.Aim` still raycasts through `Camera.main`, so it follows the camera automatically.
 - `Player/PlayerGroundRing`: runtime-built annulus mesh, not parented to the player (does not rotate with aim), placed at the capsule bottom + 4 cm.
 
+## Aiming and projectiles (V2.5)
+- `PlayerController.Aim` -> chest-plane `AimPoint` + flat `AimDirection`. `WeaponController.Fire` -> origin (ground + muzzle height), direction via `ComputeDirection`, `Bullet.Launch(..., spawnSweepFrom)`. `Bullet.Update` -> `ProjectileHitQuery.Query` (sorted hits) -> first valid hit.
+

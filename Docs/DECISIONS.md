@@ -299,3 +299,10 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Wheel input never zooms while the pointer is over UI or a combat-pausing page is open; a legacy-camera checkbox is the one-click rollback.
 - Ground ring is a production component with approved defaults and a public API; the reticle, aim assist and persistence stay deferred.
 
+
+
+## 2026-12-28 - V2.5 decisions (flat vs aimed still OPEN for the director)
+- Aiming uses the chest plane (ground + 1.0 m). Both bullet paths are implemented and switchable (F9); default stays Flat At Muzzle Height (= previous behaviour) until the director chooses. Chest height 1.0 awaits confirmation.
+- One hit query (`ProjectileHitQuery`) is the extension point for future weapon behaviours; ordinary bullets take the first valid hit; dead enemies are not valid hits.
+- Obstacle convention: blocking = solid collider; non-blocking = no collider or trigger.
+

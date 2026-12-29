@@ -15,6 +15,7 @@ namespace InfinityForge.Utilities
     /// F8: production table for your equipped weapon, per robot accuracy, against every target.
     /// Shift+F8: benchmark of every weapon type, rarity and item level (average rolls).
     /// Ctrl+F8: run the calculator self-test (it also runs once when play starts).
+    /// F9: toggle the player's bullet path (flat vs aimed at the chest point), V2.5.
     /// Robots use the weapon's BASE stats: permanent character training does not apply to them.
     /// Put it on an object tagged "EditorOnly" so it is removed from builds.
     /// </summary>
@@ -38,6 +39,7 @@ namespace InfinityForge.Utilities
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.f9Key.wasPressedThisFrame) ToggleBulletPath();
             if (keyboard == null || !keyboard.f8Key.wasPressedThisFrame) return;
 
             bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
@@ -48,8 +50,18 @@ namespace InfinityForge.Utilities
             else ReportEquippedWeapon();
         }
 
+        /// <summary>F9 (V2.5): switch the player's bullet path between flat-at-muzzle-height and aimed-at-the-chest-point, to compare them in play.</summary>
+        private static void ToggleBulletPath()
+        {
+            WeaponController weapon = FindAnyObjectByType<WeaponController>();
+            if (weapon == null) { Debug.LogWarning("F9: no WeaponController found."); return; }
+            weapon.BulletPath = weapon.BulletPath == BulletPathMode.FlatAtMuzzleHeight ? BulletPathMode.AimedAtChestPoint : BulletPathMode.FlatAtMuzzleHeight;
+            Debug.Log("Bullet path: " + weapon.BulletPath + " (F9 toggles; also on the WeaponController in the Inspector).");
+        }
+
         private static void RunSelfTest()
         {
+            Report(ProjectileCollisionSelfTest.Run(out string projectiles), projectiles);
             Report(ProductionSelfTest.Run(out string production), production);
             Report(ShootingRangeSelfTest.Run(out string facility), facility);
             Report(InfinityForge.Saving.SaveMigrationSelfTest.Run(out string saving), saving);

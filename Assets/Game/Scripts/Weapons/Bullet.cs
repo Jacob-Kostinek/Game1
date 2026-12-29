@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using InfinityForge.Combat;
 using InfinityForge.Core;
 using UnityEngine;
@@ -5,26 +6,43 @@ using UnityEngine;
 namespace InfinityForge.Weapons
 {
     /// <summary>
-    /// A travelling projectile. Moves itself each frame and sweeps a sphere along its path,
-    /// so fast bullets cannot skip through thin objects. The bullet prefab should have NO collider.
+    /// A travelling projectile. Moves itself each frame and sweeps a sphere along its whole path for that frame
+    /// (see <see cref="ProjectileHitQuery"/>), so fast bullets and low frame rates cannot skip through thin objects, and
+    /// enemies already touching the bullet are still hit. The bullet prefab should have NO collider.
+    /// Ordinary projectile rule: it stops at the FIRST valid hit (enemy or blocking obstacle); damage is applied only to enemies.
     /// </summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class Bullet : MonoBehaviour
     {
         [SerializeField] private float radius = 0.12f;
+
+        private static readonly List<ProjectileHit> hitBuffer = new List<ProjectileHit>(16);
 
         private Vector3 direction;
         private float speed;
         private double damage;
         private float remainingRange;
         private Transform owner;
+        private bool hasSweepStart;
+        private Vector3 sweepStart;
 
-        public void Launch(Vector3 moveDirection, float moveSpeed, double damageAmount, float range, Transform ownerTransform)
+        /// <param name="spawnSweepFrom">Where the shot really started (the player's muzzle origin). The first sweep begins there, so
+        /// anything between the player and the spawn point (an enemy right at the muzzle) is hit instead of skipped.</param>
+        public void Launch(Vector3 moveDirection, float moveSpeed, double damageAmount, float range, Transform ownerTransform, Vector3 spawnSweepFrom)
         {
             direction = moveDirection.normalized;
             speed = moveSpeed;
             damage = damageAmount;
             remainingRange = range;
             owner = ownerTransform;
+            sweepStart = spawnSweepFrom;
+            hasSweepStart = true;
+        }
+
+        public void Launch(Vector3 moveDirection, float moveSpeed, double damageAmount, float range, Transform ownerTransform)
+        {
+            Launch(moveDirection, moveSpeed, damageAmount, range, ownerTransform, transform.position);
+            hasSweepStart = false;
         }
 
         private void Update()
@@ -32,28 +50,36 @@ namespace InfinityForge.Weapons
             if (CombatPause.IsPaused) return; // bullets freeze while arena combat is paused
 
             float step = Mathf.Min(speed * Time.deltaTime, remainingRange);
+            Vector3 from = transform.position;
+            Vector3 to = from + direction * step;
 
-            if (Physics.SphereCast(transform.position, radius, direction, out RaycastHit hit, step,
-                    ~0, QueryTriggerInteraction.Ignore)
-                && !IsOwner(hit.transform))
+            Vector3 castOrigin = from, castDirection = direction;
+            float castLength = step;
+            if (hasSweepStart)
             {
-                Impact(hit);
+                hasSweepStart = false;
+                Vector3 d = to - sweepStart;
+                float len = d.magnitude;
+                if (len > 1e-4f) { castOrigin = sweepStart; castDirection = d / len; castLength = len; }
+            }
+
+            // Ordinary projectile: element 0 = first valid hit. (Piercing etc. would walk the rest of the list; not implemented.)
+            if (ProjectileHitQuery.Query(castOrigin, castDirection, castLength, radius, owner, hitBuffer) > 0)
+            {
+                Impact(hitBuffer[0]);
                 return;
             }
 
-            transform.position += direction * step;
+            transform.position = to;
             remainingRange -= step;
 
             if (remainingRange <= 0f) Destroy(gameObject);
         }
 
-        private bool IsOwner(Transform other) => owner != null && other.IsChildOf(owner);
-
-        private void Impact(RaycastHit hit)
+        private void Impact(ProjectileHit hit)
         {
-            Damageable target = hit.collider.GetComponentInParent<Damageable>();
-            if (target != null) target.TakeDamage(damage);
-
+            if (hit.target != null) hit.target.TakeDamage(damage);
+            transform.position = hit.point; // for future impact effects (V2.6)
             Destroy(gameObject);
         }
     }

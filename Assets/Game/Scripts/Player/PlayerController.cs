@@ -14,6 +14,8 @@ namespace InfinityForge.Player
         [SerializeField] private PlayerMovementConfig config;
         [Tooltip("Camera used for aiming. If empty, Camera.main is used.")]
         [SerializeField] private Camera aimCamera;
+        [Tooltip("Height of the aim plane above the ground (metres). Chest aiming, approved default 1.0 (V2.5).")]
+        [Range(0.3f, 2f)] [SerializeField] private float chestHeight = 1f;
 
         private CharacterController controller;
         private InputAction moveAction;
@@ -35,9 +37,25 @@ namespace InfinityForge.Player
         /// <summary>Direction the player is aiming (flat, normalized). Other systems (weapons) will read this later.</summary>
         public Vector3 AimDirection { get; private set; } = Vector3.forward;
 
+        /// <summary>The cursor's point on the chest-height plane (3D). Updated while aiming.</summary>
+        public Vector3 AimPoint { get; private set; }
+
+        /// <summary>World height of the ground under the player (bottom of the character capsule).</summary>
+        public float GroundY
+        {
+            get
+            {
+                CharacterController cc = controller != null ? controller : GetComponent<CharacterController>();
+                return cc != null ? transform.position.y + cc.center.y - cc.height * 0.5f : transform.position.y - 1f;
+            }
+        }
+
+        public float ChestHeight => chestHeight;
+
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            AimPoint = transform.position + transform.forward * 5f; // sensible value before the first aim update
 
             moveAction = new InputAction("Move", InputActionType.Value);
             moveAction.AddCompositeBinding("2DVector")
@@ -90,12 +108,13 @@ namespace InfinityForge.Player
             Mouse mouse = Mouse.current;
             if (cam == null || mouse == null) return;
 
-            // Cast the mouse position onto a flat plane at the player's height.
+            // Cast the mouse position onto the chest-height plane (ground + chestHeight).
             Ray ray = cam.ScreenPointToRay(mouse.position.ReadValue());
-            Plane aimPlane = new Plane(Vector3.up, transform.position);
+            Plane aimPlane = new Plane(Vector3.up, new Vector3(0f, GroundY + chestHeight, 0f));
             if (!aimPlane.Raycast(ray, out float distance)) return;
 
             Vector3 target = ray.GetPoint(distance);
+            AimPoint = target;
             Vector3 flat = target - transform.position;
             flat.y = 0f;
             if (flat.sqrMagnitude < 0.0001f) return;
