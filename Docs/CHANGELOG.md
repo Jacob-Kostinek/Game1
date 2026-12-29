@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-28 - V1.5 Style guide (docs only)
+- Added `STYLE_GUIDE.md` (approved / preliminary / open / unverified decisions) and `V2_PROPOSAL.md`. Rewrote `CAMERA_DIRECTION.md` (Chest aiming preferred, projectile collision separate). Reconciled DECISIONS (superseded markers + final entry), ROADMAP, VISUAL_DIRECTION, VISUAL_TESTS_OUTSTANDING (qualitative feedback recorded, nothing marked verified), CAMERA_LAB, STYLE_LAB, proposals, PERFORMANCE_BASELINE, GAME_DESIGN pointer. No code change.
+
+## 2026-12-28 - V1.4 closeout (implemented, untested in Unity)
+- Camera Lab: obstacle collision (`LabShotQuery.cs`: LabObstacle, LabRayHit, LabShotOutcome, LabCoverLayout; `LabSimulation.RaycastShot`, `Obstacles`, `SetLayout`), layouts (rings, two lines, dense group, cover), per-shot outcomes in reports, guided collider-aim test (`CameraLabGuidedTest.cs`, key M), ground ring options (opacity, size, colour, reset). Key T now cycles layouts.
+- Fonts: deleted Rajdhani, Chakra Petch, Titillium Web (files, OFL texts, metas); UI Boards font list reduced to the approved pairing + Unity default; ASSET_LICENSES, STYLE_LAB, VISUAL_DIRECTION, README updated.
+- Docs: Faceted Natural preliminarily approved (not mandatory), CAMERA_LAB.md, DECISIONS, ROADMAP, VISUAL_TESTS_OUTSTANDING, CURRENT_TASK. No production camera, aiming, combat, economy, automation, progression, save or UI change.
+
+## 2026-12-28 - Camera direction recorded (docs only)
+- Added CAMERA_DIRECTION.md (C1 Tactical preferred default, future Camera & Combat settings, aiming conditions); DECISIONS/ROADMAP updated; V1_5_PROPOSAL.md written. No code, camera or gameplay change.
+
 ## 2026-12-28 - V1.4 Camera Lab (implemented, untested in Unity)
 - New `Scripts/StyleLab/CameraLab/`: `CameraProfile` (CameraSettings, CameraProfile asset, 7 presets), `CameraLabRig` (damping, look-ahead, zoom, banded dynamic zoom, shake, yaw), `CameraLabAim` + `LabCollision` (plane/collider aim, assist experiment, cylinder ray tests), `AimRecorder` (per-shot records, Markdown/CSV reports), `CameraLabStage` (scene logic, panel, split view, aspect override, visibility aids, reports).
 - `LabSimulation` gained opt-in manual aiming (manual fire, analytic shot resolution, static target layout, enemy accessors, `LabShot` results); default behaviour of the Style Lab unchanged. `CaptureTool` renders the full frame when the camera rect is letterboxed/split; baseline reports embed the Camera Lab setup.

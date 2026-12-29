@@ -14,7 +14,7 @@ Nothing below is marked verified. Status as of 2026-12-27 (end of V1.3 review).
 - [ ] Hover, selected, disabled states and the real hover tooltip.
 
 ### Visual comparisons
-- [ ] Plain (0) vs Faceted Clean (1) vs Faceted Natural (4) in Grassland and Facility, preset Heavy, same lighting; rarity-row and inspect cameras. Faceted Natural verdict is OPEN.
+- [ ] Plain (0) vs Faceted Clean (1) vs Faceted Natural (4) in Grassland and Facility, preset Heavy, same lighting; rarity-row and inspect cameras. Faceted Natural is preliminarily approved for natural environments (2026-12-28); these comparison screenshots are still not done.
 - [ ] Combat readability after the tracer/bloom toning-down (Heavy and Extreme, both environments).
 - [ ] Palette boards: both camera angles for all nine boards (character and loot-rarity readability).
 
@@ -42,3 +42,22 @@ Nothing below is marked verified. Status as of 2026-12-27 (end of V1.3 review).
 - [ ] 1280x720, 1920x1080, 2560x1440; 16:10; 21:9 (F10).
 ### Performance (no numbers exist)
 - [ ] Single-camera 30 s baselines (Shift+Home) for the two preferred presets and C3 Wide scouting in Facility Extreme (wider view = more enemies/shadows/effects on screen); record enemies-in-view alongside frame times; note 21:9 and 2560x1440 impact. Split view is not for performance.
+
+
+## Chest aiming + projectile collision adoption conditions (recorded 2026-12-28; all UNVERIFIED, none run formally; originally written for Collider aiming, now apply to Chest aiming, the director's preferred default)
+- [ ] C1 Tactical + Chest aim (collider mode no longer the candidate): moving and shooting; zoomed (0.75x/1.0x/1.5x); enemies of different sizes (Swarmer/Spitter/Brute); shooting into groups; enemies near screen edges; with and without damping/look-ahead/shake.
+- [ ] Obstacles: the lab currently resolves shots against enemies only. Projectile-vs-environment collision is NOT implemented or tested in the lab.
+- [ ] Accessibility: aim assist (optional, off by default) comfort and separation from automation; reticle appearance options; shake and dynamic-zoom comfort.
+- [ ] Performance of C1 at 1080p/1440p/21:9 in Facility Extreme/Stress (single camera).
+
+
+## V1.4 closeout tests (2026-12-28; none run, all UNVERIFIED)
+- [ ] Lab compiles; CameraLab scene still builds and plays; Style Lab, UI Boards (font toggle now approved/default) and Palette Boards still work after the font deletion.
+- [ ] Guided collider-aim test (M): all 12 steps, report `camera_guided_C1_*.md` reviewed.
+- [ ] Obstacle behaviour: bullets stop at walls/props, enemies behind low/tall cover, enemies in lines, groups, moving+zooming; aimed vs flat bullets over the 1.0 m wall.
+- [ ] Ground ring: default subtlety, opacity/size/colour in Grassland and Facility.
+- [ ] Per-shot "hit other enemy" cases reviewed for real aim error vs overlapping cylinders.
+
+
+## Director's qualitative feedback after V1.4 closeout (2026-12-28)
+Manual testing of the Camera Lab closeout: everything appeared to work well; satisfied with the camera experience, functionality and appearance; Chest aiming preferred over Collider aiming. This is an impression only. **Not verified / not reviewed:** guided test reports, aim accuracy measurements, projectile-collision edge cases, performance baselines, resolution/aspect tests, ground ring subtlety measurements. These remain required technical validation when the systems are adopted into production. The guided test (M) remains available in the lab and uses Collider mode; Chest-mode checks are done with the free lab tools (G, T, F11).

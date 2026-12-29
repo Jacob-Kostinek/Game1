@@ -41,7 +41,7 @@ namespace InfinityForge.StyleLab
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("# Camera Lab aim report\n\n").Append(header).Append("\n\n");
-            sb.Append("Records: ").Append(list.Count).Append(" shots. \"Intended\" = the enemy whose collider the cursor ray actually passes through; shots with the cursor over no enemy are excluded from the hit rates (they are counted as \"no intended target\").\n\n");
+            sb.Append("Records: ").Append(list.Count).Append(" shots. \"Intended\" = the enemy whose collider the cursor ray actually passes through; shots with the cursor over no enemy are excluded from the rates. Ordinary bullets stop at the first enemy or obstacle: \"in front\" and \"blocked\" are valid outcomes, \"other enemy\" is the one to investigate.\n\n");
             if (list.Count == 0) { sb.Append("No shots recorded.\n"); return sb.ToString(); }
 
             List<string> keys = new List<string>();
@@ -50,7 +50,7 @@ namespace InfinityForge.StyleLab
             {
                 List<AimRecord> set = list.FindAll(r => Key(r) == key);
                 sb.Append("## ").Append(key).Append("\n\n");
-                sb.Append("| Condition | Shots with intended target | Hit intended % | Hit other enemy % | No hit % | Mean angle error (deg) | p95 angle | Mean line miss (m) | p95 line miss |\n|---|---|---|---|---|---|---|---|---|\n");
+                sb.Append(Header());
                 Row(sb, "All shots", set, r => true);
                 for (int g = 0; g < 3; g++) { int gg = g; Row(sb, "Cursor " + RegionNames[g], set, r => r.region == gg); }
                 Row(sb, "Standing", set, r => !r.moving);
@@ -74,24 +74,36 @@ namespace InfinityForge.StyleLab
             return sb.ToString();
         }
 
-        private static void Row(StringBuilder sb, string label, List<AimRecord> set, Func<AimRecord, bool> pred)
+        public static string Header()
         {
-            int n = 0, hitInt = 0, hitOther = 0, none = 0;
+            return "| Condition | Shots with intended target | Hit intended % | Hit enemy in front of intended % | Hit other enemy % (aim error?) | Blocked by obstacle % | Miss % | Mean angle error (deg) | p95 angle | Mean line miss (m) | p95 line miss |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
+        }
+
+        public static void Row(StringBuilder sb, string label, List<AimRecord> set, Func<AimRecord, bool> pred)
+        {
+            int n = 0, hitInt = 0, front = 0, other = 0, blocked = 0, none = 0;
             List<float> ang = new List<float>(), miss = new List<float>();
             foreach (AimRecord r in set)
             {
                 if (!pred(r) || r.shot.intended < 0) continue;
                 n++;
-                if (r.shot.hit == r.shot.intended) hitInt++;
-                else if (r.shot.hit >= 0) hitOther++;
-                else none++;
+                switch (r.shot.outcome)
+                {
+                    case LabShotOutcome.HitIntended: hitInt++; break;
+                    case LabShotOutcome.HitFrontEnemy: front++; break;
+                    case LabShotOutcome.HitOtherEnemy: other++; break;
+                    case LabShotOutcome.BlockedByObstacle: blocked++; break;
+                    default: none++; break;
+                }
                 ang.Add(r.shot.angleErrorDeg);
                 miss.Add(r.shot.lineMiss);
             }
-            if (n == 0) { sb.Append("| ").Append(label).Append(" | 0 | - | - | - | - | - | - | - |\n"); return; }
+            if (n == 0) { sb.Append("| ").Append(label).Append(" | 0 | - | - | - | - | - | - | - | - | - |\n"); return; }
             sb.Append("| ").Append(label).Append(" | ").Append(n)
               .Append(" | ").Append((100f * hitInt / n).ToString("0.0", ci))
-              .Append(" | ").Append((100f * hitOther / n).ToString("0.0", ci))
+              .Append(" | ").Append((100f * front / n).ToString("0.0", ci))
+              .Append(" | ").Append((100f * other / n).ToString("0.0", ci))
+              .Append(" | ").Append((100f * blocked / n).ToString("0.0", ci))
               .Append(" | ").Append((100f * none / n).ToString("0.0", ci))
               .Append(" | ").Append(Mean(ang).ToString("0.00", ci)).Append(" | ").Append(P95(ang).ToString("0.00", ci))
               .Append(" | ").Append(Mean(miss).ToString("0.000", ci)).Append(" | ").Append(P95(miss).ToString("0.000", ci)).Append(" |\n");
@@ -108,13 +120,13 @@ namespace InfinityForge.StyleLab
         public string BuildCsv()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("preset,mode,assist,flat_bullets,moving,zoomed,zoom,damping,look_ahead,dynamic_zoom,shake_in_aim,region,cursor_dist,intended,intended_kind,hit,angle_err_deg,line_miss_m,sim_time\n");
+            sb.Append("preset,mode,assist,flat_bullets,moving,zoomed,zoom,damping,look_ahead,dynamic_zoom,shake_in_aim,region,cursor_dist,intended,intended_kind,hit,outcome,obstacle,angle_err_deg,line_miss_m,sim_time\n");
             foreach (AimRecord r in list)
                 sb.Append(r.preset).Append(',').Append(r.mode).Append(',').Append(r.assist ? 1 : 0).Append(',').Append(r.flatBullets ? 1 : 0).Append(',')
                   .Append(r.moving ? 1 : 0).Append(',').Append(r.zoomed ? 1 : 0).Append(',').Append(r.zoom.ToString("0.00", ci)).Append(',')
                   .Append(r.damped ? 1 : 0).Append(',').Append(r.lookAhead ? 1 : 0).Append(',').Append(r.dynamicZoom ? 1 : 0).Append(',').Append(r.shakeInAim ? 1 : 0).Append(',')
                   .Append(r.region).Append(',').Append(r.cursorDist.ToString("0.000", ci)).Append(',').Append(r.shot.intended).Append(',')
-                  .Append(r.shot.intended >= 0 ? r.shot.intendedKind.ToString() : "-").Append(',').Append(r.shot.hit).Append(',')
+                  .Append(r.shot.intended >= 0 ? r.shot.intendedKind.ToString() : "-").Append(',').Append(r.shot.hit).Append(',').Append(r.shot.outcome).Append(',').Append(r.shot.obstacle).Append(',')
                   .Append(r.shot.angleErrorDeg.ToString("0.000", ci)).Append(',').Append(r.shot.lineMiss.ToString("0.000", ci)).Append(',')
                   .Append(r.shot.simTime.ToString("0.000", ci)).Append('\n');
             return sb.ToString();

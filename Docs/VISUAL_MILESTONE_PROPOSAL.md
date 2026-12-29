@@ -1,4 +1,4 @@
-# Visual Development Milestone — proposal (awaiting director approval)
+# Visual Development Milestone — proposal (historical; V1 delivered, see STYLE_GUIDE.md; V2 is re-planned in V2_PROPOSAL.md)
 
 Status: APPROVED 2026-12-27 with the director's decisions D1 to D7 (see DECISIONS.md). V1 scope proposed in Docs/V1_PROPOSAL.md. Nothing is built yet. Phase 7 starts only after this milestone (or the part of it the director approves).
 Design basis: GAME_DESIGN.md section 6 (stylized low-poly 3D, readable, manageable for one developer working with AI, good performance on average PCs) and the director's request: consistent visual identity, improved UI, proper game assets, a polished first arena, before the game's content grows.

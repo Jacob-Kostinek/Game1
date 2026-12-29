@@ -42,3 +42,7 @@ Outstanding measurements (unverified; NO numbers exist): the V1.2 plan above, pl
 
 ## V1.4 Camera Lab measurements (none taken yet)
 Wider/farther cameras show more enemies, shadows and effects. Planned (single camera, split view OFF, one 30 s baseline each, camera report F12 saved alongside): C0 vs C3 vs C2 in Facility Extreme; the director's preferred preset(s) in Grassland Heavy and Facility Stress; 2560x1440 and 21:9 for the preferred preset. Enemies in view are recorded in the camera report; frame times come from the baseline recorder. No result is claimed until these are run.
+
+
+## Update 2026-12-28
+C1 Tactical (65 deg, 20, FOV 45) is the intended default camera, so any camera measurements should use C1 first (single camera, split view off). Still nothing measured; formal benchmarks were not requested by the director for the lab and remain required when the camera is adopted in production (1080p, 720p, 1440p, 21:9; Grassland Heavy and Facility Extreme/Stress; compare against the current camera because the wider view shows more enemies).

@@ -1,0 +1,21 @@
+preset,mode,assist,flat_bullets,moving,zoomed,zoom,damping,look_ahead,dynamic_zoom,shake_in_aim,region,cursor_dist,intended,intended_kind,hit,outcome,obstacle,angle_err_deg,line_miss_m,sim_time
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.274,-1,-,6,NoIntended,-1,-1.000,-1.000,20.133
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.321,-1,-,5,NoIntended,-1,-1.000,-1.000,20.200
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.383,-1,-,-1,NoIntended,-1,-1.000,-1.000,20.283
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.386,-1,-,13,NoIntended,-1,-1.000,-1.000,20.367
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.386,-1,-,13,NoIntended,-1,-1.000,-1.000,20.450
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.397,-1,-,13,NoIntended,-1,-1.000,-1.000,20.533
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.404,14,Swarmer,14,HitIntended,-1,6.674,0.335,20.617
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.426,-1,-,-1,NoIntended,-1,-1.000,-1.000,20.700
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.430,-1,-,-1,NoIntended,-1,-1.000,-1.000,20.783
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.422,-1,-,-1,NoIntended,-1,-1.000,-1.000,20.867
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.397,-1,-,-1,NoIntended,-1,-1.000,-1.000,20.950
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.394,-1,-,-1,NoIntended,-1,-1.000,-1.000,21.033
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.394,-1,-,-1,NoIntended,-1,-1.000,-1.000,21.117
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.404,-1,-,-1,NoIntended,-1,-1.000,-1.000,21.200
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.444,14,Swarmer,14,HitIntended,-1,8.594,0.436,21.283
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.448,14,Swarmer,14,HitIntended,-1,8.456,0.428,21.367
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.448,14,Swarmer,14,HitIntended,-1,8.460,0.428,21.450
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.466,14,Swarmer,14,HitIntended,-1,8.457,0.425,21.533
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.473,-1,-,-1,NoIntended,-1,-1.000,-1.000,21.617
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,1,0.473,-1,-,-1,NoIntended,-1,-1.000,-1.000,21.700

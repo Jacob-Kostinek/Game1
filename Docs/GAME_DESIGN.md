@@ -217,7 +217,7 @@ Do not spend excessive time creating final graphics before the core gameplay is 
 
 The initial camera should be a 3D top-down or angled top-down perspective. The player should be able to physically move around using WASD and aim using the mouse.
 
-The camera angle and visual presentation may be refined after testing the prototype.
+The camera angle and visual presentation may be refined after testing the prototype. (Update 2026-12-28: the intended default camera and all visual direction are recorded in STYLE_GUIDE.md.)
 
 # 7. Hybrid User Interface
 

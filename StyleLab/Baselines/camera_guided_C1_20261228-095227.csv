@@ -1,0 +1,14 @@
+preset,mode,assist,flat_bullets,moving,zoomed,zoom,damping,look_ahead,dynamic_zoom,shake_in_aim,region,cursor_dist,intended,intended_kind,hit,outcome,obstacle,angle_err_deg,line_miss_m,sim_time
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.339,-1,-,5,NoIntended,-1,-1.000,-1.000,3.767
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.314,-1,-,-1,NoIntended,-1,-1.000,-1.000,3.850
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.314,-1,-,-1,NoIntended,-1,-1.000,-1.000,3.933
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.307,-1,-,-1,NoIntended,-1,-1.000,-1.000,4.017
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.148,-1,-,-1,NoIntended,-1,-1.000,-1.000,4.100
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.254,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.100
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.249,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.183
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.249,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.267
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.249,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.350
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.249,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.433
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.249,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.517
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.249,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.600
+C1 Tactical,Collider,0,0,0,0,1.00,0,0,0,0,0,0.248,-1,-,-1,NoIntended,-1,-1.000,-1.000,5.683

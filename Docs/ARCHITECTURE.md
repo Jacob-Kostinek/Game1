@@ -217,3 +217,7 @@ Everything else in this document is still planned.
 - `Scripts/StyleLab/CameraLab/` (dev only): `CameraSettings`/`CameraProfile`/`CameraPresets` (data), `CameraLabRig` (plain class; pose computed in LateUpdate, shake applied after the aim ray is taken), `CameraLabAim`/`LabCollision` (aim strategies and cylinder ray tests), `AimRecorder`, `CameraLabStage`.
 - `LabSimulation` manual-aim API: `ManualAim`, `AimPoint`, `FireHeld`, `FlatBullets`, `IntendedEnemy`, `HighlightEnemy`, `FireRateMultiplier`, `SetStaticLayout`, `TryGetEnemy`, `ShotResolved(LabShot)`. Shots are resolved analytically at fire time; visual tracer only.
 - Production `FollowCamera`/`PlayerController.Aim` are not referenced by the lab. Future production camera = a small `CameraProfile`-driven follow camera plus player preferences (not built).
+
+
+### Camera Lab shot resolution (V1.4 closeout)
+`LabSimulation.RaycastShot(origin, dir, range, results)` fills a list of `LabRayHit` (enemy or obstacle, distance, point, normal) sorted nearest-first. `FireManual` applies the ordinary-projectile rule (first entry stops the bullet; an obstacle impact only spawns sparks). Future weapon behaviours are consumers of the same list (pierce = continue past entries, ricochet = re-cast from point with a reflected direction, explosive/area/chain = search from point/index). `LabObstacle` = vertical cylinder or AABB box. The production game has no such system yet; adopting collider aiming and projectile collision in production is a separate approved task.

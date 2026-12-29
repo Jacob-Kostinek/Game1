@@ -17,3 +17,15 @@ Delete obsolete scripts (DebugUpgradeShop, DebugInventoryPanel, UiTheme, DebugHe
 
 ## Note
 If UI text ever disappears in Play mode, restart the Unity Editor (font atlas glitch seen 2026-12-27; not a project bug).
+
+
+## Update 2026-12-28
+Director chose C1 Tactical as the intended default camera (CAMERA_DIRECTION.md). V1.4 closeout scope and the V1.5 proposal (V1_5_PROPOSAL.md) are presented and await approval. Production camera unchanged; Settings page not started.
+
+
+## Update 2026-12-28 (later)
+V1.4 closeout implemented in the lab (obstacle collision, guided collider-aim test, ground ring options, font cleanup). Awaiting compile + director testing/feedback (see CAMERA_LAB.md "V1.4 closeout additions"). After feedback: V1.5 STYLE_GUIDE.md, then the V2 Technical Foundation proposal. Production unchanged.
+
+
+## Update 2026-12-28 (V1.5)
+V1.4 closed (director: manual testing satisfied; formal measurements not reviewed). V1.5 delivered: `Docs/STYLE_GUIDE.md` is the single authority; older docs reconciled (Chest aiming replaces Collider as preferred default; Faceted Natural preliminarily approved). Awaiting the director's review of the guide and approval of `Docs/V2_PROPOSAL.md`. Nothing in V2 is started. Production unchanged.

@@ -1,6 +1,6 @@
 # Visual Direction (director decisions after V1.2 testing and V1.3 review, 2026-12-27)
 
-Feeds the future `STYLE_GUIDE.md` (V1.5). Everything below is preliminary until V1.5 unless marked decided.
+**Historical record.** The authoritative, consolidated direction is now `STYLE_GUIDE.md` (V1.5, 2026-12-28); where this file disagrees (e.g. Faceted Natural "still open"), the style guide wins.
 
 ## Philosophy (decided)
 Clean, readable, stylized low-poly 3D sci-fi fantasy. NOT one look for the whole game: each dimension, arena, boss room and automation facility has its own artistic identity ("consistency without repetition") with its own palette, lighting, shadows, atmosphere, fog, materials, particles, emission/bloom, architecture, props and ambient effects. Consistent across all: stylized low-poly modelling, recognisable character designs, clean characters/enemies, distinct weapon silhouettes, readable combat effects, minimal outlines, consistent rarity indicators, one management interface, shared quality, performance and accessibility standards.
@@ -45,16 +45,23 @@ Continue the single profile system: later profiles for dimensions, arenas, boss 
 | Icon style | **Duotone** (original code-defined icons, see `IconLibrary`; consistent sizing). |
 | Font pairing | **Barlow Condensed + Barlow** (pairing C). |
 | Dimension palette boards | Approved as **preliminary** visual directions for all nine boards (eight dimensions + Automation Facility). No major changes requested. |
-| Faceted Natural | **Still open** until the visual comparisons (Plain vs Faceted Clean vs Faceted Natural) are finished. |
+| Faceted Natural | Open at the time. SUPERSEDED 2026-12-28: preliminarily approved for natural environments, not mandatory for the whole game. |
 
 ### Typography roles (decided)
 - **Barlow Condensed** (SemiBold/Bold): page titles, section headings, navigation labels, major statistics, important progression indicators.
 - **Barlow** (Regular/SemiBold): body text, descriptions, tooltips, weapon statistics, comparison tables, buttons, other information-heavy UI.
 - Readability first: avoid very small or excessively condensed text (no condensed face for small body text; keep the board minimum sizes of 13 px small text / 16 px body at 1920x1080 reference).
-- Fonts not selected (Rajdhani, Chakra Petch, Titillium Web) stay in `Resources/Fonts` only until V1.5, then are removed so they do not ship.
+- Unselected fonts (Rajdhani, Chakra Petch, Titillium Web) were deleted on 2026-12-28 (director-approved); only Barlow Condensed and Barlow remain.
 
 ### UI direction to preserve (decided; NOT applied to production yet)
 Professional dark management interface; consistent spacing and typography; clear hierarchy; readable rarity colours (text-adjusted tints, never colour alone); green/red/neutral comparisons; gold currency; consistent icon sizing; responsive layouts; clear hover/selected/disabled states; preserve all existing quality-of-life work, especially the split-panel layouts of Inventory & Equipment and the Shooting Range (pinned selection summary, independently scrolling lists). The production UI is NOT changed until the dedicated UI development stage.
 
 ### Environment direction (confirmed)
 Clean natural low-poly for appropriate environments; Industrial Moody for automation facilities and suitable dimensions; distinct visual profiles per dimension/arena; minimal character outlines; controlled bloom and effects; consistent combat readability everywhere; each dimension keeps its own atmosphere, colours, lighting and identity on top of one underlying art style. All final decisions are consolidated into `STYLE_GUIDE.md` in V1.5.
+
+
+## Update 2026-12-28 (director decisions)
+- Faceted Natural: preliminarily approved for Grasslands and other appropriate natural environments; NOT the mandatory style for the whole game. Industrial Moody stays an important direction for automation facilities and suitable dimensions. Dimensions keep their own lighting, shading, materials, atmosphere and environment design. Parameters may evolve during production asset development.
+- Foundation: clean stylized low-poly 3D; natural characters/enemies; detailed intentionally designed environments; minimal outlines; controlled bloom; readable effects; distinct environmental identities; consistent quality.
+- Camera: C1 Tactical default, see CAMERA_DIRECTION.md.
+- Final camera and aiming decisions (C1 Tactical, Chest aiming preferred, projectile collision separate): see CAMERA_DIRECTION.md and STYLE_GUIDE.md.

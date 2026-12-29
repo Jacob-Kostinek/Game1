@@ -21,6 +21,9 @@ namespace InfinityForge.StyleLab
         public LabKind intendedKind;
         public Vector3 origin, dir, impact;
         public float simTime;
+        public LabShotOutcome outcome;
+        public int obstacle;        // obstacle index that stopped the bullet, -1 if none
+        public bool intendedOnLine; // the intended enemy's collider was somewhere on the bullet line
     }
 
     /// <summary>
@@ -96,6 +99,9 @@ namespace InfinityForge.StyleLab
         private bool fireHeld;
         private bool flatBullets;
         private bool staticLayout;
+        private int layoutMode;     // 0 off, 1 rings, 2 line, 3 group, 4 cover
+        public readonly System.Collections.Generic.List<LabObstacle> Obstacles = new System.Collections.Generic.List<LabObstacle>();
+        private readonly System.Collections.Generic.List<LabRayHit> rayHits = new System.Collections.Generic.List<LabRayHit>(32);
         private Vector3 aimPoint;
         private int intendedEnemy = -1;
         private int highlightEnemy = -1;
@@ -140,10 +146,47 @@ namespace InfinityForge.StyleLab
         }
 
         /// <summary>Fixed ring layout (8 directions x 4 distances) of stationary targets for the aim test; enemies do not move or spit.</summary>
-        public void SetStaticLayout(bool on)
+        public void SetStaticLayout(bool on) { SetLayout(on ? 1 : 0); }
+
+        /// <summary>0 off (moving enemies), 1 rings, 2 two lines of enemies, 3 dense group, 4 enemies behind the LabCoverLayout obstacles.</summary>
+        public void SetLayout(int mode)
         {
-            staticLayout = on;
+            layoutMode = Mathf.Clamp(mode, 0, 4);
+            staticLayout = layoutMode != 0;
             Reset();
+        }
+        public int LayoutMode { get { return layoutMode; } }
+
+        /// <summary>All intersections of a bullet line with enemies and active obstacles within range, sorted by distance (nearest first).
+        /// Ordinary projectiles use element 0 only; see LabRayHit for how other weapon behaviour can use the rest.</summary>
+        public void RaycastShot(Vector3 origin, Vector3 dir, float range, System.Collections.Generic.List<LabRayHit> results)
+        {
+            results.Clear();
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                Enemy e = enemies[i];
+                if (!e.enabled || !e.alive) continue;
+                float t;
+                if (!LabCollision.RayVsCylinder(origin, dir, e.pos, EnemyRadius(e.kind), EnemyHeight(e.kind), range, out t)) continue;
+                Vector3 p = origin + dir * t;
+                float top = e.pos.y + EnemyHeight(e.kind);
+                Vector3 n = p.y >= top - 0.002f ? Vector3.up : new Vector3(p.x - e.pos.x, 0f, p.z - e.pos.z).normalized;
+                Insert(results, new LabRayHit { kind = LabHitKind.Enemy, index = i, t = t, point = p, normal = n });
+            }
+            for (int i = 0; i < Obstacles.Count; i++)
+            {
+                float t; Vector3 n;
+                if (!Obstacles[i].Raycast(origin, dir, range, out t, out n)) continue;
+                Insert(results, new LabRayHit { kind = LabHitKind.Obstacle, index = i, t = t, point = origin + dir * t, normal = n });
+            }
+        }
+
+        private static void Insert(System.Collections.Generic.List<LabRayHit> list, LabRayHit h)
+        {
+            int i = list.Count;
+            list.Add(h);
+            while (i > 0 && list[i - 1].t > h.t) { list[i] = list[i - 1]; i--; }
+            list[i] = h;
         }
         public int EnemyTarget { get { return enemyTarget; } }
         public int ProjectileTarget { get { return projectileTarget; } }
@@ -312,10 +355,28 @@ namespace InfinityForge.StyleLab
             float extra = (idx / 32) * 1.6f;
             float a = dir * Mathf.PI * 0.25f;
             e.pos = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * (rings[ring] + extra);
+            if (layoutMode == 2)
+            {
+                // two lines of 7 enemies straight away from the player: along +z (up the screen) and along the +x/+z diagonal
+                int k = idx % 7;
+                Vector3 axis = idx < 7 ? Vector3.forward : new Vector3(0.7071f, 0f, 0.7071f);
+                e.pos = idx < 14 ? axis * (5f + k * 2.2f) : e.pos * 1.5f + new Vector3(0f, 0f, -6f);
+            }
+            else if (layoutMode == 3)
+            {
+                float rr = 0.95f * Mathf.Sqrt(idx + 0.5f), ang = idx * 2.39996f;
+                e.pos = new Vector3(Mathf.Cos(ang) * rr, 0f, 13f + Mathf.Sin(ang) * rr);
+            }
+            else if (layoutMode == 4)
+            {
+                e.pos = idx < LabCoverLayout.EnemySpots.Length ? LabCoverLayout.EnemySpots[idx] : e.pos * 1.4f + new Vector3(0f, 0f, -10f);
+            }
             e.hp = e.maxHp;
             e.alive = true;
             e.actor.root.position = e.pos;
-            e.actor.root.rotation = Quaternion.Euler(0f, a * Mathf.Rad2Deg + 180f, 0f);
+            Vector3 faceDir = playerPos - e.pos; faceDir.y = 0f;
+            float faceYaw = faceDir.sqrMagnitude > 0.01f ? Mathf.Atan2(faceDir.x, faceDir.z) * Mathf.Rad2Deg : a * Mathf.Rad2Deg + 180f;
+            e.actor.root.rotation = Quaternion.Euler(0f, faceYaw, 0f);
             e.actor.root.gameObject.SetActive(true);
         }
 
@@ -473,20 +534,22 @@ namespace InfinityForge.StyleLab
             if (to.sqrMagnitude < 0.0001f) return;
             Vector3 dir = to.normalized;
             const float speed = 70f, range = 40f;
+            RaycastShot(from, dir, range, rayHits);
+            // Ordinary projectile: stops at the first enemy or obstacle on its line. Other weapon behaviours would walk rayHits differently (see LabRayHit).
             float bestT = range;
-            int hitEnemy = -1;
-            for (int i = 0; i < enemies.Count; i++)
+            int hitEnemy = -1, hitObstacle = -1;
+            if (rayHits.Count > 0)
             {
-                Enemy e = enemies[i];
-                if (!e.enabled || !e.alive) continue;
-                float t;
-                if (LabCollision.RayVsCylinder(from, dir, e.pos, EnemyRadius(e.kind), EnemyHeight(e.kind), bestT, out t) && t < bestT)
-                { bestT = t; hitEnemy = i; }
+                LabRayHit first = rayHits[0];
+                bestT = first.t;
+                if (first.kind == LabHitKind.Enemy) hitEnemy = first.index; else hitObstacle = first.index;
             }
             Vector3 end = from + dir * bestT;
             fx.MuzzleFlash(from + dir * 0.08f);
             fx.tracer.Spawn(from, dir * speed, Mathf.Max(0.02f, bestT / speed), 0.045f);
             shotsFired++;
+            if (hitObstacle >= 0 && hitCount < hits.Length)
+                hits[hitCount++] = new PendingHit { time = simTime + bestT / speed, enemy = -1, damage = 0, crit = false, point = end };
             if (hitEnemy >= 0 && hitCount < hits.Length)
             {
                 bool crit = rng.NextDouble() < 0.15;
@@ -495,7 +558,7 @@ namespace InfinityForge.StyleLab
             }
             if (ShotResolved != null)
             {
-                LabShot r = new LabShot { intended = -1, hit = hitEnemy, angleErrorDeg = -1f, lineMiss = -1f, origin = from, dir = dir, impact = end, simTime = simTime };
+                LabShot r = new LabShot { intended = -1, hit = hitEnemy, obstacle = hitObstacle, outcome = LabShotOutcome.NoIntended, angleErrorDeg = -1f, lineMiss = -1f, origin = from, dir = dir, impact = end, simTime = simTime };
                 Vector3 ipos; LabKind ikind;
                 if (intendedEnemy >= 0 && TryGetEnemy(intendedEnemy, out ipos, out ikind))
                 {
@@ -504,6 +567,11 @@ namespace InfinityForge.StyleLab
                     r.intendedKind = ikind;
                     r.angleErrorDeg = Vector3.Angle(dir, c - from);
                     r.lineMiss = LabCollision.PointToRayDistance(c, from, dir);
+                    for (int q = 0; q < rayHits.Count; q++)
+                        if (rayHits[q].kind == LabHitKind.Enemy && rayHits[q].index == intendedEnemy) { r.intendedOnLine = true; break; }
+                    r.outcome = hitEnemy == intendedEnemy ? LabShotOutcome.HitIntended
+                        : hitEnemy >= 0 ? (r.intendedOnLine ? LabShotOutcome.HitFrontEnemy : LabShotOutcome.HitOtherEnemy)
+                        : hitObstacle >= 0 ? LabShotOutcome.BlockedByObstacle : LabShotOutcome.Miss;
                 }
                 ShotResolved(r);
             }
@@ -516,6 +584,7 @@ namespace InfinityForge.StyleLab
                 if (hits[i].time > simTime) continue;
                 PendingHit h = hits[i];
                 hits[i] = hits[--hitCount];
+                if (h.enemy < 0) { fx.HitSparks(h.point, rng); continue; }   // obstacle impact: sparks only
                 if (h.enemy >= enemies.Count) continue;
                 Enemy e = enemies[h.enemy];
                 if (!e.enabled || !e.alive) continue;

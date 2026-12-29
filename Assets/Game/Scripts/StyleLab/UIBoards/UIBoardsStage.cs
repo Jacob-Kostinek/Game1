@@ -46,9 +46,7 @@ namespace InfinityForge.StyleLab.UIBoards
         {
             fontSets = new[]
             {
-                BoardFontSet.Load("A: Rajdhani + Barlow", "Rajdhani-SemiBold", "Rajdhani-Bold", "Barlow-Regular", "Barlow-SemiBold"),
-                BoardFontSet.Load("B: Chakra Petch + Titillium Web", "ChakraPetch-SemiBold", "ChakraPetch-Bold", "TitilliumWeb-Regular", "TitilliumWeb-SemiBold"),
-                BoardFontSet.Load("C: Barlow Condensed + Barlow", "BarlowCondensed-SemiBold", "BarlowCondensed-Bold", "Barlow-Regular", "Barlow-SemiBold"),
+                BoardFontSet.Load("Barlow Condensed + Barlow (approved)", "BarlowCondensed-SemiBold", "BarlowCondensed-Bold", "Barlow-Regular", "Barlow-SemiBold"),
                 BoardFontSet.Builtin()
             };
             if (doc.panelSettings == null) Debug.LogError("[UIBoards] UIDocument has no PanelSettings. Assign Assets/Game/UI/GamePanelSettings.asset to the UIBoards object.");

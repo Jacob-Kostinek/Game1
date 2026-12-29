@@ -43,9 +43,9 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [ ] V1.2 Style Lab content: Grassland + Facility test environments, placeholder characters/weapons/effects, stress presets, point/spot lights (IMPLEMENTED 2026-12-27, awaiting the director's Editor test, screenshots and performance reports)
   - [x] Faceted Natural profile experiment (IMPLEMENTED 2026-12-27, awaiting visual comparison)
   - [x] V1.3 UI boards, icons, fonts, P1/P2 palettes, rarity readability, dimension palette boards (IMPLEMENTED and REVIEWED 2026-12-27; P2 + Duotone + Barlow Condensed/Barlow approved; layout/perf tests outstanding, see VISUAL_TESTS_OUTSTANDING.md)
-  - [ ] V1.4 Camera Lab (IMPLEMENTED 2026-12-28 as an isolated lab; awaiting compile, director testing, aim/camera reports; production camera unchanged)
-  - [ ] V1.5 Final style guide after director approval
-  - [ ] V2-V8 as in Docs/VISUAL_MILESTONE_PROPOSAL.md
+  - [x] V1.4 Camera Lab (implemented as an isolated lab, closeout done; director's manual testing satisfied 2026-12-28; formal reports/benchmarks NOT reviewed; production camera unchanged)
+  - [x] V1.5 Final style guide: Docs/STYLE_GUIDE.md (delivered 2026-12-28, awaiting the director's review)
+  - [ ] V2 Technical Foundation: proposal in Docs/V2_PROPOSAL.md awaiting approval (V3-V8 of the original milestone are re-planned after V2)
 - [ ] Phase 7 — Character progression
 - [ ] Phase 8 — Arenas, dimensions, and bosses
 - [ ] Phase 9 — Crafting and additional automation
@@ -59,3 +59,12 @@ Talents, most skills, mining, manufacturing, research, mercenaries, pets, collec
 
 ## Vertical slice goal (after Phase 2)
 Basic inventory, a few weapons, loot drops, one automated robot, passive income, a range-management screen, offline income, and a second arena unlock.
+
+
+## Camera and combat follow-up tasks (updated 2026-12-28; none started, each needs its own approval)
+- Production camera adoption: C1 Tactical + wheel zoom 0.75x-1.5x + ground ring.
+- Chest aiming adoption in production (decide bullet path: flat vs aimed; chest height) with the validation tests in CAMERA_DIRECTION.md.
+- Production projectile collision: first valid enemy or blocking obstacle, extensible for future weapon mechanics (not implemented).
+- Settings page "Camera & Combat" section, persistence of preferences (with the future Settings phase); reticle customisation deferred to that stage.
+- Future visual development task: proper dither- or alpha-based environmental prop fading (replaces the lab stand-in).
+- Collider aiming is no longer planned for adoption (optional lab experiment only).

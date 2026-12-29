@@ -1,5 +1,7 @@
 # Camera Lab (V1.4)
 
+> **Status 2026-12-28: complete, not to be expanded further.** Final decisions (C1 Tactical, Chest aiming preferred, projectile collision separate) are in CAMERA_DIRECTION.md and STYLE_GUIDE.md. Statements below that call Collider aiming "preferred" are historical; Collider is an optional experiment and the guided test still uses it.
+
 Isolated dev scene for testing camera presets, aiming accuracy and combat visibility. **Nothing here changes the production camera, aiming, combat, economy, automation, progression, saves or UI.** The production `FollowCamera` (offset 0,14,-9, FOV 60, rigid follow) and `PlayerController.Aim` are untouched; camera values only move to production after the director has tested and approved specific numbers (separate small task).
 
 ## Build and open
@@ -23,7 +25,8 @@ Isolated dev scene for testing camera presets, aiming accuracy and combat visibi
 | G | aim mode: Feet, Chest, Head (planes at 0.05 / 1.0 / 1.7 m) or Collider (cursor ray vs enemy cylinders) |
 | B | bullet path: aimed 3D toward the aim point / flat at muzzle height (production-like) |
 | V | aim assist EXPERIMENT (snap to the nearest enemy centre within the radius; gameplay-affecting, off by default) |
-| T | aim test layout: 32 static targets, 8 directions x rings at 4/8/12/16 m, mixed heights |
+| T | cycle layouts: live moving enemies, static rings (32, 4/8/12/16 m), two lines (14), dense group (40), cover (walls, pillar, crate with 12 enemies behind) |
+| M | start / stop the guided collider-aim test (C1 Tactical + Collider) and write its report; Enter next step, Backspace restart step |
 | Z / X / I | weapon / fire-rate multiplier x1,3,10 / shake power x1,3,10 |
 | N / O / U / F | player ground ring / off-screen indicators / test occluder props / prop fade |
 | Tab | Grassland / Facility |
@@ -53,3 +56,12 @@ Isolated dev scene for testing camera presets, aiming accuracy and combat visibi
 - Resolution changes are done with the Game view dropdown (the Editor ignores `Screen.SetResolution`).
 - IMGUI cost of the panel/numbers inflates CPU slightly (upper bound).
 - Prop fade is a stand-in; the aim-assist experiment and collider aiming are labelled experiments only; accessibility aim assist must stay separate from future progression-based auto-targeting and automation.
+
+
+## V1.4 closeout additions (2026-12-28)
+- **Obstacle collision**: bullets now stop at the first enemy OR obstacle on their line. Obstacles are vertical cylinders and axis-aligned boxes (`LabObstacle`): the test props (U), and a cover set (low wall 1.0 m, tall wall 3.0 m, pillar, crate, two 1.4 m gap walls) shown with the cover layout. `LabSimulation.RaycastShot` returns **all** intersections sorted by distance, with point and surface normal; ordinary bullets just use the first. Piercing/armour penetration, ricochet, explosive/area/chain and special energy weapons are NOT implemented, but each can be built on that list without changing the query (see `LabRayHit`).
+- **Outcomes recorded per shot**: hit intended / hit enemy in front of intended (valid first-in-line) / hit other enemy (the one to investigate) / blocked by obstacle / miss. Reports and CSV include them.
+- **Guided collider-aim test (M)**: 12 steps, C1 Tactical + Collider + aimed bullets + SMG, all optional camera features off. Standing centre/mid, edges, moving, zoomed in (0.75x), zoomed out (1.5x), small targets, large targets, two lines, dense group, cover, cover while moving+zooming, Facility dense group. The lab sets each step up; you follow the on-screen instruction until the counter reaches the quota (25/25/25/20/20/20/15/20/40/30/20/25 shots, about 330) then press Enter. Only shots fired in the guided configuration count. The report is `StyleLab/Baselines/camera_guided_C1_*.md/.csv`: numbers only, no pass/fail.
+- **Ground ring options**: on/off, opacity (default 0.50), diameter (default 2.4 m), colour (cyan default, white, gold, green, red), reset. Thin flat ring with a transparent unlit material (`Sprites/Default`), so no alpha version of the Stylized shader is needed. Simple by design.
+- **Deferred / recorded**: reticle styles (future Settings stage); proper dither- or alpha-based prop fading (future visual task; the lab's height cut-down stays as a stand-in).
+- **Limits**: enemies and the player are not blocked by obstacles (only shots are); prop fade does not change collision (full height); a cursor resting on a wall in Collider mode falls back to the chest plane; enemy cylinders are approximations of the models; nothing has been compiled or run.

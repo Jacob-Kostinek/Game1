@@ -224,7 +224,7 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 
 
 ## 2026-12-27 - Faceted Natural and V1.3 decisions
-- **Faceted Natural is a profile, not a shader** (keyword `_IF_SMOOTH` + `_Special` outline property on the existing shaders). Rationale: reuses all lab systems, Faceted Clean unchanged. Status: experiment awaiting the director's visual verdict (V1.5 decides).
+- **Faceted Natural is a profile, not a shader** (keyword `_IF_SMOOTH` + `_Special` outline property on the existing shaders). Rationale: reuses all lab systems, Faceted Clean unchanged. Status: experiment (SUPERSEDED 2026-12-28: preliminarily approved for natural environments, not mandatory for the whole game).
 - **Reserved outlines:** ordinary outline strength 0 in the new profile; the selected auto-target uses the special outline. Occluded-character x-ray outline deferred.
 - **Ordinary tracers toned down** and Industrial Moody bloom 0.9 -> 0.5 after combat feedback. Effect limits are visual only (documented in VISUAL_DIRECTION.md).
 - **UI boards built at runtime in UI Toolkit** from role-based theme builders (no USS assets), so P1/P2 and font pairings can be shown side by side; icons are original code-defined shapes that can also be exported as SVG; fonts are loaded from `Resources/Fonts` and fall back to the default font.
@@ -235,7 +235,7 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 
 ## 2026-12-27 - V1.3 review approvals (director)
 - UI palette **P2**, icon style **Duotone**, font pairing **Barlow Condensed + Barlow**, dimension palette boards approved as preliminary. Typography roles and UI/environment direction recorded in VISUAL_DIRECTION.md.
-- Faceted Natural verdict remains open pending visual comparisons.
+- Faceted Natural verdict remains open pending visual comparisons. (SUPERSEDED 2026-12-28: preliminarily approved for natural environments.)
 - The new theme is **not** applied to production UI yet (dedicated UI development stage). Unselected fonts are removed in V1.5.
 - Outstanding layout/visual/performance tests are tracked in VISUAL_TESTS_OUTSTANDING.md.
 - Production gameplay camera is **not** changed by V1.4; changes only after the director has tested and approved lab settings.
@@ -248,3 +248,29 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Dynamic zoom must be banded with hysteresis and slow smoothing (no constant zooming); shake is capped and scaled by the accessibility multiplier; off-screen indicators are grouped by direction.
 - Camera tests are run single-camera for performance (split view is visual only).
 - Production gameplay camera and aiming remain unchanged until the director approves specific numbers.
+
+
+## 2026-12-28 - Camera direction after Camera Lab review
+- Preferred default gameplay camera: **C1 Tactical** (65 deg, distance 20, FOV 45), wheel zoom 0.75x-1.5x, subtle player ground ring. Collider-based aiming is the preferred candidate pending tests (SUPERSEDED 2026-12-28: Chest aiming is preferred). Full text: CAMERA_DIRECTION.md.
+- Extra camera features are optional player settings, not defaults. Future "Camera & Combat" settings section (+ Advanced Camera Settings, reset to default, persistence) is recorded, not built.
+- Visual/camera settings never touch gameplay math; gameplay-affecting aim assist stays distinct from visual settings and from unlockable automation.
+- Production camera, aiming and Settings are unchanged. Applying C1 to production, collider aiming and the Settings page are separate future tasks needing their own approval.
+
+
+## 2026-12-28 - V1.4 closeout and visual direction decisions
+- Obstacle collision in the Camera Lab approved and implemented: ordinary projectiles hit the first valid enemy or blocking obstacle. The query returns all hits sorted so future weapon mechanics (armour penetration, piercing, ricochet, explosive, area, chain, special energy) can be added later without redesign. None are implemented.
+- Guided collider-aim test approved (C1 Tactical + Collider). Collider aiming remains the preferred candidate until verified. (SUPERSEDED 2026-12-28: Chest aiming is preferred; the guided test stays available in the lab.)
+- Ground ring customisation (enable, opacity, size, colour, reset) approved, kept simple. Reticle customisation deferred to the Settings stage. Prop fading stays the temporary lab stand-in; dither/alpha prop fading is a future visual development task.
+- Unselected fonts (Rajdhani, Chakra Petch, Titillium Web) deleted; UI Boards font comparison reduced to the approved pairing + Unity default; Barlow files and licences preserved. Typography stays Barlow Condensed + Barlow.
+- **Faceted Natural: preliminarily approved for Grasslands and other appropriate natural environments. It is not the mandatory rendering style for the whole game.** Industrial Moody remains an important direction for automation facilities and suitable dimensions. Each dimension gets its own lighting, shading, materials, atmosphere and environment design; exact rendering parameters keep evolving during production asset development.
+- Foundation: clean stylized low-poly 3D, natural character/enemy appearances, detailed intentionally designed environments, minimal outlines, controlled bloom, readable combat effects, distinct environmental identities, consistent quality.
+- V1.5 scope approved (STYLE_GUIDE.md, after director feedback on the closeout). After V1.5, a V2 Technical Foundation proposal is presented for approval. Transition from visual experimentation to production-quality assets; do not expand the experimental labs beyond what production decisions need.
+
+
+## 2026-12-28 - V1.4 final decisions and V1.5 start (director)
+- **Camera final:** C1 Tactical (65 deg, distance 20, FOV 45) is the intended default production camera; wheel zoom 0.75x-1.5x; ground ring enabled with the existing defaults; other presets/experiments preserved for future customisation.
+- **Aiming changed:** **Chest aiming is the preferred default**, replacing Collider aiming as preferred after trying both. Collider aiming stays an optional lab experiment. Open: production bullet path (flat vs aimed) and chest height.
+- **Projectile collision is separate from aiming:** ordinary projectiles hit the first valid enemy or blocking obstacle; the architecture stays open for piercing, ricochet, explosive, area, chain and special energy weapons (none implemented).
+- Future Camera & Combat settings plan preserved (including reticle and ground ring customisation, off-screen indicators, prop fading, advanced camera, optional aim assist, reset, persistence). Most extra features optional.
+- The Camera Lab is considered complete (manual testing: works well, satisfied with appearance and functionality); it is not expanded further. No formal aim accuracy measurements, guided reports or performance benchmarks have been reviewed, so none are recorded as verified.
+- **V1.5 approved and delivered as `Docs/STYLE_GUIDE.md`**, the single authority for visual direction; conflicting statements in older documents are marked superseded. The V2 Technical Foundation proposal (`Docs/V2_PROPOSAL.md`) awaits approval; nothing in it is started.

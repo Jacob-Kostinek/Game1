@@ -1,5 +1,7 @@
 # Style Lab (V1.1 + V1.2 + Faceted Natural + V1.3)
 
+> Dev tool reference. Visual decisions live in STYLE_GUIDE.md; the lab is not expanded further for experiments.
+
 Isolated test area for comparing the three candidate art styles (A Faceted Clean, B Industrial Moody, C Toon Bold). It does not touch gameplay, saves, game scripts or the Arena scene. All lab content is generated at runtime (the scene file stays tiny).
 
 ## Build and open
@@ -41,7 +43,7 @@ F1 shows/hides the lab panel (buttons/sliders for everything). 0/1/2/3/4 style (
 - Editor frame numbers are indicative; use a Development Build for real baselines (add the scene to a build; the reference materials keep the shaders in). In a build, runtime-created materials need the shaders from the reference materials; if anything looks pink, tell me.
 
 
-## Faceted Natural (4th profile, experiment)
+## Faceted Natural (4th profile; preliminarily approved 2026-12-28 for natural environments, see STYLE_GUIDE.md)
 Goal: Faceted Clean environment shading + Plain's natural characters, without a new shader.
 - Profile asset `D_FacetedNatural` (key 4): faceting ON for the environment, `smoothCharacters` ON, ordinary outline strength 0, `specialOutlineStrength` 1 (reserved outline), rim 0.22, bloom 0.12, warm key light.
 - How: materials created with `LitSmooth` carry the local keyword `_IF_SMOOTH`; when the profile switch `_IF_SmoothCharacters` is on, they skip faceting. Outlines on ordinary characters follow `outlineStrength`; the reserved outline (`_Special` material flag, global `_IF_OutlineSpecialStrength`) is used for the currently **selected target** (the enemy the player auto-aims at). Other future uses: interactables, important loot, occluded characters (x-ray outline NOT implemented).
@@ -56,12 +58,12 @@ Goal: Faceted Clean environment shading + Plain's natural characters, without a 
 
 ## V1.3 - UI boards, icons, fonts (scene `StyleLabUI.unity`)
 Build: `Tools > Infinity Forge > Style Lab > Build UI boards scene (V1.3)` then open `Assets/Game/Scenes/Dev/StyleLabUI.unity` and press Play. The scene reuses `Assets/Game/UI/GamePanelSettings.asset` (1920x1080 reference scaling). Nothing here touches production pages.
-- Keys: 1-6 page (Components, Icons, Fonts, Cards, Inventory, Shooting Range); **P** palette (P1 / P2 / side by side); **F** font pairing (A, B, C, Unity default); **I** icon style (Outline / Filled / Duotone); **S** frame width (fit / 1280 / 800 - narrow layouts stack columns below ~760 px per pane); **Alt+End** UI screenshot to `StyleLab/Captures/ui_*.png` (git-ignored). The top bar buttons do the same by mouse.
+- Keys: 1-6 page (Components, Icons, Fonts, Cards, Inventory, Shooting Range); **P** palette (P1 / P2 / side by side); **F** font pairing (approved Barlow Condensed + Barlow, Unity default); **I** icon style (Outline / Filled / Duotone); **S** frame width (fit / 1280 / 800 - narrow layouts stack columns below ~760 px per pane); **Alt+End** UI screenshot to `StyleLab/Captures/ui_*.png` (git-ignored). The top bar buttons do the same by mouse.
 - Pages: component states (buttons default/hover/selected/disabled with reason text, progress bars, always-visible scrollbars, tooltips - static and real hover, currency, large numbers via `NumberFormatter`, positive/negative/neutral comparisons, seven rarities raw vs text-adjusted tint with letter chip + shape + pips); icon sheets at 16/24/32 px; font specimens; training / robot / facility upgrade cards; **Inventory & Equipment** mockup (120 mock weapons, search/sort chips, independently scrolling list, comparison table vs equipped); **Shooting Range** mockup (80 mock robots; selected-robot summary and comparison **pinned** above the weapon list so changing a weapon never needs scrolling to the page bottom).
 - Mock data only (deterministic seeds). Production pages, saves, economy: untouched.
 
-### Fonts (director action)
-Claude cannot download fonts here. Download from Google Fonts (all SIL OFL 1.1) and place the TTFs in `Assets/Game/StyleLab/Resources/Fonts/` (see README.txt there): Rajdhani SemiBold/Bold, Barlow Regular/SemiBold, Chakra Petch SemiBold/Bold, Titillium Web Regular/SemiBold, Barlow Condensed SemiBold/Bold, plus each OFL.txt. Missing files fall back to Unity's default font and a red notice is shown. Pairings: A Rajdhani + Barlow, B Chakra Petch + Titillium Web, C Barlow Condensed + Barlow, D Unity default (baseline). Note: Unity UI does not use tabular figures by default - check the digit-alignment block on the Fonts page.
+### Fonts
+Approved pairing: Barlow Condensed (titles, headings, nav labels, major stats) + Barlow (body, tooltips, tables, buttons), SIL OFL 1.1, in `Assets/Game/StyleLab/Resources/Fonts/` with their licence texts. The three unselected candidates were removed on 2026-12-28; the UI Boards `F` key now toggles the approved pairing and Unity's default font (baseline).
 
 ### Icons
 Original shapes defined once in `IconLibrary` (24x24 grid, 16 icons) and drawn with `Painter2D` in three styles. `Tools > Infinity Forge > Style Lab > Export icon SVGs (V1.3)` writes the same definitions as SVG files into `Assets/Game/UI/Icons/` (white strokes). No third-party artwork.

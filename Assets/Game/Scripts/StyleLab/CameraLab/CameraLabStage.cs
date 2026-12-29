@@ -55,7 +55,20 @@ namespace InfinityForge.StyleLab
         private bool flatBullets;
         private bool assistOn;
         private float assistPx = 60f;
-        private bool aimTest;
+        private int layoutMode;   // 0 off, 1 rings, 2 lines, 3 group, 4 cover
+        private static readonly string[] LayoutNames = { "moving enemies", "static rings", "two lines", "dense group", "cover" };
+        private static readonly int[] LayoutEnemies = { 0, 32, 14, 40, 12 };
+        private readonly List<LabObstacle> coverObstacles = new List<LabObstacle>();
+        private readonly List<LabObstacle> propObstacles = new List<LabObstacle>();
+        private GameObject coverRoot;
+        private readonly CameraLabGuidedTest guided = new CameraLabGuidedTest();
+        private bool guidedStarted;
+        private int guidedPrevLayout, guidedPrevLoad;
+        private Material ringMat;
+        private float ringOpacity = RingDefaultOpacity, ringSize = RingDefaultSize;
+        private Color ringColor = RingDefaultColor;
+        private const float RingDefaultOpacity = 0.5f, RingDefaultSize = 2.4f;
+        private static readonly Color RingDefaultColor = new Color(0.3f, 0.85f, 1f);
         private Ray rayBase, rayShaken;
         private readonly AimRecorder recorder = new AimRecorder();
         private string lastShot = "-";
@@ -110,6 +123,7 @@ namespace InfinityForge.StyleLab
 
             CreateCameras();
             CreateAidObjects();
+            CreateCover();
             ApplyPreset(0, true);
             LayoutCameras();
             Vector2 centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
@@ -148,8 +162,7 @@ namespace InfinityForge.StyleLab
 
         private void CreateAidObjects()
         {
-            Material ringMat = mats.Lit(new Color(0.2f, 0.4f, 0.5f), new Color(0.3f, 0.85f, 1f) * 1.6f, 0f);
-            groundRing = LabBuild.Part(contentRoot.transform, LabMeshes.Cylinder, "Player Ring", Vector3.zero, new Vector3(2.4f, 0.015f, 2.4f), ringMat);
+            CreateRing();
             Material markMat = mats.Lit(new Color(0.2f, 0.5f, 0.2f), new Color(0.3f, 1f, 0.4f) * 2f, 0f);
             aimMarker = LabBuild.Part(contentRoot.transform, LabMeshes.Sphere, "Aim Marker", Vector3.zero, Vector3.one * 0.22f, Vector3.zero, markMat, null, false);
 
@@ -166,10 +179,136 @@ namespace InfinityForge.StyleLab
                 Transform t = tree
                     ? LabBuild.Part(contentRoot.transform, LabMeshes.Cone, "Occluder Tree", pos + Vector3.up * h * 0.5f, new Vector3(2.4f, h, 2.4f), leaf)
                     : LabBuild.Part(contentRoot.transform, LabMeshes.Cylinder, "Occluder Pillar", pos + Vector3.up * h * 0.5f, new Vector3(1.4f, h * 0.5f, 1.4f), stone);
+                LabObstacle ob = LabObstacle.Cylinder(tree ? "Tree" : "Pillar", pos, 0.7f, h);
+                ob.active = false; propObstacles.Add(ob); sim.Obstacles.Add(ob);
                 occluders.Add(t); occluderBase.Add(t.position); occluderScale.Add(t.localScale);
                 occluderFade.Add(1f); occluderRadius.Add(tree ? 1.2f : 0.7f);
                 t.gameObject.SetActive(false);
             }
+        }
+
+        // Thin flat annulus with a transparent unlit material, so opacity works without an alpha version of the Stylized shader.
+        private void CreateRing()
+        {
+            const int segs = 56;
+            Vector3[] v = new Vector3[segs * 2];
+            int[] t = new int[segs * 6];
+            for (int i = 0; i < segs; i++)
+            {
+                float a = i / (float)segs * Mathf.PI * 2f;
+                Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                v[i * 2] = d * 0.5f;        // outer
+                v[i * 2 + 1] = d * 0.45f;   // inner
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                int o0 = i * 2, i0 = i * 2 + 1, o1 = ((i + 1) % segs) * 2, i1 = ((i + 1) % segs) * 2 + 1;
+                int k = i * 6;
+                t[k] = o0; t[k + 1] = i0; t[k + 2] = o1;
+                t[k + 3] = i0; t[k + 4] = i1; t[k + 5] = o1;
+            }
+            Mesh m = new Mesh { name = "LabRing" };
+            m.vertices = v; m.triangles = t; m.RecalculateNormals(); m.RecalculateBounds();
+            Shader sh = Shader.Find("Sprites/Default");
+            ringMat = sh != null ? new Material(sh) : mats.Lit(new Color(0.2f, 0.4f, 0.5f), new Color(0.3f, 0.85f, 1f) * 1.6f, 0f);
+            if (sh == null) Debug.LogWarning("[CameraLab] Sprites/Default not found: ground ring opacity is unavailable (fallback emissive ring).");
+            GameObject go = new GameObject("Player Ring");
+            go.transform.SetParent(contentRoot.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = m;
+            MeshRenderer mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = ringMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            groundRing = go.transform;
+            ApplyRing();
+        }
+
+        private void ApplyRing()
+        {
+            if (ringMat == null || groundRing == null) return;
+            ringMat.color = new Color(ringColor.r, ringColor.g, ringColor.b, ringOpacity);
+            groundRing.localScale = new Vector3(ringSize, 1f, ringSize);
+        }
+
+        private void ResetRing()
+        {
+            showRing = true; ringOpacity = RingDefaultOpacity; ringSize = RingDefaultSize; ringColor = RingDefaultColor;
+            ApplyRing();
+        }
+
+        private void CreateCover()
+        {
+            coverRoot = new GameObject("Cover Test Obstacles");
+            coverRoot.transform.SetParent(contentRoot.transform, false);
+            Material wall = mats.Lit(new Color(0.5f, 0.52f, 0.56f), 0.2f);
+            foreach (LabObstacle o in LabCoverLayout.Build())
+            {
+                o.active = false;
+                Transform t = o.box
+                    ? LabBuild.Part(coverRoot.transform, LabMeshes.Cube, o.name, o.pos + Vector3.up * o.height * 0.5f, new Vector3(o.half.x * 2f, o.height, o.half.y * 2f), wall)
+                    : LabBuild.Part(coverRoot.transform, LabMeshes.Cylinder, o.name, o.pos + Vector3.up * o.height * 0.5f, new Vector3(o.radius * 2f, o.height * 0.5f, o.radius * 2f), wall);
+                coverObstacles.Add(o);
+                sim.Obstacles.Add(o);
+            }
+            coverRoot.SetActive(false);
+        }
+
+        private void SetLayoutMode(int mode)
+        {
+            layoutMode = Mathf.Clamp(mode, 0, 4);
+            if (layoutMode == 0) { SetLoad(loadIndex); }
+            else sim.SetTargets(LayoutEnemies[layoutMode], 0, 0, 40);
+            sim.SetLayout(layoutMode);
+            coverRoot.SetActive(layoutMode == 4);
+            foreach (LabObstacle o in coverObstacles) o.active = layoutMode == 4;
+            rig.Reset();
+            UpdateLabels();
+        }
+
+        // ------------------------------------------------------------------ guided collider-aim test
+        private void StartGuided()
+        {
+            guidedPrevLayout = layoutMode; guidedPrevLoad = loadIndex;
+            guided.Start();
+            guidedStarted = true;
+            ApplyGuidedStep();
+        }
+
+        private void StopGuided(bool writeReport)
+        {
+            if (!guidedStarted) return;
+            guided.Stop();
+            guidedStarted = false;
+            if (writeReport) WriteGuidedReport();
+            loadIndex = guidedPrevLoad;
+            SetLayoutMode(guidedPrevLayout);
+        }
+
+        private void ApplyGuidedStep()
+        {
+            GuidedStep st = guided.Current;
+            ApplyPreset(1, true);                       // C1 Tactical, every optional feature off, zoom 1.0
+            aimMode = AimPlaneMode.Collider; flatBullets = false; assistOn = false; shakeInAim = false;
+            weaponIndex = 1; sim.SetWeapon(weaponIndex); fireMult = 1f; sim.FireRateMultiplier = 1f;
+            showOccluders = false;
+            if (envIndex != st.environment) SetEnvironment(st.environment);
+            layoutMode = st.layout;
+            sim.SetTargets(st.enemies, 0, 0, 40);
+            sim.SetLayout(st.layout);
+            coverRoot.SetActive(st.layout == 4);
+            foreach (LabObstacle o in coverObstacles) o.active = st.layout == 4;
+            ResetScenario();
+            UpdateLabels();
+        }
+
+        private void WriteGuidedReport()
+        {
+            Directory.CreateDirectory(BaselineFolder);
+            string name = "camera_guided_C1_" + System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            string header = "Generated " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + ". Weapon " + LabSimulation.WeaponNames[weaponIndex] + ", screen " + Screen.width + "x" + Screen.height + ".\n";
+            File.WriteAllText(Path.Combine(BaselineFolder, name + ".md"), guided.BuildMarkdown(header));
+            File.WriteAllText(Path.Combine(BaselineFolder, name + ".csv"), guided.BuildCsv());
+            Say("Wrote StyleLab/Baselines/" + name + ".md/.csv");
         }
 
         // ------------------------------------------------------------------ state changes
@@ -215,7 +354,7 @@ namespace InfinityForge.StyleLab
         private void UpdateLabels()
         {
             if (controller == null) return;
-            controller.SetLabels((envIndex == 0 ? "Grassland" : "Facility") + "-" + LabSimulation.Presets[loadIndex].name + (aimTest ? "-aimtest" : ""),
+            controller.SetLabels((envIndex == 0 ? "Grassland" : "Facility") + "-" + LabSimulation.Presets[loadIndex].name + (layoutMode != 0 ? "-" + LayoutNames[layoutMode].Replace(" ", "") : ""),
                 CameraPresets.Names[presetIndex].Replace(' ', '-') + (splitView ? "-split" : ""));
         }
 
@@ -311,7 +450,9 @@ namespace InfinityForge.StyleLab
 
             // player ring + occluders
             groundRing.gameObject.SetActive(showRing);
-            groundRing.position = sim.PlayerPosition + Vector3.up * 0.03f;
+            groundRing.position = sim.PlayerPosition + Vector3.up * 0.04f;
+            ApplyRing();
+            for (int i = 0; i < propObstacles.Count; i++) propObstacles[i].active = showOccluders;
             UpdateOccluders();
         }
 
@@ -368,7 +509,10 @@ namespace InfinityForge.StyleLab
             if (k.gKey.wasPressedThisFrame) aimMode = (AimPlaneMode)(((int)aimMode + 1) % 4);
             if (k.bKey.wasPressedThisFrame) flatBullets = !flatBullets;
             if (k.vKey.wasPressedThisFrame) assistOn = !assistOn;
-            if (k.tKey.wasPressedThisFrame) { aimTest = !aimTest; sim.SetStaticLayout(aimTest); UpdateLabels(); }
+            if (k.tKey.wasPressedThisFrame && !guidedStarted) SetLayoutMode((layoutMode + 1) % 5);
+            if (k.mKey.wasPressedThisFrame) { if (guidedStarted) StopGuided(true); else StartGuided(); }
+            if (guidedStarted && k.enterKey.wasPressedThisFrame) { if (guided.Next()) ApplyGuidedStep(); else StopGuided(true); }
+            if (guidedStarted && k.backspaceKey.wasPressedThisFrame) { guided.RestartStep(); ApplyGuidedStep(); }
             if (k.zKey.wasPressedThisFrame) { weaponIndex = (weaponIndex + 1) % 3; sim.SetWeapon(weaponIndex); }
             if (k.xKey.wasPressedThisFrame) CycleFireMult();
             if (k.iKey.wasPressedThisFrame) shakePower = shakePower < 2f ? 3f : shakePower < 5f ? 10f : 1f;
@@ -496,8 +640,9 @@ namespace InfinityForge.StyleLab
                 preset = CameraPresets.Names[presetIndex], shot = s
             };
             recorder.Add(r);
-            lastShot = s.intended < 0 ? "no intended target (hit " + (s.hit >= 0 ? "enemy " + s.hit : "nothing") + ")"
-                : (s.hit == s.intended ? "HIT intended" : s.hit >= 0 ? "hit OTHER enemy" : "MISSED") + ", angle " + s.angleErrorDeg.ToString("0.0", Ci) + " deg, line miss " + s.lineMiss.ToString("0.00", Ci) + " m";
+            if (guidedStarted) guided.Add(r);
+            lastShot = s.intended < 0 ? "no intended target (" + (s.hit >= 0 ? "hit enemy " + s.hit : s.obstacle >= 0 ? "blocked by obstacle" : "hit nothing") + ")"
+                : (s.outcome == LabShotOutcome.HitIntended ? "HIT intended" : s.outcome == LabShotOutcome.HitFrontEnemy ? "hit enemy in front of intended" : s.outcome == LabShotOutcome.HitOtherEnemy ? "hit OTHER enemy (not in line)" : s.outcome == LabShotOutcome.BlockedByObstacle ? "BLOCKED by obstacle" : "MISSED") + ", angle " + s.angleErrorDeg.ToString("0.0", Ci) + " deg, line miss " + s.lineMiss.ToString("0.00", Ci) + " m";
         }
 
         // ------------------------------------------------------------------ reports
@@ -535,7 +680,7 @@ namespace InfinityForge.StyleLab
             if (sim == null) return "- (camera lab not running)\n";
             StringBuilder sb = new StringBuilder();
             sb.Append("- Camera Lab, environment: ").Append(envIndex == 0 ? "Grassland" : "Facility").Append(", load ").Append(LabSimulation.Presets[loadIndex].name)
-              .Append(", weapon ").Append(LabSimulation.WeaponNames[weaponIndex]).Append(" x").Append(fireMult).Append(" fire rate, aim test layout ").Append(aimTest).Append('\n');
+              .Append(", weapon ").Append(LabSimulation.WeaponNames[weaponIndex]).Append(" x").Append(fireMult).Append(" fire rate, layout ").Append(LayoutNames[layoutMode]).Append('\n');
             sb.Append(SettingsText());
             sb.Append("- Enemies alive ").Append(sim.AliveEnemies).Append(", on screen ").Append(enemiesInView).Append(" (small: ").Append(enemiesSmall).Append("), off screen ").Append(enemiesOffscreen).Append('\n');
             sb.Append("- Single-camera measurements are only valid with split view OFF (two cameras roughly double render cost).\n");
@@ -571,7 +716,7 @@ namespace InfinityForge.StyleLab
             Directory.CreateDirectory(BaselineFolder);
             string name = "camera_aim_" + System.DateTime.Now.ToString("yyyyMMdd-HHmmss");
             string header = "Generated " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + ". Environment " + (envIndex == 0 ? "Grassland" : "Facility") + ", load " + LabSimulation.Presets[loadIndex].name
-                + ", weapon " + LabSimulation.WeaponNames[weaponIndex] + " x" + fireMult + ", aim-test layout " + aimTest + ".\n\nCurrent camera at report time:\n" + SettingsText();
+                + ", weapon " + LabSimulation.WeaponNames[weaponIndex] + " x" + fireMult + ", layout " + LayoutNames[layoutMode] + ".\n\nCurrent camera at report time:\n" + SettingsText();
             File.WriteAllText(Path.Combine(BaselineFolder, name + ".md"), recorder.BuildMarkdown(header));
             File.WriteAllText(Path.Combine(BaselineFolder, name + ".csv"), recorder.BuildCsv());
             Say("Wrote StyleLab/Baselines/" + name + ".md/.csv (" + recorder.Count + " shots; records cleared)");
@@ -586,6 +731,7 @@ namespace InfinityForge.StyleLab
             if (fx == null) return;
             fx.DrawNumbers(cam);
             DrawCrosshair();
+            DrawGuidedBanner();
             if (showOffscreen) DrawOffscreenIndicators();
 
             GUI.Label(new Rect(10, 6, 760, 22), "Camera Lab | " + CameraPresets.Names[presetIndex] + (IsModified() ? " (modified)" : "") + " | " + (envIndex == 0 ? "Grassland" : "Facility") + " " + LabSimulation.Presets[loadIndex].name
@@ -659,8 +805,11 @@ namespace InfinityForge.StyleLab
             flatBullets = GUILayout.Toggle(flatBullets, "Flat bullets at muzzle height (B)");
             assistOn = GUILayout.Toggle(assistOn, "Aim assist EXPERIMENT (V) - gameplay-affecting, off by default");
             Slider("  assist radius px", ref assistPx, 10f, 200f, "0");
-            bool at = GUILayout.Toggle(aimTest, "Aim test layout: static rings 4/8/12/16 m (T)");
-            if (at != aimTest) { aimTest = at; sim.SetStaticLayout(aimTest); UpdateLabels(); }
+            GUILayout.Label("Layout (T cycles): " + LayoutNames[layoutMode]);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < 5; i++) if (GUILayout.Toggle(layoutMode == i, i == 0 ? "Live" : i == 1 ? "Rings" : i == 2 ? "Lines" : i == 3 ? "Group" : "Cover", "Button") && layoutMode != i && !guidedStarted) SetLayoutMode(i);
+            GUILayout.EndHorizontal();
+            if (GUILayout.Button(guidedStarted ? "Stop guided test + write report (M)" : "Start guided collider-aim test, C1 (M)")) { if (guidedStarted) StopGuided(true); else StartGuided(); }
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Weapon: " + LabSimulation.WeaponNames[weaponIndex] + " (Z)")) { weaponIndex = (weaponIndex + 1) % 3; sim.SetWeapon(weaponIndex); }
             if (GUILayout.Button("Fire rate x" + fireMult + " (X)")) CycleFireMult();
@@ -674,6 +823,17 @@ namespace InfinityForge.StyleLab
             GUILayout.Space(4);
             GUILayout.Label("Visibility aids");
             showRing = GUILayout.Toggle(showRing, "Player ground ring (N)");
+            Slider("  opacity", ref ringOpacity, 0.05f, 1f, "0.00");
+            Slider("  size (diameter m)", ref ringSize, 1.2f, 4f, "0.0");
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("  colour");
+            if (GUILayout.Button("Cyan")) ringColor = RingDefaultColor;
+            if (GUILayout.Button("White")) ringColor = Color.white;
+            if (GUILayout.Button("Gold")) ringColor = new Color(1f, 0.82f, 0.3f);
+            if (GUILayout.Button("Green")) ringColor = new Color(0.4f, 1f, 0.5f);
+            if (GUILayout.Button("Red")) ringColor = new Color(1f, 0.4f, 0.35f);
+            GUILayout.EndHorizontal();
+            if (GUILayout.Button("Reset ground ring to default")) ResetRing();
             showOffscreen = GUILayout.Toggle(showOffscreen, "Off-screen indicators, grouped by direction (O)");
             showOccluders = GUILayout.Toggle(showOccluders, "Test occluder props (U)");
             fadeProps = GUILayout.Toggle(fadeProps, "Prop fade: height cut-down when blocking (F)");
@@ -720,6 +880,20 @@ namespace InfinityForge.StyleLab
             v = GUILayout.HorizontalSlider(v, min, max);
             GUILayout.Label(v.ToString(fmt, Ci), GUILayout.Width(44));
             GUILayout.EndHorizontal();
+        }
+
+        private void DrawGuidedBanner()
+        {
+            if (!guidedStarted) return;
+            GuidedStep st = guided.Current;
+            float w = Mathf.Min(780f, Screen.width - 380f);
+            Rect r = new Rect(Mathf.Max(10f, (Screen.width - (panelVisible ? 340f : 0f) - w) * 0.5f), 54f, w, 112f);
+            GUI.Box(r, "");
+            GUI.Label(new Rect(r.x + 8, r.y + 4, r.width - 16, 22), "GUIDED TEST (C1 Tactical, Collider aim)  step " + (guided.Index + 1) + "/" + guided.Steps.Count + ": " + st.title);
+            GUI.Label(new Rect(r.x + 8, r.y + 26, r.width - 16, 44), st.instruction);
+            string prog = "Counted " + guided.Progress + " / " + st.quota + (guided.StepDone ? "   STEP COMPLETE - press Enter for the next step" : "");
+            GUI.Label(new Rect(r.x + 8, r.y + 70, r.width - 16, 20), prog);
+            GUI.Label(new Rect(r.x + 8, r.y + 90, r.width - 16, 20), "Enter next | Backspace restart step | M stop + write report" + (guided.IgnoredThisStep > 0 ? "   (" + guided.IgnoredThisStep + " shots ignored: configuration changed)" : ""));
         }
 
         private void DrawCrosshair()

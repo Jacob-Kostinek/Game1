@@ -1,3 +1,5 @@
+> Historical proposal. Final outcome: C1 Tactical default, Chest aiming preferred (not Collider), projectile collision separate. See CAMERA_DIRECTION.md and STYLE_GUIDE.md.
+
 # V1.4 - Camera Lab (APPROVED 2026-12-28; implemented in the lab only - see CAMERA_LAB.md)
 
 Status: approved by the director (all seven presets, aim assist experiment OFF by default, yaw as test-only, zoom 0.75-1.5); implemented as an isolated lab. The production gameplay camera (`FollowCamera`, `PlayerController.Aim`) is NOT changed by V1.4. All changes are made in an isolated lab scene and only proposed for production after the director has tested and approved them.
