@@ -353,6 +353,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Player.FollowCamera
   target: {fileID: 998674281}
+  pitch: 65
+  distance: 20
+  fieldOfView: 45
+  zoomMin: 0.75
+  zoomMax: 1.5
+  zoomStep: 0.05
+  zoomSpeed: 10
+  wheelZoom: 1
+  useLegacyCamera: 0
   offset: {x: 0, y: 14, z: -9}
 --- !u!1 &410087039
 GameObject:
@@ -866,6 +875,7 @@ GameObject:
   - component: {fileID: 998674296}
   - component: {fileID: 998674297}
   - component: {fileID: 998674298}
+  - component: {fileID: 998674299}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1134,6 +1144,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Automation.PlayerShootingRange
   config: {fileID: 11400000, guid: a3bcb79cc1e83d140879341ad22015c5, type: 2}
+--- !u!114 &998674299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e2b6d4a8c1f4b7a9d3e5f0a1c2b4d68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Player.PlayerGroundRing
+  ringVisible: 1
+  ringColor: {r: 0.3, g: 0.85, b: 1, a: 1}
+  opacity: 0.5
+  size: 2.4
+  ringMaterial: {fileID: 2100000, guid: c7d67da0d6f9de64ea231329eab51651, type: 2}
 --- !u!1 &1131298177
 GameObject:
   m_ObjectHideFlags: 0

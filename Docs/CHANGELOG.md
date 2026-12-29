@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 - V2.4 Camera Adoption (implemented, not built or tested in Unity)
+- `Player/FollowCamera.cs` rewritten: approved C1 Tactical (pitch 65, distance 20, FOV 45), rigid follow, mouse-wheel zoom as distance multiplier 0.75x-1.5x (0.05 per notch, smoothed). Wheel ignored over interface (`UiPointer`), while combat is paused by a page (`CombatPause`) and when the window is unfocused. `Use Legacy Camera` checkbox restores the old fixed camera (offset 0,14,-9). Zoom is not saved yet.
+- New `Player/PlayerGroundRing.cs`: cyan, 50% opacity, 2.4 m ring on the ground (public colour/opacity/size/visible + reset for the future settings page). New editor tool `Editor/CameraAdoptionTools.cs` (menu `Tools > Infinity Forge > Camera > Add/Remove player ground ring ... (V2.4)`) creates `Materials/Visual/IF_GroundRing.mat` and adds the component.
+- Aiming unchanged (still flat plane at player height through the active camera = V2.5). No Settings page, no gameplay, economy, save or UI change.
+
 ## 2026-12-28 - V2.1 Production Visual Foundation (implemented, not built or tested in Unity)
 - Promoted `VisualProfile`, `ProfileApplier`, `VisualIntensity`, `StyleMaterialFactory` from `Scripts/StyleLab/` (namespace `InfinityForge.StyleLab`) to `Scripts/Visual/` (namespace `InfinityForge.Visual`); files moved with their .meta files (GUIDs kept, so existing profile assets and lab scenes keep their references). Lab/Editor files got `using InfinityForge.Visual;`. Runtime volume renamed "Visual Profile Volume (runtime)".
 - New `Scripts/Visual/SceneVisuals.cs`: production component that applies a scene's `VisualProfile` (data-driven, per scene/dimension); does nothing (plain URP Lit look) when no profile is set or the InfinityForge shaders are unavailable.

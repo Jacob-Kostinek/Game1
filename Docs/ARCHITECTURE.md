@@ -232,3 +232,7 @@ Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs
 - Arena: `Visuals` object (SceneVisuals) + profile `Data/Visual/Production/Arena_FacetedNatural.asset`. Lab scenes (Style Lab, Palette, UI Boards, Camera Lab) still use the same classes through `using InfinityForge.Visual;`.
 - Editor tooling: `Editor/VisualFoundationTools.cs` (apply/revert).
 
+## Production camera (V2.4)
+- `Player/FollowCamera`: C1 Tactical pose from pitch/distance/FOV, zoom multiplier smoothed, wheel gated by `UiPointer` + `CombatPause`. `PlayerController.Aim` still raycasts through `Camera.main`, so it follows the camera automatically.
+- `Player/PlayerGroundRing`: runtime-built annulus mesh, not parented to the player (does not rotate with aim), placed at the capsule bottom + 4 cm.
+

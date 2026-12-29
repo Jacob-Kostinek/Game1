@@ -38,3 +38,7 @@ V2 Technical Foundation approved, one subtask at a time; order V2.0, V2.1, V2.4,
 ## Update 2026-12-28 (V2.1)
 V2.0 approved. V2.1 Production Visual Foundation is implemented and awaits compile + the director's test (Docs/V2_1_VISUAL_FOUNDATION.md). Next after approval: V2.4 Camera Adoption. Nothing else started.
 
+
+## Update 2026-12-28 (V2.4)
+V2.1 approved. V2.4 Camera Adoption is implemented and awaits compile + the director's test (Docs/V2_4_CAMERA_ADOPTION.md). Next after approval: V2.5 Chest Aiming and Projectile Collision.
+

@@ -294,3 +294,8 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Safe fallback: missing profile or unsupported shader => plain URP Lit look; a revert menu restores the original materials.
 - URP: shadow distance 40 and 2 cascades on `PC_RPAsset` (unmeasured, C1 camera reaches 30 m at 1.5x zoom). SSAO left as is until measured.
 
+## 2026-12-28 - V2.4 Camera Adoption decisions
+- Production camera = C1 Tactical (65 deg / 20 m / FOV 45), rigid follow (no damping, look-ahead, dynamic zoom or shake yet), wheel zoom 0.75x-1.5x. Zoom is session-only until the Camera & Combat Settings page exists.
+- Wheel input never zooms while the pointer is over UI or a combat-pausing page is open; a legacy-camera checkbox is the one-click rollback.
+- Ground ring is a production component with approved defaults and a public API; the reticle, aim assist and persistence stay deferred.
+
