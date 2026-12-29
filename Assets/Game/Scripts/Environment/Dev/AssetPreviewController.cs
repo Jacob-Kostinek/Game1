@@ -28,6 +28,8 @@ namespace InfinityForge.EnvironmentKit
     {
         [Header("Kit prefabs (filled by the AssetPreview builder; missing ones are skipped with a warning)")]
         public GameObject wallShort, wallTall, wallSection, wallCorner, wallDoorway, wallLow, pillar, crate, rockA, rockB;
+        [Header("Characters (V2.3, shown in the scale row)")]
+        public GameObject chrPlayer, chrSwarmer;
         [Header("Targets")]
         public GameObject enemyPrefab;
 
@@ -157,6 +159,8 @@ namespace InfinityForge.EnvironmentKit
                 Place(row[i], new Vector3(-20f + i * 4.5f, 0, c.z), yawDeg);
             }
             Pole(new Vector3(0f, 0f, c.z - 3f));
+            Place(chrPlayer, new Vector3(-4f, 0f, c.z - 5f), 0f);      // production character models, idle animation, next to the 1.8 m pole
+            Place(chrSwarmer, new Vector3(4f, 0f, c.z - 5f), 0f);
             ApplyEnemyMode();
         }
 

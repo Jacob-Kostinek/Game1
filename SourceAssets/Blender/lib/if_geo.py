@@ -19,10 +19,24 @@ ROCK = "IF_Env_Rock"
 MOSS = "IF_Env_Moss"
 METAL = "IF_Env_Metal"
 
+# Character roles (V2.3). Players and enemies share nothing with the environment kit materials.
+C_SUIT = "IF_Chr_Suit"
+C_ARMOR = "IF_Chr_Armor"
+C_TRIM = "IF_Chr_Trim"
+C_VISOR = "IF_Chr_Visor"
+C_METAL = "IF_Chr_Metal"
+S_HIDE = "IF_Chr_SwarmerHide"
+S_DARK = "IF_Chr_SwarmerDark"
+S_BONE = "IF_Chr_SwarmerBone"
+S_EYE = "IF_Chr_SwarmerEye"
+
 # Preview colours used only for the editable .blend (viewport). Unity uses its own material library.
 ROLE_COLORS = {
     STONE: (0.58, 0.58, 0.55), STONE_DARK: (0.40, 0.41, 0.41), WOOD: (0.55, 0.38, 0.22),
     WOOD_DARK: (0.36, 0.24, 0.14), ROCK: (0.50, 0.49, 0.47), MOSS: (0.30, 0.50, 0.22), METAL: (0.38, 0.40, 0.43),
+    C_SUIT: (0.20, 0.24, 0.30), C_ARMOR: (0.23, 0.51, 0.96), C_TRIM: (0.86, 0.58, 0.22), C_VISOR: (0.30, 0.85, 1.0),
+    C_METAL: (0.45, 0.47, 0.52), S_HIDE: (0.60, 0.24, 0.17), S_DARK: (0.30, 0.13, 0.10), S_BONE: (0.85, 0.78, 0.60),
+    S_EYE: (1.0, 0.55, 0.10),
 }
 
 
@@ -162,6 +176,103 @@ def icosphere(m, subdivisions, role):
     for f in faces:
         m.add_face(tuple(idx[i] for i in f), r, (0.0, 0.0, 0.0))
     return idx
+
+
+
+# --------------------------------------------------------------------------- character helpers (V2.3)
+
+def _vadd(a, b): return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+def _vscale(a, k): return (a[0] * k, a[1] * k, a[2] * k)
+
+
+def _vnorm(a):
+    l = math.sqrt(_dot(a, a)) or 1.0
+    return (a[0] / l, a[1] / l, a[2] / l)
+
+
+def bevel_box(m, x0, y0, z0, x1, y1, z1, bevel, role):
+    """Box with all 12 edges chamfered (26 faces, 44 triangles). Convex, so face winding is derived from the centre."""
+    r = m.role(role)
+    b = min(bevel, (x1 - x0) / 2.5, (y1 - y0) / 2.5, (z1 - z0) / 2.5)
+    X = (x0, x1); Y = (y0, y1); Z = (z0, z1)
+    ref = ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
+    vx, vy, vz = {}, {}, {}
+    for sx in (0, 1):
+        for sy in (0, 1):
+            for sz in (0, 1):
+                ex, ey, ez = (1 if sx else -1), (1 if sy else -1), (1 if sz else -1)
+                vx[(sx, sy, sz)] = m.add_vert(X[sx], Y[sy] - ey * b, Z[sz] - ez * b)   # lies on the x face
+                vy[(sx, sy, sz)] = m.add_vert(X[sx] - ex * b, Y[sy], Z[sz] - ez * b)   # lies on the y face
+                vz[(sx, sy, sz)] = m.add_vert(X[sx] - ex * b, Y[sy] - ey * b, Z[sz])   # lies on the z face
+    for sx in (0, 1):                                    # six inset rectangles
+        m.add_face(tuple(vx[(sx, a, c)] for a, c in ((0, 0), (1, 0), (1, 1), (0, 1))), r, ref)
+    for sy in (0, 1):
+        m.add_face(tuple(vy[(a, sy, c)] for a, c in ((0, 0), (1, 0), (1, 1), (0, 1))), r, ref)
+    for sz in (0, 1):
+        m.add_face(tuple(vz[(a, c, sz)] for a, c in ((0, 0), (1, 0), (1, 1), (0, 1))), r, ref)
+    for sx in (0, 1):                                    # edges parallel to z (between x and y faces)
+        for sy in (0, 1):
+            m.add_face((vx[(sx, sy, 0)], vx[(sx, sy, 1)], vy[(sx, sy, 1)], vy[(sx, sy, 0)]), r, ref)
+    for sx in (0, 1):                                    # edges parallel to y (between x and z faces)
+        for sz in (0, 1):
+            m.add_face((vx[(sx, 0, sz)], vx[(sx, 1, sz)], vz[(sx, 1, sz)], vz[(sx, 0, sz)]), r, ref)
+    for sy in (0, 1):                                    # edges parallel to x (between y and z faces)
+        for sz in (0, 1):
+            m.add_face((vy[(0, sy, sz)], vy[(1, sy, sz)], vz[(1, sy, sz)], vz[(0, sy, sz)]), r, ref)
+    for sx in (0, 1):                                    # eight corner triangles
+        for sy in (0, 1):
+            for sz in (0, 1):
+                m.add_face((vx[(sx, sy, sz)], vy[(sx, sy, sz)], vz[(sx, sy, sz)]), r, ref)
+    return m
+
+
+def limb(m, p0, p1, w0, w1, role, d0=None, d1=None):
+    """Tapered square-section bar from p0 to p1 (width w0 -> w1, depth d0 -> d1; depth defaults to width). 12 triangles."""
+    r = m.role(role)
+    d0 = w0 if d0 is None else d0
+    d1 = w1 if d1 is None else d1
+    axis = _vnorm(_sub(p1, p0))
+    up = (0.0, 1.0, 0.0) if abs(axis[1]) < 0.95 else (0.0, 0.0, 1.0)
+    side = _vnorm(_cross(up, axis))
+    front = _vnorm(_cross(axis, side))
+    ring = []
+    for p, w, d in ((p0, w0, d0), (p1, w1, d1)):
+        ring.append([m.add_vert(*_vadd(_vadd(p, _vscale(side, sw * w / 2)), _vscale(front, sf * d / 2)))
+                     for sw, sf in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    ref = _vscale(_vadd(p0, p1), 0.5)
+    for i in range(4):
+        j = (i + 1) % 4
+        m.add_face((ring[0][i], ring[0][j], ring[1][j], ring[1][i]), r, ref)
+    m.add_face(tuple(ring[0]), r, ref)
+    m.add_face(tuple(ring[1]), r, ref)
+    return m
+
+
+def spike(m, base, tip, width, role, depth=None):
+    """Four-sided pyramid with a square base centred on `base`, pointing at `tip` (6 triangles)."""
+    r = m.role(role)
+    depth = width if depth is None else depth
+    axis = _vnorm(_sub(tip, base))
+    up = (0.0, 1.0, 0.0) if abs(axis[1]) < 0.95 else (0.0, 0.0, 1.0)
+    side = _vnorm(_cross(up, axis))
+    front = _vnorm(_cross(axis, side))
+    ring = [m.add_vert(*_vadd(_vadd(base, _vscale(side, sw * width / 2)), _vscale(front, sf * depth / 2)))
+            for sw, sf in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    t = m.add_vert(*tip)
+    ref = _vadd(base, _vscale(_sub(tip, base), 0.3))
+    for i in range(4):
+        m.add_face((ring[i], ring[(i + 1) % 4], t), r, ref)
+    m.add_face(tuple(ring), r, ref)
+    return m
+
+
+def mirror_x(m):
+    """Mirror across the YZ plane (x -> -x) and flip the winding so normals stay outward."""
+    out = MeshData(m.roles)
+    out.verts = [(-x, y, z) for x, y, z in m.verts]
+    out.faces = [tuple(reversed(f)) for f in m.faces]
+    out.mat = list(m.mat)
+    return out
 
 
 # --------------------------------------------------------------------------- statistics / validation

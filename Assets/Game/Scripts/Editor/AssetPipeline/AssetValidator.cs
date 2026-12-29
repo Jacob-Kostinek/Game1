@@ -87,7 +87,9 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 if (tris != s.tris) r.Add(Severity.Warning, label, "imported triangles " + tris + " differ from the sidecar value " + s.tris + " (the exporter or importer changed the mesh)");
                 if (s.budget != null && s.budget.Length == 2 && tris > s.budget[1]) r.Add(Severity.Warning, label, "triangles " + tris + " exceed the budget maximum " + s.budget[1] + " (guideline; allowed with a reason)");
             }
-            if (s.materials != null && subMeshes != s.materials.Length) r.Add(Severity.Warning, label, "submesh count " + subMeshes + " differs from material count " + s.materials.Length + " (material slots may be assigned in the wrong order)");
+            bool multiPart = s.parts != null && s.parts.Length > 0;
+            if (multiPart) CheckParts(label, model, s, r);
+            else if (s.materials != null && subMeshes != s.materials.Length) r.Add(Severity.Warning, label, "submesh count " + subMeshes + " differs from material count " + s.materials.Length + " (material slots may be assigned in the wrong order)");
 
             // bounds -> scale / orientation diagnosis
             Bounds b;
@@ -109,6 +111,14 @@ namespace InfinityForge.EditorTools.AssetPipeline
             int expectCount = s.colliders != null ? s.colliders.Length : 0;
             if (bcs.Length != expectCount) r.Add(Severity.Warning, label, "prefab has " + bcs.Length + " colliders, sidecar defines " + expectCount + ": prefab is out of date");
             else if (info.colliderSpecHash != Hashing.ColliderHash(s.colliders)) r.Add(Severity.Warning, label, "prefab colliders differ from the sidecar (collider hash mismatch): prefab is out of date or was edited");
+            if (s.attachments != null)
+                foreach (SidecarAttachment a in s.attachments)
+                {
+                    Transform at = prefab.transform.Find(a.name);
+                    if (at == null) r.Add(Severity.Warning, label, "prefab is missing attachment point " + a.name + " (rebuild the prefab)");
+                    else if (a.pos != null && a.pos.Length == 3 && (at.localPosition - new Vector3(a.pos[0], a.pos[1], a.pos[2])).magnitude > 0.01f)
+                        r.Add(Severity.Warning, label, "attachment " + a.name + " differs from the sidecar position (prefab edited or out of date)");
+                }
             if (info.maintenance == AssetMaintenance.ManuallyMaintained) r.Add(Severity.Info, label, "prefab is ManuallyMaintained (pipeline will not touch it)");
             Bounds pb;
             if (bcs.Length > 0 && ColliderBounds(bcs, out pb) && s.size != null)
@@ -117,6 +127,45 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 Bounds visual = b; visual.Expand(0.05f);
                 if (!visual.Contains(pb.min) || !visual.Contains(pb.max)) r.Add(Severity.Warning, label, "colliders extend outside the visual mesh bounds");
             }
+        }
+
+        /// <summary>Multi-part assets (V2.3): every part exists, sits at its pivot, has no baked rotation/scale, and has one submesh per material.</summary>
+        public static void CheckParts(string label, GameObject model, AssetSidecar s, Report r)
+        {
+            GameObject inst = null;
+            try
+            {
+                inst = (GameObject)PrefabUtility.InstantiatePrefab(model);
+                inst.transform.position = Vector3.zero; inst.transform.rotation = Quaternion.identity;
+                foreach (SidecarPart p in s.parts)
+                {
+                    Transform t = FindDeep(inst.transform, p.name);
+                    if (t == null) { r.Add(Severity.Error, label, "part '" + p.name + "' not found in the imported FBX"); continue; }
+                    if (p.pivot != null && p.pivot.Length == 3)
+                    {
+                        Vector3 expected = new Vector3(p.pivot[0], p.pivot[1], p.pivot[2]);
+                        if ((t.position - expected).magnitude > 0.02f)
+                            r.Add(Severity.Error, label, "part '" + p.name + "' origin is at " + V(t.position) + " but its pivot should be " + V(expected) + " (axis conversion / pivot export problem; animation would rotate about the wrong point)");
+                    }
+                    if (Quaternion.Angle(t.rotation, Quaternion.identity) > 1f)
+                        r.Add(Severity.Error, label, "part '" + p.name + "' has an imported rotation of " + V(t.eulerAngles) + " (expected none): limb swing axes would be wrong");
+                    if ((t.lossyScale - Vector3.one).magnitude > 0.01f)
+                        r.Add(Severity.Error, label, "part '" + p.name + "' has an imported scale of " + V(t.lossyScale) + " (expected 1)");
+                    MeshFilter mf = t.GetComponent<MeshFilter>();
+                    if (mf == null || mf.sharedMesh == null) { r.Add(Severity.Error, label, "part '" + p.name + "' has no mesh"); continue; }
+                    if (p.materials != null && mf.sharedMesh.subMeshCount != p.materials.Length)
+                        r.Add(Severity.Warning, label, "part '" + p.name + "': " + mf.sharedMesh.subMeshCount + " submeshes but " + (p.materials != null ? p.materials.Length : 0) + " materials in the sidecar");
+                }
+            }
+            catch (Exception e) { r.Add(Severity.Warning, label, "part check could not run: " + e.Message); }
+            finally { if (inst != null) UnityEngine.Object.DestroyImmediate(inst); }
+        }
+
+        public static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++) { Transform f = FindDeep(t.GetChild(i), name); if (f != null) return f; }
+            return null;
         }
 
         private static void Diagnose(string label, Bounds b, Vector3 expSize, Vector3 expCenter, Report r)

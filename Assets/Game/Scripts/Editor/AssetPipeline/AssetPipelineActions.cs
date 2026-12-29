@@ -103,6 +103,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
             if (mi == null || Mathf.Abs(mi.globalScale - 1f) > 1e-4f || mi.materialImportMode != ModelImporterMaterialImportMode.None)
                 problems.AppendLine("IMPORT SETTINGS: the pipeline importer did not apply (check GeneratedAssetImporter compiled without errors).");
 
+            CheckSmokeParts(problems);
+
             string bv = side != null ? side.blenderVersion : "";
             if (problems.Length > 0) { Fail("Smoke test FAILED:\n" + problems); WriteSmokeResult(false, problems.ToString(), bv); }
             else
@@ -111,6 +113,47 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 Debug.Log("[AssetPipeline] SMOKE TEST PASSED (Blender " + bv + "). Full kit generation is now unlocked: Tools > Infinity Forge > Assets > Pipeline > 3 Generate environmental kit.");
                 EditorUtility.DisplayDialog("Smoke test passed", "Blender " + bv + " exports with correct scale, orientation and winding.\n\nYou can now generate the environmental kit.", "OK");
             }
+        }
+
+        /// <summary>V2.3: the multi-part smoke asset (pivots, per-part materials, union bounds, winding) must also import correctly.</summary>
+        private static void CheckSmokeParts(StringBuilder problems)
+        {
+            string sidecarPath = PipelinePaths.Abs(PipelinePaths.SmokeFolder + "/Smoke_Parts.asset.json");
+            if (!File.Exists(sidecarPath) || !File.Exists(PipelinePaths.Abs(PipelinePaths.SmokePartsFbx)))
+            { problems.AppendLine("PARTS: Smoke_Parts.fbx / sidecar not found. Re-run the smoke test (it was extended in V2.3)."); return; }
+            AssetDatabase.ImportAsset(PipelinePaths.SmokePartsFbx, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+            string err; AssetSidecar side = PipelinePaths.ReadSidecar(sidecarPath, out err);
+            GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(PipelinePaths.SmokePartsFbx);
+            if (side == null || model == null) { problems.AppendLine("PARTS: Smoke_Parts could not be read/imported."); return; }
+
+            var rep = new AssetValidator.Report();
+            AssetValidator.CheckParts("Smoke_Parts", model, side, rep);
+            foreach (ValidationItem i in rep.items) if (i.severity != Severity.Info) problems.AppendLine("PARTS: " + i.message);
+
+            Bounds b;
+            if (AssetValidator.TryModelBounds(model, out b))
+            {
+                Vector3 expSize = new Vector3(1.6f, 1.4f, 1.0f), expCenter = new Vector3(0.3f, 0.7f, 0.0f);
+                Debug.Log("[AssetPipeline] Smoke_Parts imported: size " + b.size.ToString("F3") + " centre " + b.center.ToString("F3") + "   expected size " + expSize.ToString("F3") + " centre " + expCenter.ToString("F3"));
+                if ((b.size - expSize).magnitude > 0.05f || (b.center - expCenter).magnitude > 0.05f)
+                    problems.AppendLine("PARTS: union bounds differ from expected (size " + b.size.ToString("F2") + ", centre " + b.center.ToString("F2") + ").");
+            }
+            else problems.AppendLine("PARTS: no renderers found in Smoke_Parts.");
+
+            double vol = 0;
+            foreach (MeshFilter mf in model.GetComponentsInChildren<MeshFilter>())
+            {
+                Mesh m = mf.sharedMesh;
+                if (m == null || !m.isReadable) { problems.AppendLine("PARTS: a part mesh is not readable (winding check skipped)."); continue; }
+                Vector3[] v = m.vertices;
+                for (int sm = 0; sm < m.subMeshCount; sm++)
+                {
+                    int[] idx = m.GetTriangles(sm);
+                    for (int i = 0; i + 2 < idx.Length; i += 3) vol += Vector3.Dot(v[idx[i]], Vector3.Cross(v[idx[i + 1]], v[idx[i + 2]])) / 6.0;
+                }
+            }
+            Debug.Log("[AssetPipeline] Smoke_Parts signed volume " + vol.ToString("0.0000") + " (expected +1.1408).");
+            if (Math.Abs(vol - 1.1408) > 0.06) problems.AppendLine("PARTS: signed volume " + vol.ToString("0.000") + " instead of 1.141 (inverted faces or wrong geometry).");
         }
 
         private static void Fail(string message)
@@ -124,7 +167,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
             try
             {
                 Directory.CreateDirectory(PipelinePaths.LogsDir);
-                var res = new SmokeResult { passed = passed, blenderVersion = blenderVersion, checkedUtc = DateTime.UtcNow.ToString("o"), details = details };
+                var res = new SmokeResult { passed = passed, smokeSchema = PipelinePaths.SmokeSchema, blenderVersion = blenderVersion, checkedUtc = DateTime.UtcNow.ToString("o"), details = details };
                 File.WriteAllText(PipelinePaths.SmokePassedFile, JsonUtility.ToJson(res, true));
             }
             catch (Exception e) { Debug.LogWarning("[AssetPipeline] could not write the smoke result file: " + e.Message); }
@@ -137,6 +180,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
             {
                 if (!File.Exists(PipelinePaths.SmokePassedFile)) return false;
                 SmokeResult r = JsonUtility.FromJson<SmokeResult>(File.ReadAllText(PipelinePaths.SmokePassedFile));
+                if (r.passed && r.smokeSchema < PipelinePaths.SmokeSchema) { info = "passed with an OLDER smoke test (V2.3 extended it): please re-run '1 Run smoke test'"; return false; }
                 info = r.passed ? "PASSED (Blender " + r.blenderVersion + ", " + r.checkedUtc + ")" : "FAILED: " + r.details;
                 return r.passed;
             }
@@ -146,7 +190,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
         // ------------------------------------------------------------------ generation
 
         /// <param name="assets">comma separated asset names, empty = whole kit.</param>
-        public static void GenerateKit(string assets, bool force, bool exportFromBlend)
+        public static void GenerateKit(string assets, bool force, bool exportFromBlend, string script = "env_kit")
         {
             string info;
             if (!SmokePassed(out info))
@@ -159,11 +203,11 @@ namespace InfinityForge.EditorTools.AssetPipeline
             if (!string.IsNullOrWhiteSpace(assets)) args.Append("--assets \"" + assets.Replace(" ", "") + "\" ");
             if (force) args.Append("--force ");
             if (exportFromBlend) args.Append("--export-from-blend ");
-            BlenderRunner.Result r = BlenderRunner.Run("env_kit", args.ToString(), 900);
-            bool ok = ReportRun("Environmental kit generation", r);
-            LogKitReport();
+            BlenderRunner.Result r = BlenderRunner.Run(script, args.ToString(), 900);
+            bool ok = ReportRun(script + " generation", r);
+            LogKitReport(script);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            if (!ok) { Debug.LogError("[AssetPipeline] Generation reported errors. Assets that failed keep their previous files. See Logs/blender/env_kit_latest.json"); }
+            if (!ok) { Debug.LogError("[AssetPipeline] Generation reported errors. Assets that failed keep their previous files. See Logs/blender/" + script + "_latest.json"); }
             BuildPrefabsAndValidate();
         }
 
@@ -221,9 +265,9 @@ namespace InfinityForge.EditorTools.AssetPipeline
             return true;
         }
 
-        private static void LogKitReport()
+        private static void LogKitReport(string script)
         {
-            string f = Path.Combine(PipelinePaths.LogsDir, "env_kit_latest.json");
+            string f = Path.Combine(PipelinePaths.LogsDir, script + "_latest.json");
             if (File.Exists(f)) Debug.Log("[AssetPipeline] Generation report (per asset OK / SKIPPED_MANUAL / ERROR): " + f);
         }
 

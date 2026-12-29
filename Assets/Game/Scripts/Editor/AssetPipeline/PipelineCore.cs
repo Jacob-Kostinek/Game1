@@ -14,6 +14,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
 
     [Serializable] public class SidecarCollider { public string type; public float[] center; public float[] size; }
     [Serializable] public class SidecarNav { public bool blocksMovement; public float height; }
+    [Serializable] public class SidecarPart { public string name; public float[] pivot; public string[] materials; public int tris; }
+    [Serializable] public class SidecarAttachment { public string name; public float[] pos; }
     [Serializable] public class SidecarGeometry { public int degenerateFaces; public int looseVerts; public int openEdges; }
 
     [Serializable]
@@ -25,6 +27,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
         public float[] size, boundsCenter, nominal;
         public string[] materials, tags, warnings;
         public SidecarCollider[] colliders;
+        public SidecarPart[] parts;
+        public SidecarAttachment[] attachments;
         public SidecarNav nav;
         public bool chestBandBlocked;
         public int[] budget;
@@ -32,7 +36,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
     }
 
     [Serializable]
-    public class SmokeResult { public bool passed; public string blenderVersion, checkedUtc, details; }
+    public class SmokeResult { public bool passed; public int smokeSchema; public string blenderVersion, checkedUtc, details; }
 
     /// <summary>Paths and configuration of the asset pipeline (V2.2). Nothing here is hard-coded to one machine.</summary>
     public static class PipelinePaths
@@ -40,6 +44,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
         public const string ModelsRoot = "Assets/Game/Models/Generated";
         public const string SmokeFolder = ModelsRoot + "/_Smoke";
         public const string SmokeFbx = SmokeFolder + "/Smoke_Marker.fbx";
+        public const string SmokePartsFbx = SmokeFolder + "/Smoke_Parts.fbx";
+        public const int SmokeSchema = 2;   // must match SMOKE_SCHEMA in SourceAssets/Blender/lib/if_pipeline.py
         public const string MaterialFolder = "Assets/Game/Materials/Visual";
         public const string BlenderPrefKey = "IF.BlenderPath";
 

@@ -43,9 +43,24 @@ def draw(ax, spec, yaw=math.radians(35), pitch=math.radians(35)):
     ax.set_title("%s  %d tris" % (spec.name, geo.tri_count(m)), fontsize=7)
 
 
+import kit_chr
+specs = [b() for b in kit_env.BUILDERS.values()]
+if "--chr" in sys.argv:
+    # characters: front-quarter and back-quarter views of each
+    specs = []
+    for b in kit_chr.BUILDERS.values():
+        specs.append((b(), math.radians(35))); specs.append((b(), math.radians(215))); specs.append((b(), math.radians(100)))
+    fig, axes = plt.subplots(2, 3, figsize=(15, 11), dpi=90)
+    for ax, (spec, yaw) in zip(axes.flat, specs):
+        geo.compact_roles(spec.mesh)
+        draw(ax, spec, yaw=yaw, pitch=math.radians(25))
+        ax.set_xlim(-1.9, 1.9); ax.set_ylim(-0.3, 3.1)
+    fig.tight_layout()
+    fig.savefig([a for a in sys.argv[1:] if not a.startswith("--")][0] if len(sys.argv) > 2 else "chr_preview.png")
+    sys.exit(0)
 fig, axes = plt.subplots(2, 5, figsize=(20, 7.5), dpi=90)
-for ax, (name, b) in zip(axes.flat, kit_env.BUILDERS.items()):
-    s = b(); geo.compact_roles(s.mesh)
+for ax, s in zip(axes.flat, specs):
+    geo.compact_roles(s.mesh)
     draw(ax, s)
 fig.tight_layout()
 fig.savefig(sys.argv[1] if len(sys.argv) > 1 else "kit_preview.png")

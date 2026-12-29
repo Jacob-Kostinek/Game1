@@ -80,22 +80,39 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 visual.transform.localPosition = Vector3.zero;
                 visual.transform.localRotation = Quaternion.identity;
                 visual.transform.localScale = Vector3.one;
-                GameObjectUtility.SetStaticEditorFlags(visual, StaticEditorFlags.BatchingStatic);
+                bool isCharacter = side.tags != null && System.Array.IndexOf(side.tags, "character") >= 0;   // characters move: never static
+                GameObjectUtility.SetStaticEditorFlags(visual, isCharacter ? 0 : StaticEditorFlags.BatchingStatic);
 
                 foreach (MeshRenderer mr in visual.GetComponentsInChildren<MeshRenderer>())
                 {
                     MeshFilter mf = mr.GetComponent<MeshFilter>();
                     int slots = mf != null && mf.sharedMesh != null ? Mathf.Max(1, mf.sharedMesh.subMeshCount) : 1;
+                    string[] roles = side.materials;
+                    if (side.parts != null)                                           // multi-part asset: materials are per part (slot order = part's role order)
+                        foreach (SidecarPart sp in side.parts)
+                            if (sp.name == mr.gameObject.name && sp.materials != null && sp.materials.Length > 0) { roles = sp.materials; break; }
                     var mats = new Material[slots];
                     for (int i = 0; i < slots; i++)
                     {
-                        string role = (side.materials != null && i < side.materials.Length) ? side.materials[i] : "IF_Env_Stone";
+                        string role = (roles != null && i < roles.Length) ? roles[i] : "IF_Env_Stone";
                         bool created; mats[i] = EnvMaterialLibrary.Get(role, out created);
                     }
                     mr.sharedMaterials = mats;
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                     mr.receiveShadows = true;
                 }
+
+                if (side.attachments != null)                                         // ATT_* empties from the sidecar (authoritative; FBX empties are not relied on)
+                    foreach (SidecarAttachment a in side.attachments)
+                    {
+                        if (a.pos == null || a.pos.Length != 3) continue;
+                        var att = new GameObject(a.name);
+                        att.transform.SetParent(root.transform, false);
+                        att.transform.localPosition = new Vector3(a.pos[0], a.pos[1], a.pos[2]);
+                    }
+
+                if (side.tags != null && System.Array.IndexOf(side.tags, "procedural-animation") >= 0)
+                    CharacterRigBuilder.Configure(root, visual, side);
 
                 if (side.colliders != null)
                     foreach (SidecarCollider c in side.colliders)
@@ -117,7 +134,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 info.blocksMovement = side.nav != null && side.nav.blocksMovement;
                 info.blocksChestBand = side.chestBandBlocked;
                 if (!overwriteInPlace) info.maintenance = AssetMaintenance.Generated;
-                GameObjectUtility.SetStaticEditorFlags(root, StaticEditorFlags.BatchingStatic);
+                GameObjectUtility.SetStaticEditorFlags(root, isCharacter ? 0 : StaticEditorFlags.BatchingStatic);
 
                 GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, side.prefab);
                 message = (saved != null ? (overwriteInPlace ? "REBUILT " : "BUILT ") : "ERROR saving ") + side.prefab;

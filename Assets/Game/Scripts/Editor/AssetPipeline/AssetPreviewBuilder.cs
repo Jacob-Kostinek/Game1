@@ -18,6 +18,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
         private const string PreviewPath = "Assets/Game/Scenes/Dev/AssetPreview.unity";
         private const string EnemyPrefabPath = "Assets/Game/Prefabs/Enemy.prefab";
         private const string KitFolder = "Assets/Game/Prefabs/Environment/";
+        private const string CharFolder = "Assets/Game/Prefabs/Characters/";
 
         public static void Build()
         {
@@ -57,6 +58,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
             missing += Assign(so, "wallDoorway", "Env_Wall_Doorway_4m"); missing += Assign(so, "wallLow", "Env_Wall_Low_4m");
             missing += Assign(so, "pillar", "Env_Pillar"); missing += Assign(so, "crate", "Env_Crate_1p2m");
             missing += Assign(so, "rockA", "Env_Rock_A"); missing += Assign(so, "rockB", "Env_Rock_B");
+            missing += Assign(so, "chrPlayer", "Chr_Player", CharFolder); missing += Assign(so, "chrSwarmer", "Chr_Swarmer", CharFolder);
             SerializedProperty enemy = so.FindProperty("enemyPrefab");
             enemy.objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath);
             if (enemy.objectReferenceValue == null) Debug.LogWarning("[AssetPreview] Enemy prefab not found at " + EnemyPrefabPath);
@@ -69,10 +71,10 @@ namespace InfinityForge.EditorTools.AssetPipeline
             EditorUtility.DisplayDialog("AssetPreview scene ready", "Scene: " + PreviewPath + "\n\nPress Play. Numpad 1-9 teleport to test areas; the on-screen panel has the same controls.\n\nSaving is blocked inside this scene so your real save is never changed.", "OK");
         }
 
-        private static int Assign(SerializedObject so, string field, string prefabName)
+        private static int Assign(SerializedObject so, string field, string prefabName, string folder = null)
         {
             SerializedProperty p = so.FindProperty(field);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(KitFolder + prefabName + ".prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>((folder ?? KitFolder) + prefabName + ".prefab");
             p.objectReferenceValue = prefab;
             if (prefab == null) { Debug.LogWarning("[AssetPreview] kit prefab missing: " + prefabName); return 1; }
             return 0;

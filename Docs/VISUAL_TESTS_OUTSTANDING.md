@@ -85,3 +85,6 @@ VERIFIED: V2.2 Unity compile, Blender 5.3.1 smoke test (after two fixes), kit ge
 OUTSTANDING for closing V2.2: low-obstacle clearance, doorway shooting, enemies behind cover, regeneration keeping references, preview-scene save protection, reset, release-build exclusion, Git/LFS check (see V2_2_ASSET_PIPELINE_TESTS.md).
 DEFERRED to V2.7 Production Baseline (stay UNVERIFIED): projectile performance under load, formal aim-accuracy measurements at C1, weaker-hardware validation, aimed-path vs flat-path experiments.
 DEFERRED to a future gameplay milestone: enemy navigation around obstacles.
+
+## V2.3 (2026-12-29) - all UNVERIFIED until the director reports
+Smoke test schema 2, character generation/import, pivots, prefabs, adoption, silhouette readability at 1280x720/1920x1080, group readability, animation, no gameplay change. Frame time and many-enemy cost are deferred to V2.7.

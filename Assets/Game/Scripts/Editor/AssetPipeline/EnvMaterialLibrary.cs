@@ -20,6 +20,23 @@ namespace InfinityForge.EditorTools.AssetPipeline
             { "IF_Env_Rock",      new Color(0.50f, 0.49f, 0.47f) },
             { "IF_Env_Moss",      new Color(0.30f, 0.50f, 0.22f) },
             { "IF_Env_Metal",     new Color(0.38f, 0.40f, 0.43f) },
+            // characters (V2.3)
+            { "IF_Chr_Suit",         new Color(0.20f, 0.24f, 0.30f) },
+            { "IF_Chr_Armor",        new Color(0.23f, 0.51f, 0.96f) },   // same blue as the previous player placeholder
+            { "IF_Chr_Trim",         new Color(0.86f, 0.58f, 0.22f) },
+            { "IF_Chr_Visor",        new Color(0.30f, 0.85f, 1.00f) },
+            { "IF_Chr_Metal",        new Color(0.45f, 0.47f, 0.52f) },
+            { "IF_Chr_SwarmerHide",  new Color(0.60f, 0.24f, 0.17f) },   // warm red-brown: hostile, readable on green ground
+            { "IF_Chr_SwarmerDark",  new Color(0.30f, 0.13f, 0.10f) },
+            { "IF_Chr_SwarmerBone",  new Color(0.85f, 0.78f, 0.60f) },
+            { "IF_Chr_SwarmerEye",   new Color(1.00f, 0.55f, 0.10f) },
+        };
+
+        // Emissive roles (HDR colour). Everything else has no emission.
+        private static readonly Dictionary<string, Color> Emission = new Dictionary<string, Color>
+        {
+            { "IF_Chr_Visor",      new Color(0.4f, 1.2f, 1.6f) },
+            { "IF_Chr_SwarmerEye", new Color(2.0f, 0.9f, 0.1f) },
         };
 
         public static string PathFor(string name) { return PipelinePaths.MaterialFolder + "/" + name + ".mat"; }
@@ -32,7 +49,9 @@ namespace InfinityForge.EditorTools.AssetPipeline
             Color c;
             if (!Defaults.TryGetValue(name, out c)) c = new Color(0.6f, 0.6f, 0.6f);
             Directory.CreateDirectory(PipelinePaths.Abs(PipelinePaths.MaterialFolder));
-            Material fresh = StyleMaterialFactory.CreateLit(name, c, Color.black, 0.2f, false);
+            Color emission;
+            if (!Emission.TryGetValue(name, out emission)) emission = Color.black;
+            Material fresh = StyleMaterialFactory.CreateLit(name, c, emission, 0.2f, false);
             AssetDatabase.CreateAsset(fresh, PathFor(name));
             created = true;
             return AssetDatabase.LoadAssetAtPath<Material>(PathFor(name));

@@ -28,6 +28,9 @@ namespace InfinityForge.Enemies
         private LootSpawner lootSpawner;
         private float attackCooldown;
 
+        /// <summary>Raised each time this enemy lands an attack (presentation hook, e.g. the Swarmer's lunge animation). No gameplay effect.</summary>
+        public event System.Action Attacked;
+
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
@@ -100,6 +103,7 @@ namespace InfinityForge.Enemies
             {
                 targetHealth.TakeDamage(config.attackDamage);
                 attackCooldown = 1f / config.attacksPerSecond;
+                Attacked?.Invoke();
             }
         }
     }

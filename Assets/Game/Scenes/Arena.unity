@@ -897,6 +897,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Player.PlayerController
   config: {fileID: 11400000, guid: 60451480ff864654183c66b820d4df2b, type: 2}
   aimCamera: {fileID: 0}
+  chestHeight: 1
 --- !u!143 &998674278
 CharacterController:
   m_ObjectHideFlags: 0
@@ -929,7 +930,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 998674276}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -993,6 +994,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 965208079}
+  - {fileID: 1662147929}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &998674282
@@ -1008,6 +1010,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Weapons.WeaponController
   muzzleDistance: 1
+  muzzleHeight: 1
+  bulletPath: 0
+  minAimedDistance: 1.5
 --- !u!114 &998674284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1541,6 +1546,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1662147928
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 998674281}
+    m_Modifications:
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6732009079073330603, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+      propertyPath: m_Name
+      value: Visual_ProductionPlayer
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+--- !u!4 &1662147929 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+  m_PrefabInstance: {fileID: 1662147928}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2003287121
 GameObject:
   m_ObjectHideFlags: 0

@@ -82,16 +82,21 @@ def _material(name):
     return mat
 
 
-def _to_blender(mesh, cfg):
+def _to_blender(mesh, cfg, pivot=(0.0, 0.0, 0.0)):
     xs = float(cfg.get("fbx", {}).get("x_sign", 1))
-    verts = [(x * xs, z, y) for (x, y, z) in mesh.verts]
+    px, py, pz = pivot
+    verts = [((x - px) * xs, z - pz, y - py) for (x, y, z) in mesh.verts]   # relative to the object origin (= pivot)
     flip = xs > 0                       # swapping two axes mirrors the mesh: reverse winding to keep normals outward
     faces = [tuple(reversed(f)) if flip else tuple(f) for f in mesh.faces]
     return verts, faces
 
 
-def _make_object(name, mesh, cfg, meta):
-    verts, faces = _to_blender(mesh, cfg)
+def fbx_cfg_mirrors_location(cfg):
+    return bool(cfg.get("fbx", {}).get("mirror_node_locations", False))
+
+
+def _make_object(name, mesh, cfg, meta, pivot=(0.0, 0.0, 0.0), coll=None):
+    verts, faces = _to_blender(mesh, cfg, pivot)
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
     me.update()
@@ -105,23 +110,43 @@ def _make_object(name, mesh, cfg, meta):
             p.use_smooth = False
     me.update()
     obj = bpy.data.objects.new(name, me)
-    coll = bpy.data.collections.new(name)
-    bpy.context.scene.collection.children.link(coll)
+    xs = float(cfg.get("fbx", {}).get("x_sign", 1))
+    # axis_forward 'Z' makes the FBX exporter/Unity importer apply a 180 deg turn about Y to node transforms but compensate only the
+    # mesh data, so object locations arrive mirrored in X/Z (found by the V2.3 Smoke_Parts test). Pre-mirror them here.
+    lc = -1.0 if fbx_cfg_mirrors_location(cfg) else 1.0
+    obj.location = (pivot[0] * xs * lc, pivot[2] * lc, pivot[1])
+    if coll is None:
+        coll = bpy.data.collections.new(name)
+        bpy.context.scene.collection.children.link(coll)
+        coll["if_spec"] = json.dumps(meta, sort_keys=True)      # lets a hand-edited .blend be re-exported with its metadata
+        coll["if_pipeline"] = 1
     coll.objects.link(obj)
-    coll["if_spec"] = json.dumps(meta, sort_keys=True)      # lets a hand-edited .blend be re-exported with its metadata
-    coll["if_pipeline"] = 1
-    obj["if_asset"] = name
+    obj["if_asset"] = meta.get("name", name)
     return obj
 
 
-def export_fbx(obj, filepath, cfg):
+def _make_attachment(name, pos, cfg, coll):
+    """Empty marking an attachment point in the .blend (informational: Unity builds the ATT_ objects from the sidecar)."""
+    xs = float(cfg.get("fbx", {}).get("x_sign", 1))
+    e = bpy.data.objects.new(name, None)
+    e.empty_display_type = "PLAIN_AXES"
+    e.empty_display_size = 0.08
+    e.location = (pos[0] * xs, pos[2], pos[1])
+    coll.objects.link(e)
+    return e
+
+
+def export_fbx(objs, filepath, cfg):
     fbx = cfg.get("fbx", {})
+    if not isinstance(objs, (list, tuple)):
+        objs = [objs]
     try:
         bpy.ops.object.select_all(action="DESELECT")
     except Exception:
         pass
-    obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
     wanted = dict(
         filepath=str(filepath), use_selection=True, object_types={"MESH"},
         global_scale=float(fbx.get("global_scale", 1.0)), apply_unit_scale=True,
@@ -148,15 +173,27 @@ def save_blend(path):
 
 def build_and_save(spec, meta, blend_path, fbx_path, cfg):
     reset_scene()
-    obj = _make_object(spec.name, spec.mesh, cfg, meta)
+    if spec.parts:
+        coll = None
+        objs = []
+        for p in spec.parts:
+            o = _make_object(p["name"], p["mesh"], cfg, meta, pivot=tuple(p["pivot"]), coll=coll)
+            coll = o.users_collection[0]
+            if coll.name != spec.name:
+                coll.name = spec.name
+            objs.append(o)
+        for a in spec.attachments:
+            _make_attachment(a["name"], a["pos"], cfg, coll)
+    else:
+        objs = [_make_object(spec.name, spec.mesh, cfg, meta)]
     Path(blend_path).parent.mkdir(parents=True, exist_ok=True)
-    export_fbx(obj, fbx_path, cfg)
+    export_fbx(objs, fbx_path, cfg)
     save_blend(blend_path)
     return info()
 
 
 def reexport(blend_path, name, fbx_path, cfg):
-    """Opens an existing (possibly hand-edited) .blend and exports its asset collection again."""
+    """Opens an existing (possibly hand-edited) .blend and exports its asset collection again (all mesh objects of the collection)."""
     bpy.ops.wm.open_mainfile(filepath=str(blend_path))
     coll = bpy.data.collections.get(name)
     if coll is None:
@@ -164,20 +201,27 @@ def reexport(blend_path, name, fbx_path, cfg):
     objs = [o for o in coll.objects if o.type == "MESH"]
     if not objs:
         raise RuntimeError("collection '%s' contains no mesh object" % name)
-    obj = objs[0]
-    meta = json.loads(coll["if_spec"]) if "if_spec" in coll else None
-    if meta is None:
+    if "if_spec" not in coll:
         raise RuntimeError("collection '%s' has no 'if_spec' custom property (was this .blend created by the pipeline?)" % name)
-    me = obj.data
+    meta = json.loads(coll["if_spec"])
     xs = float(cfg.get("fbx", {}).get("x_sign", 1))
-    pts = [obj.matrix_world @ v.co for v in me.vertices]
-    unity = [(p.x * xs, p.z, p.y) for p in pts]
-    lo = tuple(min(p[k] for p in unity) for k in range(3))
-    hi = tuple(max(p[k] for p in unity) for k in range(3))
-    tris = sum(len(p.vertices) - 2 for p in me.polygons)
-    used = sorted({p.material_index for p in me.polygons})
-    roles = [me.materials[i].name for i in used if i < len(me.materials) and me.materials[i] is not None]
-    export_fbx(obj, fbx_path, cfg)
+    lo = [1e9, 1e9, 1e9]
+    hi = [-1e9, -1e9, -1e9]
+    tris = 0
+    roles = []
+    for obj in objs:
+        me = obj.data
+        for v in me.vertices:
+            p = obj.matrix_world @ v.co
+            u = (p.x * xs, p.z, p.y)
+            for k in range(3):
+                lo[k] = min(lo[k], u[k])
+                hi[k] = max(hi[k], u[k])
+        tris += sum(len(p.vertices) - 2 for p in me.polygons)
+        for i in sorted({p.material_index for p in me.polygons}):
+            if i < len(me.materials) and me.materials[i] is not None and me.materials[i].name not in roles:
+                roles.append(me.materials[i].name)
+    export_fbx(objs, fbx_path, cfg)
     d = info()
-    d.update({"meta": meta, "bounds": (lo, hi), "tris": tris, "roles": roles})
+    d.update({"meta": meta, "bounds": (tuple(lo), tuple(hi)), "tris": tris, "roles": roles})
     return d

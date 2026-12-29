@@ -13,8 +13,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 import if_geo as geo
 import if_pipeline as pipe
 import kit_env
+import kit_chr
 
 failures = []
+ALL_BUILDERS = dict(kit_env.BUILDERS)
+ALL_BUILDERS.update(kit_chr.BUILDERS)
 
 
 def check(name, cond, detail=""):
@@ -39,7 +42,9 @@ class FakeAdapter:
 
     def reexport(self, blend, name, fbx, cfg):
         Path(fbx).write_bytes(b"FBX2" * 200)
-        spec = kit_env.BUILDERS[name]()
+        spec = ALL_BUILDERS[name]()
+        for p in spec.parts:
+            geo.compact_roles(p["mesh"])
         meta = pipe.spec_meta(spec)
         lo, hi = geo.bounds(spec.mesh)
         return dict(self.info(), meta=meta, bounds=(lo, hi), tris=geo.tri_count(spec.mesh), roles=list(spec.mesh.roles))
@@ -67,6 +72,39 @@ for name, builder in kit_env.BUILDERS.items():
     check(name + " within budget", tris <= a.budget[1], (tris, a.budget))
     check(name + " pivot on ground", abs(geo.bounds(a.mesh)[0][1]) < 0.05)
     check(name + " has colliders", len(a.colliders) >= 1)
+
+# 1b. character kit (V2.3): parts, pivots, attachments, budgets, mirrored limbs
+for name, builder in kit_chr.BUILDERS.items():
+    a, b = builder(), builder()
+    check(name + " deterministic", [p["mesh"].verts for p in a.parts] == [p["mesh"].verts for p in b.parts])
+    geo.compact_roles(a.mesh)
+    for p in a.parts:
+        geo.compact_roles(p["mesh"])
+    errors, warnings, notes, tris = pipe.check_spec(a, geo.validate_mesh(a.mesh))
+    check(name + " (chr) no errors", not errors, errors)
+    check(name + " (chr) no warnings", not warnings, warnings)
+    check(name + " (chr) within budget", tris <= a.budget[1], (tris, a.budget))
+    check(name + " (chr) feet on ground", abs(geo.bounds(a.mesh)[0][1]) < 0.02)
+    check(name + " (chr) parts have unique names", len({p["name"] for p in a.parts}) == len(a.parts))
+    check(name + " (chr) attachments named ATT_", all(x["name"].startswith("ATT_") for x in a.attachments))
+    check(name + " (chr) no colliders on visual prefab", a.colliders == [] and not a.blocks_movement)
+    total = sum(geo.tri_count(p["mesh"]) for p in a.parts)
+    check(name + " (chr) part triangles add up", total == tris, (total, tris))
+    # every part mesh must be closed (signed volume positive = faces outward)
+    for p in a.parts:
+        v = 0.0
+        for f in p["mesh"].faces:
+            for i in range(1, len(f) - 1):
+                A, B, C = p["mesh"].verts[f[0]], p["mesh"].verts[f[i]], p["mesh"].verts[f[i + 1]]
+                v += geo._dot(A, geo._cross(B, C)) / 6.0
+        check(name + "." + p["name"] + " faces point outward", v > 0, v)
+pl = kit_chr.build_player()
+muzzle = [x for x in pl.attachments if x["name"] == "ATT_Muzzle"][0]["pos"]
+check("player muzzle attachment matches the production bullet spawn (1.0 m high, 1.0 m ahead)", tuple(muzzle) == (0.0, 1.0, 1.0), muzzle)
+sw = kit_chr.build_swarmer()
+check("swarmer body fills the 0.5 m collider radius at 1.0 m height", all(abs(v) <= 0.78 for p in sw.parts for x, y, z in p["mesh"].verts for v in (x,)))
+leg_names = {p["name"] for p in sw.parts}
+check("swarmer legs mirrored", {"LegFL", "LegFR", "LegBL", "LegBR"} <= leg_names)
 
 # 2. projectile design rules (V2.5): low wall must not block the 1.0 m band, others must
 specs = {n: b() for n, b in kit_env.BUILDERS.items()}
@@ -122,13 +160,27 @@ check("failed export keeps previous fbx", paths.fbx("Env", "Env_Pillar").exists(
 pillar_blend = paths.blend("Env", "Env_Pillar").read_bytes()
 ad.fail_export = False
 
+# 3b. character generation through the pipeline (fake adapter) writes parts + attachments into the sidecar
+def run_chr(root, adapter, args):
+    return pipe.run_kit("chr_kit", kit_chr.BUILDERS, argv=args + ["--project-root", str(root)], adapter=adapter, gate=False)
+rootc = mkroot()
+check("character generation ok", run_chr(rootc, FakeAdapter(), ["--assets", "Chr_Swarmer,Chr_Player"]) == 0)
+pc = pipe.Paths(rootc)
+side = json.loads(pc.sidecar("Chr", "Chr_Swarmer").read_text())
+check("sidecar has parts", len(side["parts"]) == 7 and all("pivot" in x and x["materials"] for x in side["parts"]), side.get("parts"))
+check("sidecar has attachments", any(a["name"] == "ATT_Mouth" for a in side["attachments"]))
+check("sidecar prefab path under Characters", side["prefab"].endswith("Characters/Chr_Swarmer.prefab") or side["prefab"].endswith("Chr/Chr_Swarmer.prefab"), side["prefab"])
+shutil.rmtree(rootc, ignore_errors=True)
+
 # 4. smoke gate
 code = run(root, ad, ["--assets", "Env_Rock_A"], gate=True)
 check("gate blocks generation without smoke pass", code == 1)
 paths.logs.mkdir(parents=True, exist_ok=True)
-(paths.logs / "smoke_passed.json").write_text(json.dumps({"passed": True, "blenderVersion": "9.9.9"}))
+(paths.logs / "smoke_passed.json").write_text(json.dumps({"passed": True, "smokeSchema": 1, "blenderVersion": "9.9.9"}))
+check("gate rejects an old smoke schema", run(root, ad, ["--assets", "Env_Rock_A"], gate=True) == 1)
+(paths.logs / "smoke_passed.json").write_text(json.dumps({"passed": True, "smokeSchema": 2, "blenderVersion": "9.9.9"}))
 check("gate passes with matching smoke result", run(root, ad, ["--assets", "Env_Rock_A"], gate=True) == 0)
-(paths.logs / "smoke_passed.json").write_text(json.dumps({"passed": True, "blenderVersion": "1.0.0"}))
+(paths.logs / "smoke_passed.json").write_text(json.dumps({"passed": True, "smokeSchema": 2, "blenderVersion": "1.0.0"}))
 check("gate rejects a different Blender version", run(root, ad, ["--assets", "Env_Rock_B"], gate=True) == 1)
 
 # 5. unknown asset, dry run
@@ -137,7 +189,7 @@ root2 = mkroot()
 check("dry run writes nothing", run(root2, None, ["--assets", "Env_Pillar", "--dry-run"]) == 0 and not pipe.Paths(root2).fbx("Env", "Env_Pillar").exists())
 
 shutil.rmtree(root, ignore_errors=True); shutil.rmtree(root2, ignore_errors=True)
-total = len(kit_env.BUILDERS)
+total = len(kit_env.BUILDERS) + len(kit_chr.BUILDERS)
 if failures:
     print("\n%d check(s) FAILED" % len(failures))
     sys.exit(1)

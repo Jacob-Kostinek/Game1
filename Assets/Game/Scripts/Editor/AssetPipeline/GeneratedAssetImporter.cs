@@ -16,6 +16,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
         {
             if (!assetPath.StartsWith(PipelinePaths.ModelsRoot + "/")) return;
             var mi = (ModelImporter)assetImporter;
+            mi.bakeAxisConversion = true;   // identity node rotations (V2.3: part pivots/axes must be clean)
             mi.globalScale = 1f;
             mi.useFileScale = true;
             mi.importCameras = false;

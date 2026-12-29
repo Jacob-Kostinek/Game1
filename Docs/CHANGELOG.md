@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-29 - V2.3 Production Player and Swarmer Models (implemented in one pass; NOT compiled in Unity, NOT run in Blender)
+- Pipeline extended for multi-part assets: parts with pivots at joints, `ATT_*` attachment points stored in the sidecar, character materials `IF_Chr_*` (Visor and Swarmer eye emissive), smoke test schema 2 (`Smoke_Parts`). **The old smoke pass no longer unlocks generation: re-run the smoke test first.**
+- New original assets `Chr_Player` (1,140 tris) and `Chr_Swarmer` (about 730 tris) from `SourceAssets/Blender/lib/kit_chr.py`, script `chr_kit.py`; prefabs in `Assets/Game/Prefabs/Characters/`.
+- New `ProceduralCharacterAnimator` (idle breathing, walk swing/bob/lean from measured speed, attack lunge, paused with CombatPause, frozen when off-screen). Rig set up by `CharacterRigBuilder`.
+- New `CharacterAdoptionTools` (menu `Tools > Infinity Forge > Assets > Characters`): adds the model as a visual child and hides the placeholder capsule renderer; fully revertible.
+- `EnemyController.Attacked` event (presentation hook only). AssetPreview scale row shows both models.
+- No gameplay, collider, balance, economy, save, camera or weapon change. See `V2_3_CHARACTERS.md`, `V2_3_TESTS.md`.
+
+
 ## 2026-12-29 - V2.2 testing fixes and director results
 - Console warnings fixed (deprecated `FindObjectsSortMode` in `AssetPreviewController`/`AssetPreviewBuilder`; `[NoAutoStaticsCleanup]` on `EnvMaterialLibrary`).
 - Smoke test found and fixed: FBX export rotated 180 degrees about Y (`pipeline_config.json` `axis_forward` `-Z` -> `Z`); the smoke winding check now uses signed volume (the old bounds-centre test was wrong for non-convex shapes). Diagnosis text for 180-degree rotation added.

@@ -67,3 +67,9 @@ The on-screen panel has the same controls (clicks on the panel do not fire the w
 - Smoke test reports "rotated/mirrored/forward flipped": adjust `fbx` values in `SourceAssets/Blender/pipeline_config.json` (never inside scripts) and rerun.
 - FBX imported but prefab missing: run step 4. Prefab colliders out of date: "Rebuild selected prefab(s)".
 - Unity shows no new assets: `Assets > Refresh` (the tools do it automatically).
+
+## Characters and schema 2 (V2.3)
+- `chr_kit.py` generates `Chr_Player` and `Chr_Swarmer` (menu `Assets > Pipeline > 3d Generate characters`). Sidecars carry `parts` (pivot, materials, tris) and `attachments`.
+- The smoke test now also builds/validates `Smoke_Parts` (pivots, per-part materials, union bounds, winding) and writes `smokeSchema 2`; an older pass does not unlock generation.
+- Prefab builder assigns materials per part, creates `ATT_*` children, adds and configures the animator (`CharacterRigBuilder`) for assets tagged `procedural-animation`. Validator checks pivots/rotation/scale/submeshes per part and attachment presence.
+- Adoption: `Tools > Infinity Forge > Assets > Characters` (adopt/revert Player in Arena, Swarmer in Enemy.prefab).

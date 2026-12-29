@@ -15,6 +15,7 @@ from if_geo import MeshData, box
 from if_pipeline import AssetSpec
 
 NAME = "Smoke_Marker"
+PARTS_NAME = "Smoke_Parts"
 
 
 def build():
@@ -25,6 +26,20 @@ def build():
     col = {"type": "box", "center": [0.125, 0.5, 0.2], "size": [1.25, 1.0, 1.4]}
     return AssetSpec(NAME, "_Smoke", m, [col], params={"purpose": "pipeline smoke test"}, nominal=None,
                      budget=(1, 100), tags=["smoke"])
+
+
+def build_parts():
+    """Multi-part asset (V2.3 smoke check): three parts with pivots away from the origin, one with two materials, plus an attachment point.
+    Unity verifies the child objects sit at the pivots, each part has the right submesh count, and the union bounds/volume are right."""
+    base = MeshData(); box(base, -0.5, 0.0, -0.5, 0.5, 1.0, 0.5, geo.STONE)
+    arm = MeshData(); box(arm, 0.5, 0.55, -0.1, 1.1, 0.85, 0.1, geo.WOOD)
+    head = MeshData(); box(head, -0.25, 1.0, -0.25, 0.25, 1.4, 0.25, geo.METAL); box(head, -0.08, 1.1, 0.25, 0.08, 1.25, 0.45, geo.WOOD)
+    parts = [{"name": "Base", "mesh": base, "pivot": (0.0, 0.0, 0.0)},
+             {"name": "Arm", "mesh": arm, "pivot": (0.5, 0.8, 0.0)},
+             {"name": "Head", "mesh": head, "pivot": (0.0, 1.0, 0.0)}]
+    return AssetSpec(PARTS_NAME, "_Smoke", None, [], params={"purpose": "pipeline smoke test (parts, pivots, attachments)"}, nominal=None,
+                     budget=(1, 200), blocks_movement=False, tags=["smoke"], parts=parts,
+                     attachments=[{"name": "ATT_Test", "pos": (0.0, 1.4, 0.5)}])
 
 
 def main():
@@ -50,7 +65,7 @@ def main():
         if failed:
             print("[smoke] Blender environment checks failed; not exporting.")
             return 1
-    code = pipe.run_kit("smoke_test", {NAME: build}, argv=argv, adapter=adapter, catalog_enabled=False, protect=False,
+    code = pipe.run_kit("smoke_test", {NAME: build, PARTS_NAME: build_parts}, argv=argv, adapter=adapter, catalog_enabled=False, protect=False,
                         gate=False, extra_report=extra)
     return code
 

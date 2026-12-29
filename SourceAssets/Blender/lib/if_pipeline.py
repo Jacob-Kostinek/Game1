@@ -17,6 +17,7 @@ from pathlib import Path
 
 import if_geo as geo
 
+SMOKE_SCHEMA = 2   # bump when the smoke test checks something new; older passes then no longer unlock generation
 SCHEMA = 1
 CHEST_HEIGHT = 1.0      # default projectile height (V2.5 decision)
 BULLET_RADIUS = 0.12
@@ -30,9 +31,19 @@ class AssetSpec:
     """Everything the pipeline needs to know about one generated asset (authoring space = Unity axes)."""
 
     def __init__(self, name, category, mesh, colliders, params=None, seed=None, nominal=None, tol=0.03,
-                 budget=(100, 300), blocks_movement=True, tags=None, notes=""):
+                 budget=(100, 300), blocks_movement=True, tags=None, notes="", parts=None, attachments=None):
+        """parts: optional list of {'name', 'mesh', 'pivot'}; each becomes its own object whose origin is `pivot` (so Unity can rotate it
+        about that joint). All part meshes are authored in the asset's own (Unity-axes) coordinates. When parts are given, `mesh` is
+        built as their union (used for budgets, bounds and validation). attachments: optional list of {'name', 'pos'} (ATT_* points,
+        stored in the sidecar and the .blend; Unity creates the empty child objects when it builds the prefab)."""
         self.name = name
         self.category = category
+        self.parts = parts or []
+        self.attachments = attachments or []
+        if self.parts:
+            mesh = geo.MeshData()
+            for p in self.parts:
+                mesh.append(p["mesh"])
         self.mesh = mesh
         self.colliders = colliders                  # [{'type':'box','center':[x,y,z],'size':[x,y,z]}] in Unity local space
         self.params = params or {}
@@ -152,9 +163,13 @@ def nav_info(spec_colliders, blocks_movement):
 
 def spec_meta(spec):
     """The part of the spec stored inside the .blend (custom property) so manually edited sources can be re-exported."""
+    parts = [{"name": p["name"], "pivot": [round(v, 4) for v in p["pivot"]], "materials": list(p["mesh"].roles),
+              "tris": geo.tri_count(p["mesh"])} for p in spec.parts]
+    atts = [{"name": a["name"], "pos": [round(v, 4) for v in a["pos"]]} for a in spec.attachments]
     return {"name": spec.name, "category": spec.category, "params": spec.params, "seed": spec.seed,
             "colliders": spec.colliders, "nominal": spec.nominal, "tol": spec.tol, "budget": list(spec.budget),
-            "blocksMovement": spec.blocks_movement, "tags": spec.tags, "notes": spec.notes}
+            "blocksMovement": spec.blocks_movement, "tags": spec.tags, "notes": spec.notes,
+            "parts": parts, "attachments": atts}
 
 
 def make_sidecar(paths, cfg, kit, meta, tris, lo, hi, roles, geometry, blender_version, blend_hash, warnings):
@@ -177,6 +192,8 @@ def make_sidecar(paths, cfg, kit, meta, tris, lo, hi, roles, geometry, blender_v
         "size": [round(v, 4) for v in size],
         "boundsCenter": [round(v, 4) for v in center],
         "materials": list(roles),
+        "parts": meta.get("parts", []),
+        "attachments": meta.get("attachments", []),
         "colliders": colliders,
         "nav": nav_info(colliders, meta["blocksMovement"]),
         "chestBandBlocked": chest_band_blocked(colliders),
@@ -226,8 +243,24 @@ def check_spec(spec, mesh_stats):
             if c["center"][k] - c["size"][k] / 2 < lo[k] - 0.08 or c["center"][k] + c["size"][k] / 2 > hi[k] + 0.08:
                 warnings.append("collider %d extends more than 8 cm outside the visible mesh on axis %s" % (i, "XYZ"[k]))
                 break
-    if len(spec.mesh.roles) > 6:
-        warnings.append("%d material slots on one mesh (more than 6): consider merging roles" % len(spec.mesh.roles))
+    if len(spec.mesh.roles) > (10 if spec.parts else 6):
+        warnings.append("%d material roles in one asset (more than %d): consider merging roles" % (len(spec.mesh.roles), 10 if spec.parts else 6))
+    seen = set()
+    for p in spec.parts:
+        n = p["name"]
+        if n in seen:
+            errors.append("duplicate part name '%s'" % n)
+        seen.add(n)
+        if not p["mesh"].faces:
+            errors.append("part '%s' has no faces" % n)
+        if len(p["mesh"].roles) > 6:
+            warnings.append("part '%s' uses %d material slots (more than 6)" % (n, len(p["mesh"].roles)))
+        plo, phi = geo.bounds(p["mesh"])
+        if any(p["pivot"][k] < lo[k] - 0.3 or p["pivot"][k] > hi[k] + 0.3 for k in range(3)):
+            warnings.append("part '%s' pivot %s is more than 30 cm outside the asset bounds" % (n, [round(v, 2) for v in p["pivot"]]))
+    for a in spec.attachments:
+        if not a["name"].startswith("ATT_"):
+            errors.append("attachment '%s' must be named ATT_<Name>" % a["name"])
     return errors, warnings, notes, tris
 
 
@@ -254,6 +287,8 @@ def check_smoke_gate(ctx):
     data = load_json(f, None)
     if not data or not data.get("passed"):
         raise PipelineError("The pipeline smoke test has not passed yet. Run it first (Unity: Tools > Infinity Forge > Assets > Pipeline > 1 Run smoke test; or SourceAssets\\smoke_test.ps1 then 'Validate smoke test' in Unity). Expected file: %s" % f)
+    if int(data.get("smokeSchema", 1)) < SMOKE_SCHEMA:
+        raise PipelineError("The smoke test must be re-run: it was extended (version %d: multi-part pivots and attachment points). Run Tools > Infinity Forge > Assets > Pipeline > 1 Run smoke test." % SMOKE_SCHEMA)
     cur = ctx.adapter.info()["blenderVersion"]
     if data.get("blenderVersion") != cur:
         raise PipelineError("The smoke test passed with Blender %s but this is Blender %s. Re-run the smoke test." % (data.get("blenderVersion"), cur))
@@ -303,6 +338,8 @@ def process_generate(ctx, name, builder, catalog, protect):
     msgs = res["messages"]
     spec = builder()
     geo.compact_roles(spec.mesh)
+    for p in spec.parts:
+        geo.compact_roles(p["mesh"])
     stats = geo.validate_mesh(spec.mesh)
     errors, warnings, notes, tris = check_spec(spec, stats)
     lo, hi = geo.bounds(spec.mesh)

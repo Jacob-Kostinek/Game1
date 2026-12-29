@@ -328,3 +328,10 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Performance and formal aim-accuracy validation are deferred to the Production Baseline milestone (V2.7).
 - Future milestones are implemented in one development pass after approval, without separate approval of internal subtasks, unless a significant technical blocker or design decision needs the director.
 - Smoke-test findings recorded: FBX export needs `axis_forward: "Z"` (Blender 5.3.1) to land with +Z forward in Unity.
+
+## 2026-12-29 - V2.3 decisions
+- Characters are multi-part meshes with pivots at joints, animated procedurally in Unity (no skinning/Animator, no blind rigging without Blender access). Skinned rigs can replace them later behind the same prefab/attachment names.
+- Attachment points are `ATT_*` child objects created from the sidecar (not FBX empties). Player muzzle `ATT_Muzzle` = (0, 1.0, 1.0), equal to the current bullet spawn convention.
+- Character prefabs are visual-only. The gameplay colliders stay on Player/Enemy and are unchanged (no balance change). The Swarmer model is sized to fill the unchanged capsule (r 0.5) at the 1.0 m projectile height, so it is larger than the lab's 0.75 m Swarmer. OPEN for the director: shrink visuals and collider together later as a deliberate balance decision.
+- The Player carries a clearly labelled placeholder blaster (`WeaponPlaceholder`) until the weapons milestone.
+- V2.3 smoke finding (2026-12-29): with `axis_forward "Z"` the Smoke_Parts import showed node rotation (0,180,0) and part locations mirrored in X/Z (mesh data was fine). Fix: `ModelImporter.bakeAxisConversion = true` (removes the node rotation and un-mirrors the part meshes). A first attempt, `mirror_node_locations: true`, was wrong once the axis conversion was baked (arm landed at x -0.5), so it stays `false` (option kept in `if_bpy.py`) in `GeneratedAssetImporter`. Single-origin assets (the Env kit) are unaffected by the location change; their re-import with baked axis conversion preserves world geometry (re-check one wall prefab visually).

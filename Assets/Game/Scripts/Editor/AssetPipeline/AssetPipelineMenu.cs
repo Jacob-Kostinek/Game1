@@ -24,6 +24,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
         [MenuItem(Root + "1 Run smoke test", false, 20)] private static void Smoke() { AssetPipelineActions.RunSmokeTest(); }
         [MenuItem(Root + "2 Validate smoke test result (after running smoke_test.ps1)", false, 21)] private static void SmokeValidate() { AssetPipelineActions.ValidateSmokeResult(); }
         [MenuItem(Root + "3 Generate environmental kit", false, 40)] private static void Gen() { AssetPipelineActions.GenerateKit("", false, false); }
+        [MenuItem(Root + "3d Generate characters (Player + Swarmer)", false, 43)] private static void GenChr() { AssetPipelineActions.GenerateKit("", false, false, "chr_kit"); }
         [MenuItem(Root + "3b Re-export hand-edited .blend files (keeps your edits)", false, 41)] private static void ReExport() { AssetPipelineActions.GenerateKit("", false, true); }
         [MenuItem(Root + "3c Force regenerate whole kit (backs up edited .blend files)", false, 42)]
         private static void Force()
@@ -71,6 +72,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
                         AssetPipelineActions.GenerateKit(assets, force, exportFromBlend);
                 }
             EditorGUILayout.Space();
+            using (new EditorGUI.DisabledScope(!passed))
+                if (GUILayout.Button("3d Generate characters (Player + Swarmer)")) AssetPipelineActions.GenerateKit("", false, false, "chr_kit");
             if (GUILayout.Button("4  Build missing prefabs + validate")) AssetPipelineActions.BuildPrefabsAndValidate();
             if (GUILayout.Button("5  Validate all generated assets")) AssetPipelineActions.ValidateAll();
             if (GUILayout.Button("Rebuild selected prefab(s) (destructive)")) AssetPipelineActions.RebuildSelectedPrefabs();
