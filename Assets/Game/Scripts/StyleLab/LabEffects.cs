@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEBUG
 using UnityEngine;
 using UnityEngine.Rendering;
+using InfinityForge.Visual;
 
 namespace InfinityForge.StyleLab
 {

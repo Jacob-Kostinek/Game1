@@ -46,8 +46,8 @@ Full detail: GAME_DESIGN.md section 51. Each phase is split into small tasks; on
   - [x] V1.4 Camera Lab (implemented as an isolated lab, closeout done; director's manual testing satisfied 2026-12-28; formal reports/benchmarks NOT reviewed; production camera unchanged)
   - [x] V1.5 Final style guide: Docs/STYLE_GUIDE.md (delivered 2026-12-28, awaiting the director's review)
   - [~] V2 Technical Foundation (APPROVED 2026-12-28, Docs/V2_PROPOSAL.md; one subtask at a time, order: V2.0, V2.1, V2.4, V2.5, V2.2, V2.3, V2.6, V2.7)
-    - [~] V2.0 Housekeeping (IMPLEMENTED 2026-12-28, awaiting the director's test; see Docs/DEV_TOOLS.md)
-    - [ ] V2.1 Production Visual Foundation
+    - [x] V2.0 Housekeeping (approved by the director 2026-12-28; see Docs/DEV_TOOLS.md)
+    - [~] V2.1 Production Visual Foundation (IMPLEMENTED 2026-12-28, awaiting compile + the director's test; see Docs/V2_1_VISUAL_FOUNDATION.md)
     - [ ] V2.4 Camera Adoption
     - [ ] V2.5 Chest Aiming and Projectile Collision
     - [ ] V2.2 Asset Pipeline (needs Blender version)

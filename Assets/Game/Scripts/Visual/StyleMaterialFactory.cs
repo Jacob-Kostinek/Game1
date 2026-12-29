@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace InfinityForge.StyleLab
+namespace InfinityForge.Visual
 {
     /// <summary>
     /// Creates materials for the Style Lab with the custom InfinityForge/Stylized shader, falling back to

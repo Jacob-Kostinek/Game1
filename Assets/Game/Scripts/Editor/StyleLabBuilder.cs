@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using InfinityForge.Visual;
 
 namespace InfinityForge.EditorTools
 {

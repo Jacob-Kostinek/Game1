@@ -33,3 +33,8 @@ V1.4 closed (director: manual testing satisfied; formal measurements not reviewe
 
 ## Update 2026-12-28 (V2)
 V2 Technical Foundation approved, one subtask at a time; order V2.0, V2.1, V2.4, V2.5, V2.2, V2.3, V2.6, V2.7. **Current: V2.0 Housekeeping implemented, awaiting the director's test and approval before V2.1.** Production gameplay, saves, economy, progression and UI unchanged.
+
+
+## Update 2026-12-28 (V2.1)
+V2.0 approved. V2.1 Production Visual Foundation is implemented and awaits compile + the director's test (Docs/V2_1_VISUAL_FOUNDATION.md). Next after approval: V2.4 Camera Adoption. Nothing else started.
+

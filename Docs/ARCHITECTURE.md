@@ -225,3 +225,10 @@ Everything else in this document is still planned.
 
 ## Dev tools and release safety (V2.0)
 Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs` strips `DevTools` scene objects from non-development builds and blocks release builds that include `Scenes/Dev` scenes. See DEV_TOOLS.md.
+
+## Production visual foundation (V2.1)
+- `Scripts/Visual/` (`InfinityForge.Visual`): `VisualProfile` (data), `ProfileApplier` (sets global shader properties, scene lighting, runtime bloom/vignette volume), `VisualIntensity` (accessibility multipliers), `StyleMaterialFactory` (creates InfinityForge materials with URP Lit fallback), `SceneVisuals` (per-scene component that owns a ProfileApplier and applies a profile; `Apply(profile)` can switch profiles at runtime, e.g. per dimension).
+- Shaders `InfinityForge/Stylized` and `/Outline` are referenced by production materials in `Materials/Visual/` (so they ship in builds); the old lab reference materials remain as a safety net.
+- Arena: `Visuals` object (SceneVisuals) + profile `Data/Visual/Production/Arena_FacetedNatural.asset`. Lab scenes (Style Lab, Palette, UI Boards, Camera Lab) still use the same classes through `using InfinityForge.Visual;`.
+- Editor tooling: `Editor/VisualFoundationTools.cs` (apply/revert).
+

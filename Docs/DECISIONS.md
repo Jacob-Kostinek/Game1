@@ -286,3 +286,11 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - `Editor/ReleaseBuildGuard.cs`: scene objects named `DevTools` are stripped from non-development builds automatically; release builds are blocked if a `Scenes/Dev` scene is enabled. The manual untag/re-tag routine is retired.
 - `WeaponConfig.cs` removed (unreferenced; replaced by `WeaponDefinition` in Task 4.3). The other previously listed obsolete scripts were already absent.
 - Company name already "Infinity Forge Games" (since Task 3.1); product name stays the working title "Game1". Renaming the product later changes the save folder; handle deliberately (DEV_TOOLS.md).
+
+## 2026-12-28 - V2.1 Production Visual Foundation decisions
+- The visual system is production code: `InfinityForge.Visual` (`Scripts/Visual/`). Labs depend on it, not the reverse. Shaders stay in `Shaders/Stylized/`.
+- Looks are data: one `VisualProfile` per scene/dimension, applied by `SceneVisuals`. No single rendering profile is forced on every environment; Faceted Natural is the Arena proof and the natural-environment default candidate, Industrial Moody stays the candidate for facilities/appropriate dimensions.
+- Arena uses its own copy of D_FacetedNatural (`Data/Visual/Production/Arena_FacetedNatural.asset`), so lab tweaking never changes the game.
+- Safe fallback: missing profile or unsupported shader => plain URP Lit look; a revert menu restores the original materials.
+- URP: shadow distance 40 and 2 cascades on `PC_RPAsset` (unmeasured, C1 camera reaches 30 m at 1.5x zoom). SSAO left as is until measured.
+

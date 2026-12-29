@@ -6,6 +6,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
+using InfinityForge.Visual;
 
 namespace InfinityForge.StyleLab
 {

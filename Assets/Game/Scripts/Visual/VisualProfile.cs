@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace InfinityForge.StyleLab
+namespace InfinityForge.Visual
 {
     /// <summary>Which of the three candidate art styles a profile represents (Task V1.1).</summary>
     public enum VisualStyleId

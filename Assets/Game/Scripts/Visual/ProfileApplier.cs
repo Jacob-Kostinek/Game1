@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace InfinityForge.StyleLab
+namespace InfinityForge.Visual
 {
     /// <summary>Scene lighting/atmosphere values (light, ambient, fog, background).</summary>
     public struct LookData
@@ -26,7 +26,8 @@ namespace InfinityForge.StyleLab
     /// <see cref="UseProfileLighting"/> OFF (default in the lab) every style is shown under that same base
     /// lighting, so styles are compared under identical scene conditions; ON lets each profile bring its own
     /// lighting/fog/background. Restores everything it changed on <see cref="Reset"/> / disable.
-    /// Lives only in the Style Lab scene; the playable Arena is not affected.
+    /// Production code since V2.1 (namespace InfinityForge.Visual): used by the Style Lab scenes and, through
+    /// <see cref="SceneVisuals"/>, by the playable scenes.
     /// </summary>
     public class ProfileApplier : MonoBehaviour
     {
@@ -234,7 +235,7 @@ namespace InfinityForge.StyleLab
 
             if (volumeObject == null)
             {
-                volumeObject = new GameObject("StyleLab Volume (runtime)");
+                volumeObject = new GameObject("Visual Profile Volume (runtime)");
                 volumeObject.transform.SetParent(transform, false);
                 Volume volume = volumeObject.AddComponent<Volume>();
                 volume.isGlobal = true;

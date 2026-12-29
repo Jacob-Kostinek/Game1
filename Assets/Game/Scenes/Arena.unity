@@ -689,6 +689,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.UI.ShootingRangePageView
   pageId: shooting_range
+  rangeViewSettings:
+    visibleLanes: 10
+    maxVisualShotsPerSecond: 8
+    minKillSeconds: 0.4
+    minRespawnSeconds: 0.25
+    textureSize: {x: 1280, y: 720}
+    worldOffset: {x: 0, y: -5000, z: 0}
+    laneSpacing: 3
+    laneLength: 16
+    zoomRange: {x: 0.6, y: 2.5}
+    baseMaterial: {fileID: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -799,7 +810,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 1ea70a5c031ea164ba05ed05eee55bcd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -926,7 +937,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 434a3285459321044992d409c559d2fc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1156,7 +1167,7 @@ MonoBehaviour:
   pickupRadius: 1.5
   pickupLifetimeSeconds: 600
   pickupSize: 0.45
-  pickupMaterial: {fileID: 2100000, guid: da8c25d5778e39d4ba36b2739b45b164, type: 2}
+  pickupMaterial: {fileID: 2100000, guid: 9e4c2dfa7976d6d46b2d32ca8ba2885b, type: 2}
 --- !u!4 &1131298179
 Transform:
   m_ObjectHideFlags: 0
@@ -1379,7 +1390,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 5b116b0f1d343014e839555224f419f2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1503,6 +1514,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2003287121
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2003287123}
+  - component: {fileID: 2003287122}
+  m_Layer: 0
+  m_Name: Visuals
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2003287122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003287121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c4e2a9f1d3b4e5a8f6c0b2d4e6a8c13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Visual.SceneVisuals
+  profile: {fileID: 11400000, guid: 142e45c9a0c107b45a114998eefb20b7, type: 2}
+  keyLight: {fileID: 410087040}
+  targetCamera: {fileID: 330585545}
+  useProfileLighting: 1
+--- !u!4 &2003287123
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003287121}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2046293284
 GameObject:
   m_ObjectHideFlags: 0
@@ -1598,3 +1657,4 @@ SceneRoots:
   - {fileID: 138061308}
   - {fileID: 2046293287}
   - {fileID: 799102226}
+  - {fileID: 2003287123}

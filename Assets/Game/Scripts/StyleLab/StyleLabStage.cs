@@ -2,6 +2,7 @@
 using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using InfinityForge.Visual;
 
 namespace InfinityForge.StyleLab
 {

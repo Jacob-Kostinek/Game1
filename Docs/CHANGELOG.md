@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 - V2.1 Production Visual Foundation (implemented, not built or tested in Unity)
+- Promoted `VisualProfile`, `ProfileApplier`, `VisualIntensity`, `StyleMaterialFactory` from `Scripts/StyleLab/` (namespace `InfinityForge.StyleLab`) to `Scripts/Visual/` (namespace `InfinityForge.Visual`); files moved with their .meta files (GUIDs kept, so existing profile assets and lab scenes keep their references). Lab/Editor files got `using InfinityForge.Visual;`. Runtime volume renamed "Visual Profile Volume (runtime)".
+- New `Scripts/Visual/SceneVisuals.cs`: production component that applies a scene's `VisualProfile` (data-driven, per scene/dimension); does nothing (plain URP Lit look) when no profile is set or the InfinityForge shaders are unavailable.
+- New `Scripts/Editor/VisualFoundationTools.cs`: menu `Tools > Infinity Forge > Visual > Apply production visual foundation to Arena (V2.1)` (creates `Data/Visual/Production/Arena_FacetedNatural.asset` from D_FacetedNatural, shared material library `Materials/Visual/IF_*.mat`, assigns them to Floor/Cube/Player/Enemy/Bullet/pickups, adds a `Visuals` object) and `... Revert Arena to plain URP Lit (V2.1)`.
+- URP review: `PC_RPAsset` shadow distance 50 -> 40 and cascades 4 -> 2 (matches the C1 view and the existing PC quality level; NOT measured). Forward+ already active. SSAO feature in `PC_Renderer` is active and was left unchanged (decision needs measurements, V2.7).
+- Fixed 2 CS0618 warnings in the new tool (uses `FindAnyObjectByType`).
+- Docs: new `V2_1_VISUAL_FOUNDATION.md`; ARCHITECTURE, DECISIONS, ROADMAP, CURRENT_TASK. No gameplay, economy, progression, automation, save, UI, camera or aiming change.
+
 ## 2026-12-28 - V2.0 Housekeeping (implemented, not built or tested in Unity)
 - Dev-tool compile guard: a trial change to `DEVELOPMENT_BUILD` caused 50 UAC0009 deprecation warnings in Unity 6.7 and was reverted; guards remain `UNITY_EDITOR || DEBUG` (no net change in the 47 files).
 - New `Editor/ReleaseBuildGuard.cs`: strips `DevTools` scene objects from non-development builds, blocks release builds containing `Scenes/Dev` scenes, menu `Tools > Infinity Forge > Dev > Check release safety (V2.0)`.

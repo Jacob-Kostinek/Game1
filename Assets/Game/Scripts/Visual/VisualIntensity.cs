@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace InfinityForge.StyleLab
+namespace InfinityForge.Visual
 {
     public enum ColorAccessibilityMode
     {
