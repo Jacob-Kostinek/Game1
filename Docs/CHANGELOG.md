@@ -1,5 +1,20 @@
 # Changelog
 
+## V4+V5 review fixes (2026-12-29)
+- Inventory: better/worse changes are now coloured green/red (inline colour in `StatComparison.SetKind`, so no other style rule can override it); equal stays grey. The text still carries the sign.
+- Weapon thumbnails: the preview stage removed the previous model with a deferred `Destroy`, so thumbnails rendered in the same frame drew several weapons on top of each other (oversized pistol, decoration on a Common). The model is now deactivated before destroying. Framing also uses a shared minimum size, so a pistol is drawn smaller than a rifle.
+- Inventory layout: the equipped card is compact (thumbnail, name and Lock on one row, smaller stat row) so the weapon list gets more rows. Layout only, no gameplay change.
+- Not verified in the Editor yet.
+
+## 2026-12-29 - V4+V5 Character, Enemy and Weapon Visuals (implemented in one pass; NOT compiled, generated or run; nothing measured)
+- Blender: new `kit_wpn.py` / `wpn_kit.py` (Pistol, SMG, Assault Rifle with Magazine + 3 rarity decoration parts + muzzle/grip/eject/sight/top attachments); `Chr_Player` rebuilt with posable two-bone arms, richer armor and 15 attachment points; `Chr_Swarmer` glow seams; five enemy archetype previews (Skitter, Spitter, Brute, Elder, Colossus); helpers `scaled`, `ring`; `AssetSpec(ground_pivot)`; `Wpn -> Weapons` prefab folder; pipeline tests extended (20 assets pass in Python).
+- Unity: `WeaponVisualCatalog` + `RarityVisualProfile` (data), `PlayerWeaponVisuals` (shows the actually equipped weapon, switching, recoil, visual muzzle), `CharacterArmIK`, `WeaponVisualRig`, `RarityMaterials`, `WeaponPreviewService` (cached thumbnails + rotatable preview), `CorpseEffects`, animator upgrade (strafe-aware legs, hit flinch, down/get-up), Ctrl+F2 `DevVisualsShowcase`, `WeaponVisualsSelfTest`, editor setup/adoption tools.
+- Integration: muzzle flash from the weapon barrel (`ShotEvent.visualMuzzle`, presentation only; gameplay bullet origin unchanged), V3 Inventory thumbnails + rotatable preview, Range View robots show their weapon model, loot pickups show weapon models.
+- Gameplay, balance, saves, loot tables, AI, camera and aiming: unchanged. Hardware performance: unmeasured.
+
+## 2026-12-29 - V3 closed
+- Director reviewed V3 ("looks good") and closed it. Fixes after first compile: `UiOverlay` stylesheet copy (`VisualElementStyleSheetSet` is not enumerable), unsupported `:last-child` and `:focus-within` USS selectors removed, tab buttons reset to flat underlined style, HUD XP bar height. The itemised tests in V3_TESTS.md were not reported one by one and remain unverified; performance unmeasured; V2.7 benchmark numbers still outstanding.
+
 ## 2026-12-29 - V3 Production UI Overhaul (implemented in one pass; NOT compiled or run in Unity; nothing measured)
 - New theme tokens (P2 palette, Barlow / Barlow Condensed) in `Theme.uss`; reusable component kit (`Scripts/UI/Kit`), production icon set, tabs, upgrade card, search field, empty/locked states.
 - Navigation: full page list (Gameplay/Character/Economy/Automation/Progress/General), icons, selected bar, lock indicators, PageUp/PageDown cycling; future pages are inert Coming Soon. `NavigationConfig.EffectivePages` merges with the asset without editing it.

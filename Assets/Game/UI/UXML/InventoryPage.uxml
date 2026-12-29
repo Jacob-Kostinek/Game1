@@ -4,7 +4,11 @@
         <ui:VisualElement name="inventory-left" class="inventory-left">
             <ui:VisualElement name="equipped-card" class="card equipped-card no-shrink">
                 <ui:Label class="section-label" text="CURRENTLY EQUIPPED" />
-                <ui:Label name="equipped-name" class="card-title equipped-name" text="-" />
+                <ui:VisualElement class="equipped-top">
+                    <ui:VisualElement name="equipped-thumb" class="weapon-thumb weapon-thumb--card" />
+                    <ui:Label name="equipped-name" class="card-title equipped-name" text="-" />
+                    <ui:Button name="equipped-lock-button" class="button button--small equipped-lock" text="Lock" />
+                </ui:VisualElement>
                 <ui:VisualElement class="equipped-stats">
                     <ui:VisualElement class="equipped-stat">
                         <ui:Label class="equipped-stat__caption" text="Item level" />
@@ -23,7 +27,6 @@
                         <ui:Label name="equipped-training" class="equipped-stat__value" text="-" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Button name="equipped-lock-button" class="button button--small equipped-lock" text="Lock" />
             </ui:VisualElement>
 
             <ui:VisualElement class="split-row list-header no-shrink">
@@ -42,6 +45,8 @@
           <ui:ScrollView name="details-scroll" class="range-fill">
             <ui:Label name="details-empty" class="text text--muted" text="Select a weapon to see its details and compare it with your equipped weapon." />
             <ui:VisualElement name="details" class="details">
+                <ui:VisualElement name="detail-preview" class="weapon-preview" />
+                <ui:Label name="detail-preview-hint" class="text text--small text--muted weapon-preview__hint" text="Drag to rotate" />
                 <ui:Label name="detail-name" class="card-title" text="" style="white-space: normal;" />
                 <ui:Label name="detail-subtitle" class="text text--small text--muted" text="" />
 

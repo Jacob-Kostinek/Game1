@@ -316,6 +316,8 @@ namespace InfinityForge.UI
 
             BuildUpgradeCards();
             viewTab = new RangeViewTab(tabView, rangeViewSettings, range, weapon => RarityColor(weapon.Rarity), FullName);
+            PlayerWeaponVisuals weaponVisuals = FindAnyObjectByType<PlayerWeaponVisuals>();      // V4/V5: robots show their assigned weapon model
+            viewTab.SetWeaponVisuals(weaponVisuals != null ? weaponVisuals.Catalog : null, playerInventory != null ? playerInventory.Catalog : null);
 
             bound = true;
             return true;

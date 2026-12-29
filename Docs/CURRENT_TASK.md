@@ -1,5 +1,11 @@
 # Current Task
 
+## Update 2026-12-29 (V4+V5 implemented)
+**V4+V5 Character, Enemy and Weapon Visuals** is implemented in one pass (Docs/V4_V5_VISUALS.md) and waits for the director's Blender generation, Unity compile, visual review and tests (Docs/V4_V5_TESTS.md). Nothing was compiled, generated or looked at; only the Python pipeline tests ran (20 assets pass). Performance is unmeasured. V6 has NOT been started. The V2.7 benchmark numbers are still outstanding.
+
+## Update 2026-12-29 (V4+V5 started)
+V3 closed by the director. V4 and V5 are combined into **Character, Enemy and Weapon Visuals** (approved, one pass). V6 has not been started. Nothing is compiled, run or measured.
+
 ## Update 2026-12-29 (V3)
 **V3 Production UI Overhaul** is implemented in one pass (Docs/V3_UI.md) and waits for the director's Unity compile, visual review and testing (Docs/V3_TESTS.md). Nothing was compiled, run or looked at; performance is unmeasured. V4 has NOT been started. The V2.7 benchmark numbers are still outstanding.
 

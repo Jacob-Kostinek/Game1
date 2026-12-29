@@ -42,7 +42,15 @@ namespace InfinityForge.RangeView
             public TargetKind Kind;
             public float MuzzleTimer, HitTimer, TracerTimer, TargetScale = 1f;
             public bool MuzzleOn, HitOn, TracerOn;
+            public Transform ModelHolder;      // V4/V5: the real weapon model of the robot's assigned weapon (child of ModelHolder)
+            public GameObject Model;
+            public string ModelKey;
+            public bool HasModel;
         }
+
+        /// <summary>V4/V5: optional. With both set, each lane's robot holds the real model of its assigned weapon (rarity look included).</summary>
+        public WeaponVisualCatalog WeaponVisuals { get; set; }
+        public WeaponCatalog WeaponCatalog { get; set; }
 
         private readonly RangeViewSettings settings;
         private readonly System.Random rng = new System.Random();
@@ -194,6 +202,7 @@ namespace InfinityForge.RangeView
             v.WeaponTf.gameObject.SetActive(v.HasWeapon);
             v.Body.sharedMaterial = v.HasWeapon ? bodyActive : bodyIdle;
             if (v.HasWeapon) SetColor(v.GunMaterial, weaponColor != null ? weaponColor(weapon) : Color.white);
+            ApplyWeaponModel(v, weapon);
 
             TargetDefinition target = robot != null && findTarget != null ? findTarget(robot.TargetId) : null;
             v.HasTarget = target != null;
@@ -242,6 +251,41 @@ namespace InfinityForge.RangeView
         // ---------- Per-frame drawing (only called while shown) ----------
 
         /// <summary>Advances the cosmetic clock. Does nothing while hidden. dt is clamped so a hitch does not fire a burst of effects.</summary>
+        private void ApplyWeaponModel(LaneVisual v, WeaponInstance weapon)
+        {
+            WeaponDefinition def = null;
+            WeaponVisualEntry entry = null;
+            bool want = weapon != null && WeaponVisuals != null && WeaponCatalog != null
+                        && WeaponCatalog.TryGetDefinition(weapon.DefinitionId, out def) && WeaponVisuals.TryGetEntry(def.id, def.category, out entry);
+            if (!want)
+            {
+                if (v.Model != null) { Object.Destroy(v.Model); v.Model = null; v.ModelKey = null; }
+                v.HasModel = false;
+                if (v.Weapon != null) v.Weapon.enabled = true;     // fall back to the old gun block
+                return;
+            }
+
+            string key = def.id + "|" + (int)weapon.Rarity;
+            if (v.Model == null || v.ModelKey != key)
+            {
+                if (v.Model != null) Object.Destroy(v.Model);
+                v.Model = Object.Instantiate(entry.prefab, v.ModelHolder);
+                v.Model.transform.localPosition = Vector3.zero;
+                v.Model.transform.localRotation = Quaternion.identity;
+                v.Model.transform.localScale = Vector3.one * Mathf.Max(0.5f, entry.lootScale * 0.85f);
+                WeaponVisualRig rig = WeaponVisualRig.Bind(v.Model);
+                RarityTier tier = WeaponCatalog.FindTier(weapon.Rarity);
+                rig.ApplyRarity(weapon.Rarity, tier != null ? tier.color : Color.white, WeaponVisuals.GetProfile(weapon.Rarity));
+                rig.SetSimplified(true);
+                v.ModelKey = key;
+                // the flash sphere sits at this model's barrel
+                if (rig.Muzzle != null && v.Muzzle != null) v.Muzzle.localPosition = v.Robot.InverseTransformPoint(rig.Muzzle.position);
+            }
+            v.HasModel = true;
+            if (v.Weapon != null) v.Weapon.enabled = false;
+            v.ModelHolder.gameObject.SetActive(true);
+        }
+
         public void Tick(float dt)
         {
             if (!visible || root == null) return;
@@ -315,7 +359,11 @@ namespace InfinityForge.RangeView
             Toggle(v.Tracer, ref v.TracerOn, v.TracerTimer > 0f);
 
             if (v.HasWeapon)
+            {
                 v.WeaponTf.localPosition = new Vector3(0f, 1.0f, 0.65f - 0.12f * (v.MuzzleTimer / FlashSeconds));
+                if (v.ModelHolder != null) v.ModelHolder.localPosition = v.WeaponTf.localPosition - new Vector3(0f, 0f, 0.3f);
+            }
+            if (v.ModelHolder != null && v.ModelHolder.gameObject.activeSelf != (v.HasWeapon && v.HasModel)) v.ModelHolder.gameObject.SetActive(v.HasWeapon && v.HasModel);
         }
 
         private static void Toggle(Transform tf, ref bool state, bool on)
@@ -461,6 +509,11 @@ namespace InfinityForge.RangeView
             GameObject gun = Part(v.Robot, "Weapon", cube, v.GunMaterial, new Vector3(0f, 1.0f, 0.65f), new Vector3(0.2f, 0.22f, 1.1f));
             v.WeaponTf = gun.transform;
             v.Weapon = gun.GetComponent<Renderer>();
+            var holder = new GameObject("WeaponModelHolder");
+            holder.transform.SetParent(v.Robot, false);
+            holder.transform.localPosition = new Vector3(0f, 1.0f, 0.35f);
+            v.ModelHolder = holder.transform;
+            holder.SetActive(false);
 
             GameObject muzzle = Part(v.Robot, "MuzzleFlash", sphere, muzzleMat, new Vector3(0f, MuzzleHeight, MuzzleForward - 0.05f), Vector3.one * 0.4f);
             v.Muzzle = muzzle.transform;

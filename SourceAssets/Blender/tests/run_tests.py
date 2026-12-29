@@ -14,10 +14,12 @@ import if_geo as geo
 import if_pipeline as pipe
 import kit_env
 import kit_chr
+import kit_wpn
 
 failures = []
 ALL_BUILDERS = dict(kit_env.BUILDERS)
 ALL_BUILDERS.update(kit_chr.BUILDERS)
+ALL_BUILDERS.update(kit_wpn.BUILDERS)
 
 
 def check(name, cond, detail=""):
@@ -106,6 +108,42 @@ check("swarmer body fills the 0.5 m collider radius at 1.0 m height", all(abs(v)
 leg_names = {p["name"] for p in sw.parts}
 check("swarmer legs mirrored", {"LegFL", "LegFR", "LegBL", "LegBR"} <= leg_names)
 
+# 1c. weapon kit (V4/V5): grip-origin convention, required attachments, rarity roles, decor parts, budgets
+for name, builder in kit_wpn.BUILDERS.items():
+    a, b = builder(), builder()
+    check(name + " deterministic", [p["mesh"].verts for p in a.parts] == [p["mesh"].verts for p in b.parts])
+    geo.compact_roles(a.mesh)
+    for p in a.parts:
+        geo.compact_roles(p["mesh"])
+    errors, warnings, notes, tris = pipe.check_spec(a, geo.validate_mesh(a.mesh))
+    check(name + " (wpn) no errors", not errors, errors)
+    check(name + " (wpn) no warnings", not warnings, warnings)
+    check(name + " (wpn) within budget", tris <= a.budget[1], (tris, a.budget))
+    names = {p["name"] for p in a.parts}
+    check(name + " (wpn) required parts", {"Body", "Magazine", "DecorFins", "DecorCrest", "DecorHalo"} <= names, names)
+    atts = {x["name"]: x["pos"] for x in a.attachments}
+    check(name + " (wpn) required attachments", {"ATT_Muzzle", "ATT_GripR", "ATT_GripL", "ATT_Eject", "ATT_Sight", "ATT_Top"} <= set(atts), set(atts))
+    check(name + " (wpn) muzzle is the most forward point", atts["ATT_Muzzle"][2] >= geo.bounds(a.parts[0]["mesh"])[1][2] - 0.001, (atts["ATT_Muzzle"], geo.bounds(a.parts[0]["mesh"])))
+    check(name + " (wpn) grip near origin", abs(atts["ATT_GripR"][0]) < 0.01 and abs(atts["ATT_GripR"][2]) < 0.1, atts["ATT_GripR"])
+    check(name + " (wpn) uses both rarity roles", geo.W_ACCENT in a.mesh.roles and geo.W_GLOW in a.mesh.roles, a.mesh.roles)
+    check(name + " (wpn) no colliders", a.colliders == [] and not a.blocks_movement)
+    for p in a.parts:
+        v = 0.0
+        for f in p["mesh"].faces:
+            for i in range(1, len(f) - 1):
+                A, B, C = p["mesh"].verts[f[0]], p["mesh"].verts[f[i]], p["mesh"].verts[f[i + 1]]
+                v += geo._dot(A, geo._cross(B, C)) / 6.0
+        check(name + "." + p["name"] + " faces point outward", v > 0, v)
+check("weapon sizes increase pistol < smg < rifle", kit_wpn.build_pistol().params["length_m"] < kit_wpn.build_smg().params["length_m"] < kit_wpn.build_rifle().params["length_m"])
+pl2 = kit_chr.build_player()
+pn = {p["name"] for p in pl2.parts}
+check("player has posable two-bone arms", {"ArmUpperR", "ArmUpperL", "ArmLowerR", "ArmLowerL"} <= pn and "WeaponPlaceholder" not in pn, pn)
+pa = {x["name"] for x in pl2.attachments}
+check("player has weapon mount, palms, holsters, back, head slots", {"ATT_WeaponMount", "ATT_PalmR", "ATT_PalmL", "ATT_HolsterR", "ATT_WeaponBack", "ATT_Back", "ATT_HeadTop"} <= pa, pa)
+check("enemy archetypes share the swarmer part names (same rig layout)", all({p["name"] for p in kit_chr.BUILDERS[n]().parts} == {p["name"] for p in kit_chr.build_swarmer().parts} for n in ("Chr_Skitter", "Chr_Brute", "Chr_Spitter", "Chr_Elder", "Chr_Colossus")))
+check("enemy archetype scale order skitter < spitter < swarmer < brute < colossus", (lambda h: h[0] < h[1] < h[2] < h[3] < h[4])(
+    [geo.bounds(kit_chr.BUILDERS[n]().mesh)[1][1] for n in ("Chr_Skitter", "Chr_Spitter", "Chr_Swarmer", "Chr_Brute", "Chr_Colossus")]))
+
 # 2. projectile design rules (V2.5): low wall must not block the 1.0 m band, others must
 specs = {n: b() for n, b in kit_env.BUILDERS.items()}
 check("low wall does not block chest band", not pipe.chest_band_blocked(specs["Env_Wall_Low_4m"].colliders))
@@ -170,7 +208,14 @@ side = json.loads(pc.sidecar("Chr", "Chr_Swarmer").read_text())
 check("sidecar has parts", len(side["parts"]) == 7 and all("pivot" in x and x["materials"] for x in side["parts"]), side.get("parts"))
 check("sidecar has attachments", any(a["name"] == "ATT_Mouth" for a in side["attachments"]))
 check("sidecar prefab path under Characters", side["prefab"].endswith("Characters/Chr_Swarmer.prefab") or side["prefab"].endswith("Chr/Chr_Swarmer.prefab"), side["prefab"])
+check("enemy archetype generation ok", run_chr(rootc, FakeAdapter(), ["--assets", "Chr_Brute,Chr_Colossus,Chr_Skitter,Chr_Spitter,Chr_Elder"]) == 0)
 shutil.rmtree(rootc, ignore_errors=True)
+rootw = mkroot()
+check("weapon generation ok", pipe.run_kit("wpn_kit", kit_wpn.BUILDERS, argv=["--project-root", str(rootw)], adapter=FakeAdapter(), gate=False) == 0)
+pw = pipe.Paths(rootw)
+sidew = json.loads(pw.sidecar("Wpn", "Wpn_Pistol").read_text())
+check("weapon sidecar: prefab under Weapons, parts + attachments", sidew["prefab"].endswith("Prefabs/Weapons/Wpn_Pistol.prefab") and len(sidew["parts"]) == 5 and any(a["name"] == "ATT_Muzzle" for a in sidew["attachments"]), sidew["prefab"])
+shutil.rmtree(rootw, ignore_errors=True)
 
 # 4. smoke gate
 code = run(root, ad, ["--assets", "Env_Rock_A"], gate=True)
@@ -189,7 +234,7 @@ root2 = mkroot()
 check("dry run writes nothing", run(root2, None, ["--assets", "Env_Pillar", "--dry-run"]) == 0 and not pipe.Paths(root2).fbx("Env", "Env_Pillar").exists())
 
 shutil.rmtree(root, ignore_errors=True); shutil.rmtree(root2, ignore_errors=True)
-total = len(kit_env.BUILDERS) + len(kit_chr.BUILDERS)
+total = len(kit_env.BUILDERS) + len(kit_chr.BUILDERS) + len(kit_wpn.BUILDERS)
 if failures:
     print("\n%d check(s) FAILED" % len(failures))
     sys.exit(1)

@@ -148,11 +148,13 @@ namespace InfinityForge.Presentation
             if (wp == null) return;
             VisualPreferences p = Prefs;
             ScreenShake.AddWeapon(wp.muzzle.shake);
-            PlayMuzzle(wp.muzzle, e.muzzle, e.direction, p);
+            // V4/V5: the flash comes out of the weapon model's barrel when one is shown; the trail still follows the real projectile.
+            Vector3 flashPosition = e.hasVisualMuzzle ? e.visualMuzzle : e.muzzle;
+            PlayMuzzle(wp.muzzle, flashPosition, e.direction, p, e.flashScale > 0.01f ? e.flashScale : 1f);
             AttachTrail(wp.trail, e, p);
         }
 
-        private void PlayMuzzle(MuzzleStyle m, Vector3 position, Vector3 direction, VisualPreferences p)
+        private void PlayMuzzle(MuzzleStyle m, Vector3 position, Vector3 direction, VisualPreferences p, float flashScale = 1f)
         {
             float inten = p.muzzleFlashIntensity;
             if (inten <= 0.01f) return;
@@ -164,7 +166,7 @@ namespace InfinityForge.Presentation
             if (!(reduced && now - lastFlashTime < 0.16f) && flashBudget.TryBegin(now, m.flashLife))
             {
                 lastFlashTime = now;
-                float size = m.flashSize * Mathf.Lerp(0.55f, 1f, inten) * (reduced ? 0.6f : 1f) * scale;
+                float size = m.flashSize * Mathf.Lerp(0.55f, 1f, inten) * (reduced ? 0.6f : 1f) * scale * flashScale;
                 Color c = WithAlpha(m.flashColor, (reduced ? 0.45f : 0.95f) * inten);
                 flash.Emit(position, Vector3.zero, size, m.flashLife, c, Random.Range(0f, 360f));
             }

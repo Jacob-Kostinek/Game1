@@ -76,3 +76,6 @@ Global Scale 1, Use File Scale on, no cameras/lights/animation/blend shapes, **m
 - Attachment points `ATT_<Name>` (sidecar `attachments`, built as child objects): Muzzle, HandR/L, Back, HeadTop, ShoulderR/L, Chest, HipR/L (Player); Mouth, Back, HeadTop, Core (Swarmer). Equipment attaches to these, not to meshes.
 - Budgets: Player 3,000-6,000 tris (1,140 used, stylistic choice, note only); Swarmer 400-1,200. Up to 10 material roles (`IF_Chr_*`); at most 6 per part.
 - Animation: procedural (`ProceduralCharacterAnimator`), no Animator/skin yet.
+
+## Weapons (V4/V5)
+Category `Wpn` (prefabs in `Prefabs/Weapons`). Origin = centre of the right-hand grip, barrel +Z. Required parts: `Body`, `Magazine`, `DecorFins`, `DecorCrest`, `DecorHalo`. Required attachments: `ATT_Muzzle`, `ATT_GripR`, `ATT_GripL`, `ATT_Eject`, `ATT_Sight`, `ATT_Top`. Rarity-tinted roles: `IF_Wpn_Accent`, `IF_Wpn_Glow` (everything else fixed). Triangle budget 300-1900 including decoration. Weapon prefabs are never static.

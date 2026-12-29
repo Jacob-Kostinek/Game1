@@ -24,6 +24,10 @@ namespace InfinityForge.Loot
         [Tooltip("Material for pickup cubes (use a URP Lit material). Needed for builds: the automatic default material turns pink there. The rarity color is applied on top.")]
         [SerializeField] private Material pickupMaterial;
 
+        [Header("Weapon artwork (V4/V5)")]
+        [Tooltip("When set, pickups show the weapon's real model (rarity-tinted, simplified) instead of the coloured cube. The cube stays as the invisible anchor, so pickup behaviour is unchanged. Empty = old cube look.")]
+        [SerializeField] private WeaponVisualCatalog weaponVisuals;
+
         private IRandomSource random;
         private WeaponGenerator generator;
         private MaterialPropertyBlock colorBlock;
@@ -70,6 +74,21 @@ namespace InfinityForge.Loot
             target.SetPropertyBlock(colorBlock);
         }
 
+        // V4/V5: the real weapon model lies on the ground as the pickup's picture. Visual only; the cube root keeps all pickup logic.
+        private void AttachWeaponModel(GameObject pickup, Renderer cubeRenderer, WeaponInstance weapon, WeaponDefinition definition, RarityTier tier)
+        {
+            if (weaponVisuals == null || !weaponVisuals.TryGetEntry(definition.id, definition.category, out WeaponVisualEntry entry)) return;
+            GameObject model = Instantiate(entry.prefab, pickup.transform);
+            model.name = "WeaponModel";
+            model.transform.localScale = Vector3.one * (entry.lootScale / Mathf.Max(0.01f, pickupSize));
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.Euler(0f, (float)(random.NextDouble() * 360d), 0f) * Quaternion.Euler(0f, 0f, 14f);
+            WeaponVisualRig rig = WeaponVisualRig.Bind(model);
+            rig.ApplyRarity(weapon.Rarity, tier != null ? tier.color : Color.white, weaponVisuals.GetProfile(weapon.Rarity));
+            rig.SetSimplified(true);
+            if (cubeRenderer != null) cubeRenderer.enabled = false;
+        }
+
         private void CreatePickup(WeaponInstance weapon, WeaponDefinition definition, Vector3 position)
         {
             RarityTier tier = catalog.FindTier(weapon.Rarity);
@@ -95,6 +114,7 @@ namespace InfinityForge.Loot
             }
 
             pickup.AddComponent<LootPickup>().Initialize(weapon, label, pickupRadius, pickupLifetimeSeconds);
+            AttachWeaponModel(pickup, pickupRenderer, weapon, definition, tier);
 
             // Presentation (V2.6): rarity effects on the ground and a drop burst. Colour = the existing rarity tier colour.
             Color rarityColor = tier != null ? tier.color : Color.white;

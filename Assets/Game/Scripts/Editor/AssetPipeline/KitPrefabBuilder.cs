@@ -80,7 +80,7 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 visual.transform.localPosition = Vector3.zero;
                 visual.transform.localRotation = Quaternion.identity;
                 visual.transform.localScale = Vector3.one;
-                bool isCharacter = side.tags != null && System.Array.IndexOf(side.tags, "character") >= 0;   // characters move: never static
+                bool isCharacter = side.tags != null && (System.Array.IndexOf(side.tags, "character") >= 0 || System.Array.IndexOf(side.tags, "weapon") >= 0);   // characters and held weapons move: never static
                 GameObjectUtility.SetStaticEditorFlags(visual, isCharacter ? 0 : StaticEditorFlags.BatchingStatic);
 
                 foreach (MeshRenderer mr in visual.GetComponentsInChildren<MeshRenderer>())

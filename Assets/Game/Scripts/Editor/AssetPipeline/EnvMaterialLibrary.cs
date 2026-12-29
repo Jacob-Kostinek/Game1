@@ -30,6 +30,14 @@ namespace InfinityForge.EditorTools.AssetPipeline
             { "IF_Chr_SwarmerDark",  new Color(0.30f, 0.13f, 0.10f) },
             { "IF_Chr_SwarmerBone",  new Color(0.85f, 0.78f, 0.60f) },
             { "IF_Chr_SwarmerEye",   new Color(1.00f, 0.55f, 0.10f) },
+            { "IF_Chr_SwarmerMoss",  new Color(0.32f, 0.46f, 0.24f) },
+            { "IF_Chr_SwarmerGlow",  new Color(0.70f, 1.00f, 0.35f) },
+            // weapons (V4/V5). Accent and Glow are replaced per rarity at runtime (RarityMaterials); these are the Common-ish defaults.
+            { "IF_Wpn_Body",         new Color(0.40f, 0.43f, 0.48f) },
+            { "IF_Wpn_Dark",         new Color(0.16f, 0.17f, 0.20f) },
+            { "IF_Wpn_Grip",         new Color(0.45f, 0.30f, 0.18f) },
+            { "IF_Wpn_Accent",       new Color(0.62f, 0.64f, 0.68f) },
+            { "IF_Wpn_Glow",         new Color(0.60f, 0.90f, 1.00f) },
         };
 
         // Emissive roles (HDR colour). Everything else has no emission.
@@ -37,6 +45,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
         {
             { "IF_Chr_Visor",      new Color(0.4f, 1.2f, 1.6f) },
             { "IF_Chr_SwarmerEye", new Color(2.0f, 0.9f, 0.1f) },
+            { "IF_Chr_SwarmerGlow", new Color(0.9f, 1.6f, 0.3f) },
+            { "IF_Wpn_Glow",       new Color(0.8f, 1.4f, 1.8f) },
         };
 
         public static string PathFor(string name) { return PipelinePaths.MaterialFolder + "/" + name + ".mat"; }

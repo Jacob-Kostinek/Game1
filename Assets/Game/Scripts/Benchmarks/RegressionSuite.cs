@@ -26,6 +26,7 @@ namespace InfinityForge.Benchmarks
             all &= Add(sb, "Presentation", InfinityForge.Presentation.PresentationSelfTest.Run(out string l), l);
             all &= Add(sb, "Benchmark tools", BenchmarkSelfTest.Run(out string m), m);
             all &= Add(sb, "UI (V3)", InfinityForge.UI.UiSelfTest.Run(out string n), n);
+            all &= Add(sb, "Weapon visuals (V4/V5)", InfinityForge.Weapons.WeaponVisualsSelfTest.Run(out string o), o);
             sb.Insert(0, all ? "REGRESSION: all self-tests passed\n" : "REGRESSION: FAILURES\n");
             report = sb.ToString();
             allPassed = all;

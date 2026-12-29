@@ -17,20 +17,73 @@ namespace InfinityForge.EditorTools.AssetPipeline
             {
                 case "Chr_Player":
                     Build(root, visual, body: "Torso", head: "Head", tail: null,
-                        bobbing: new[] { "Torso", "Head", "ArmR", "ArmL", "WeaponPlaceholder" },
+                        bobbing: new[] { "Torso", "Head", "ArmUpperR", "ArmUpperL" },
                         limbs: new[] { L("LegR", 0f, 38f), L("LegL", 180f, 38f) },
                         stride: 1.9f, refSpeed: 6f, bob: 0.035f, lean: 5f, jitter: 0f);
+                    BuildPlayerArms(root, visual);
                     break;
                 case "Chr_Swarmer":
+                case "Chr_Skitter":
+                case "Chr_Brute":
+                case "Chr_Spitter":
+                case "Chr_Elder":
+                case "Chr_Colossus":
+                {
+                    // same creature rig for every archetype; speed/stride scale with the model so heavy things stomp and small things scurry
+                    float k = side.name == "Chr_Skitter" ? 0.62f : side.name == "Chr_Brute" ? 1.35f : side.name == "Chr_Spitter" ? 0.95f : side.name == "Chr_Elder" ? 1.25f : side.name == "Chr_Colossus" ? 2.2f : 1f;
+                    float swing = side.name == "Chr_Skitter" ? 42f : side.name == "Chr_Brute" || side.name == "Chr_Colossus" ? 24f : 32f;
                     Build(root, visual, body: "Body", head: "Head", tail: "Tail",
                         bobbing: new[] { "Body", "Head", "Tail" },
-                        limbs: new[] { L("LegFR", 0f, 32f), L("LegBL", 0f, 32f), L("LegFL", 180f, 32f), L("LegBR", 180f, 32f) },
-                        stride: 1.3f, refSpeed: 3f, bob: 0.05f, lean: 8f, jitter: 0.06f);
+                        limbs: new[] { L("LegFR", 0f, swing), L("LegBL", 0f, swing), L("LegFL", 180f, swing), L("LegBR", 180f, swing) },
+                        stride: 1.3f * k, refSpeed: 3f, bob: 0.05f * k, lean: side.name == "Chr_Colossus" ? 4f : 8f, jitter: side.name == "Chr_Swarmer" ? 0.06f : 0.03f);
                     break;
+                }
                 default:
                     Debug.LogWarning("[AssetPipeline] No rig layout defined for " + side.name + " (tag 'procedural-animation'); add one in CharacterRigBuilder.");
                     break;
             }
+        }
+
+        private static readonly string[][] AttachmentParents =
+        {
+            new[] { "ATT_WeaponMount", "Torso" }, new[] { "ATT_WeaponBack", "Torso" }, new[] { "ATT_HolsterR", "Torso" }, new[] { "ATT_HolsterL", "Torso" },
+            new[] { "ATT_Back", "Torso" }, new[] { "ATT_Chest", "Torso" }, new[] { "ATT_ShoulderR", "Torso" }, new[] { "ATT_ShoulderL", "Torso" },
+            new[] { "ATT_HipR", "Torso" }, new[] { "ATT_HipL", "Torso" }, new[] { "ATT_HeadTop", "Head" }, new[] { "ATT_Visor", "Head" },
+            new[] { "ATT_PalmR", "ArmLowerR" }, new[] { "ATT_PalmL", "ArmLowerL" },
+        };
+
+        /// <summary>Player arms (V4/V5): moves the equipment attachment empties under the part they belong to (so they bob, lean and animate with it,
+        /// keeping their world position), and wires the two-bone arm IK. ATT_Muzzle stays on the root: it documents the authoritative projectile origin.</summary>
+        private static void BuildPlayerArms(GameObject root, GameObject visual)
+        {
+            Transform vt = visual.transform;
+            foreach (string[] pair in AttachmentParents)
+            {
+                Transform att = Find(root.transform, pair[0]);
+                Transform parent = Find(vt, pair[1]);
+                if (att != null && parent != null) att.SetParent(parent, true);
+                else Debug.LogWarning("[AssetPipeline] rig: attachment '" + pair[0] + "' or part '" + pair[1] + "' not found in " + root.name);
+            }
+
+            var ik = root.GetComponent<InfinityForge.Characters.CharacterArmIK>();
+            if (ik == null) ik = root.AddComponent<InfinityForge.Characters.CharacterArmIK>();
+            var so = new SerializedObject(ik);
+            SetArm(so, "right", Find(vt, "ArmUpperR"), Find(vt, "ArmLowerR"), Find(root.transform, "ATT_PalmR"), new Vector3(0.35f, -1f, -0.25f));
+            SetArm(so, "left", Find(vt, "ArmUpperL"), Find(vt, "ArmLowerL"), Find(root.transform, "ATT_PalmL"), new Vector3(-0.35f, -1f, -0.25f));
+            so.FindProperty("weaponMount").objectReferenceValue = Find(root.transform, "ATT_WeaponMount");
+            so.FindProperty("referencePart").objectReferenceValue = Find(vt, "Torso");
+            Transform torso = Find(vt, "Torso");
+            so.FindProperty("visibilityRenderer").objectReferenceValue = torso != null ? torso.GetComponent<Renderer>() : null;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetArm(SerializedObject so, string field, Transform upper, Transform lower, Transform palm, Vector3 pole)
+        {
+            SerializedProperty a = so.FindProperty(field);
+            a.FindPropertyRelative("upper").objectReferenceValue = upper;
+            a.FindPropertyRelative("lower").objectReferenceValue = lower;
+            a.FindPropertyRelative("palm").objectReferenceValue = palm;
+            a.FindPropertyRelative("pole").vector3Value = pole;
         }
 
         private struct LimbDef { public string name; public float phase, swing; }

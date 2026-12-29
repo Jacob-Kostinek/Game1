@@ -259,3 +259,6 @@ Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs
 - `Scripts/UI/Notifications/`: `NotificationQueue` (pure rules: merge, priority, max visible), `UiOverlay` (runtime host: toasts + modal dialog; subscribes to `CharacterLevel.LevelUp`, `PresentationEvents.LootCollected/InventoryFull`, `GameSaveController.StateChanged`; pages call `UiOverlay.Notify/Confirm`).
 - Navigation: `NavigationConfig.EffectivePages` is the sidebar list; `NavigationView` draws icons by page id; `TooltipController.Current` is the shared tooltip service.
 - Pages never contain gameplay rules; they call existing services and show results.
+
+## V4/V5 weapon and character visuals (2026-12-29)
+Data: `WeaponVisualCatalog` (entries per weapon id + 7 rarity profiles). Runtime: `PlayerWeaponVisuals` (Player) -> `WeaponVisualRig` (per model) -> `RarityMaterials` (shared per-rarity materials); `CharacterArmIK` + `ProceduralCharacterAnimator` on the Chr_Player prefab; `CorpseEffects` for enemy death copies; `WeaponPreviewService` for UI art. All one-way: they read equipment / presentation events and never write gameplay. See Docs/V4_V5_VISUALS.md.

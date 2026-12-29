@@ -30,7 +30,14 @@ namespace InfinityForge.EditorTools.AssetPipeline
             if (!SceneReady()) return;
             GameObject player = GameObject.Find("Player");
             if (player == null) { Debug.LogError("[V2.3] 'Player' object not found in Arena."); return; }
-            if (player.transform.Find(PlayerVisualName) != null) { Debug.Log("[V2.3] The production Player model is already on the Player."); return; }
+            Transform existing = player.transform.Find(PlayerVisualName);
+            if (existing != null && existing.GetComponentInChildren<InfinityForge.Characters.CharacterArmIK>(true) != null)
+            {
+                Debug.Log("[V4/V5] The production Player model (with posable arms) is already on the Player.");
+                AdoptWeaponSystem(player);
+                return;
+            }
+            if (existing != null) { Undo.DestroyObjectImmediate(existing.gameObject); Debug.Log("[V4/V5] Replacing the old V2.3 Player model with the V4/V5 model."); }
 
             var cc = player.GetComponent<CharacterController>();
             float feet = cc != null ? cc.center.y - cc.height * 0.5f : -1f;      // model origin = feet
@@ -43,8 +50,37 @@ namespace InfinityForge.EditorTools.AssetPipeline
 
             var mr = player.GetComponent<MeshRenderer>();
             if (mr != null) { Undo.RecordObject(mr, "Hide placeholder"); mr.enabled = false; }
+            AdoptWeaponSystem(player);
             Save();
             Debug.Log("[V2.3] Production Player model added (feet offset " + feet.ToString("0.00") + "); placeholder capsule renderer switched off; Arena saved. CharacterController and all gameplay components unchanged.");
+        }
+
+        /// <summary>V4/V5: hides the old placeholder weapon block (child "Cube" of the Player: renderer only, reversible), adds PlayerWeaponVisuals and
+        /// points it at the Weapon Visual Catalog. Nothing in gameplay is touched.</summary>
+        public static void AdoptWeaponSystem(GameObject player)
+        {
+            Transform cube = player.transform.Find("Cube");
+            if (cube != null)
+            {
+                var r = cube.GetComponent<MeshRenderer>();
+                if (r != null && r.enabled) { Undo.RecordObject(r, "Hide placeholder weapon block"); r.enabled = false; }
+            }
+            var catalog = WeaponVisualSetup.CreateOrRepairData();
+            var pv = player.GetComponent<InfinityForge.Weapons.PlayerWeaponVisuals>();
+            if (pv == null) pv = Undo.AddComponent<InfinityForge.Weapons.PlayerWeaponVisuals>(player);
+            var so = new SerializedObject(pv);
+            so.FindProperty("catalog").objectReferenceValue = catalog;
+            so.FindProperty("arms").objectReferenceValue = player.GetComponentInChildren<InfinityForge.Characters.CharacterArmIK>(true);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(pv);
+            var loot = Object.FindAnyObjectByType<InfinityForge.Loot.LootSpawner>();
+            if (loot != null)
+            {
+                var lso = new SerializedObject(loot);
+                var prop = lso.FindProperty("weaponVisuals");
+                if (prop != null) { prop.objectReferenceValue = catalog; lso.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(loot); }
+            }
+            Debug.Log("[V4/V5] Player weapon visuals set up: placeholder weapon block hidden, PlayerWeaponVisuals added, catalog " + (catalog != null ? AssetDatabase.GetAssetPath(catalog) : "MISSING"));
         }
 
         [MenuItem(Menu + "Revert Player to the placeholder capsule (V2.3)")]
@@ -57,6 +93,10 @@ namespace InfinityForge.EditorTools.AssetPipeline
             if (v != null) Undo.DestroyObjectImmediate(v.gameObject);
             var mr = player.GetComponent<MeshRenderer>();
             if (mr != null) { Undo.RecordObject(mr, "Show placeholder"); mr.enabled = true; }
+            Transform cube = player.transform.Find("Cube");
+            if (cube != null) { var cr = cube.GetComponent<MeshRenderer>(); if (cr != null) { Undo.RecordObject(cr, "Show placeholder weapon block"); cr.enabled = true; } }
+            var pv = player.GetComponent<InfinityForge.Weapons.PlayerWeaponVisuals>();
+            if (pv != null) Undo.DestroyObjectImmediate(pv);
             Save();
             Debug.Log("[V2.3] Player reverted to the placeholder capsule. Arena saved.");
         }

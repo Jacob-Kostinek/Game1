@@ -15,6 +15,12 @@ namespace InfinityForge.Presentation
         public string weaponId;
         /// <summary>The projectile object (a trail follows it). May be null.</summary>
         public Transform projectile;
+        /// <summary>V4/V5: where the weapon MODEL's barrel is (visual muzzle). Valid only when hasVisualMuzzle. Presentation only: the
+        /// authoritative projectile origin stays in <see cref="muzzle"/> and is never changed by this.</summary>
+        public Vector3 visualMuzzle;
+        public bool hasVisualMuzzle;
+        /// <summary>Per-weapon-model multiplier for the muzzle flash size (1 = unchanged).</summary>
+        public float flashScale;
     }
 
     public struct ImpactEvent

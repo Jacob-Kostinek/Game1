@@ -97,7 +97,13 @@ namespace InfinityForge.UI
             element.RemoveFromClassList("delta--worse");
             element.RemoveFromClassList("delta--same");
             element.AddToClassList(StyleClass(kind));
+            // Inline colour as well as the class, so no other stylesheet rule can turn a better/worse change back to plain white.
+            element.style.color = kind == DeltaKind.Better ? BetterColor : (kind == DeltaKind.Worse ? WorseColor : SameColor);
         }
+
+        public static Color BetterColor => new Color32(74, 222, 128, 255);   // green
+        public static Color WorseColor => new Color32(255, 99, 99, 255);     // red
+        public static Color SameColor => new Color32(169, 182, 202, 255);    // grey
     }
 
     /// <summary>Colour helpers shared by the pages.</summary>

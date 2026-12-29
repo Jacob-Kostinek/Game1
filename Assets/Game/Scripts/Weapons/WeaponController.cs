@@ -31,6 +31,7 @@ namespace InfinityForge.Weapons
         private PlayerCharacterUpgrades characterUpgrades;
         private PlayerEquipment equipment;
         private bool warnedMissingPrefab;
+        private PlayerWeaponVisuals visuals;
 
         private void Awake()
         {
@@ -107,7 +108,10 @@ namespace InfinityForge.Weapons
             // Presentation (V2.6): label the bullet with its weapon and announce the shot. No gameplay value is read or changed.
             WeaponDefinition definition = equipment.Definition;
             bullet.SetPresentation(definition.category, definition.id);
-            PresentationEvents.RaiseShot(new ShotEvent { muzzle = position, direction = direction, category = definition.category, weaponId = definition.id, projectile = bullet.transform });
+            var shot = new ShotEvent { muzzle = position, direction = direction, category = definition.category, weaponId = definition.id, projectile = bullet.transform, flashScale = 1f };
+            if (visuals == null) visuals = GetComponent<PlayerWeaponVisuals>();   // V4/V5 (optional): the flash comes from the weapon model's barrel; bullets still start at `position`
+            if (visuals != null && visuals.TryGetVisualMuzzle(out Vector3 visualMuzzle)) { shot.visualMuzzle = visualMuzzle; shot.hasVisualMuzzle = true; shot.flashScale = visuals.FlashScale; }
+            PresentationEvents.RaiseShot(shot);
         }
 
         /// <summary>Where and in which direction a shot fired right now would go: <paramref name="origin"/> = the sweep origin

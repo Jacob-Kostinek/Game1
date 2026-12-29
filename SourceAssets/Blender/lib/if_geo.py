@@ -29,6 +29,15 @@ S_HIDE = "IF_Chr_SwarmerHide"
 S_DARK = "IF_Chr_SwarmerDark"
 S_BONE = "IF_Chr_SwarmerBone"
 S_EYE = "IF_Chr_SwarmerEye"
+# weapons (V4/V5). W_ACCENT and W_GLOW are the two rarity-tinted roles (Unity swaps them per rarity); everything else is fixed.
+W_BODY = "IF_Wpn_Body"
+W_DARK = "IF_Wpn_Dark"
+W_GRIP = "IF_Wpn_Grip"
+W_ACCENT = "IF_Wpn_Accent"
+W_GLOW = "IF_Wpn_Glow"
+# extra creature roles (V4/V5): Grasslands plant/stone accents for the larger archetypes
+S_MOSS = "IF_Chr_SwarmerMoss"
+S_GLOW = "IF_Chr_SwarmerGlow"
 
 # Preview colours used only for the editable .blend (viewport). Unity uses its own material library.
 ROLE_COLORS = {
@@ -37,6 +46,8 @@ ROLE_COLORS = {
     C_SUIT: (0.20, 0.24, 0.30), C_ARMOR: (0.23, 0.51, 0.96), C_TRIM: (0.86, 0.58, 0.22), C_VISOR: (0.30, 0.85, 1.0),
     C_METAL: (0.45, 0.47, 0.52), S_HIDE: (0.60, 0.24, 0.17), S_DARK: (0.30, 0.13, 0.10), S_BONE: (0.85, 0.78, 0.60),
     S_EYE: (1.0, 0.55, 0.10),
+    W_BODY: (0.40, 0.43, 0.48), W_DARK: (0.16, 0.17, 0.20), W_GRIP: (0.45, 0.30, 0.18), W_ACCENT: (0.75, 0.75, 0.75), W_GLOW: (0.60, 0.90, 1.0),
+    S_MOSS: (0.32, 0.46, 0.24), S_GLOW: (0.70, 1.00, 0.35),
 }
 
 
@@ -263,6 +274,28 @@ def spike(m, base, tip, width, role, depth=None):
     for i in range(4):
         m.add_face((ring[i], ring[(i + 1) % 4], t), r, ref)
     m.add_face(tuple(ring), r, ref)
+    return m
+
+
+def scaled(m, kx, ky=None, kz=None):
+    """Returns a copy of `m` scaled about the origin (positive factors keep the winding)."""
+    ky = kx if ky is None else ky
+    kz = kx if kz is None else kz
+    out = MeshData(m.roles)
+    out.verts = [(x * kx, y * ky, z * kz) for x, y, z in m.verts]
+    out.faces = list(m.faces)
+    out.mat = list(m.mat)
+    return out
+
+
+def ring(m, center, radius, thickness, role, sides=8):
+    """Thin flat ring in the XY plane at z = center[2], made of `sides` bars (sides * 12 triangles)."""
+    import math as _m
+    cx, cy, cz = center
+    pts = [(cx + radius * _m.cos(2 * _m.pi * i / sides), cy + radius * _m.sin(2 * _m.pi * i / sides)) for i in range(sides)]
+    for i in range(sides):
+        a, b = pts[i], pts[(i + 1) % sides]
+        limb(m, (a[0], a[1], cz), (b[0], b[1], cz), thickness, thickness, role)
     return m
 
 

@@ -1,6 +1,8 @@
 using System;
+using InfinityForge.Combat;
 using InfinityForge.Core;
 using InfinityForge.Enemies;
+using InfinityForge.Player;
 using UnityEngine;
 
 namespace InfinityForge.Characters
@@ -51,6 +53,19 @@ namespace InfinityForge.Characters
         [SerializeField] private float lungeMetres = 0.25f;
         [SerializeField] private float lungePitchDegrees = 12f;
 
+        [Header("Hit reaction (V4/V5, visual only)")]
+        [SerializeField] private float hitSeconds = 0.2f;
+        [SerializeField] private float hitKickMetres = 0.07f;
+        [SerializeField] private float hitPitchDegrees = 9f;
+
+        [Header("Death / respawn (V4/V5, player: visual only)")]
+        [Tooltip("Degrees the whole model tips backwards when the player is down (about the feet).")]
+        [SerializeField] private float fallDegrees = 84f;
+        [SerializeField] private float fallSeconds = 0.45f;
+        [SerializeField] private float getUpSeconds = 0.5f;
+        [Tooltip("Enemies: spawn a short-lived falling copy of the model when they die (the real object is destroyed by gameplay at once).")]
+        [SerializeField] private bool spawnCorpse = true;
+
         [Header("Variation (visual only)")]
         [Tooltip("Random size variation so groups do not look cloned (+/- fraction). 0 = none.")]
         [Range(0f, 0.2f)] [SerializeField] private float scaleJitter = 0f;
@@ -63,6 +78,12 @@ namespace InfinityForge.Characters
         [NonSerialized] private float idleClock;
         [NonSerialized] private bool ready;
         [NonSerialized] private EnemyController enemy;
+        [NonSerialized] private PlayerDeathHandler deathHandler;
+        [NonSerialized] private Health hooked;
+        [NonSerialized] private float moveForward, moveSide, moveForwardTarget, moveSideTarget, hitT = 1f, deadT;
+        [NonSerialized] private Quaternion rootRest;
+        [NonSerialized] private Vector3 rootRestPos;
+        [NonSerialized] private Transform modelRoot;
 
         private void Awake()
         {
@@ -81,6 +102,9 @@ namespace InfinityForge.Characters
             if (body != null) bodyRest = body.localRotation;
             if (head != null) headRest = head.localRotation;
             if (tail != null) tailRest = tail.localRotation;
+            rootRest = transform.localRotation;
+            rootRestPos = transform.localPosition;
+            modelRoot = transform.Find("Model");
             if (limbs != null) foreach (Limb l in limbs) if (l != null && l.joint != null) l.rest = l.joint.localRotation;
             lastPos = transform.position;
             ready = true;
@@ -90,13 +114,38 @@ namespace InfinityForge.Characters
         {
             enemy = GetComponentInParent<EnemyController>();
             if (enemy != null) enemy.Attacked += TriggerAttack;
+            deathHandler = GetComponentInParent<PlayerDeathHandler>();
             lastPos = transform.position;
+        }
+
+        private void Start()
+        {
+            // subscribed in Start (not OnEnable): EnemyController.Awake replaces the Health object via Damageable.Initialize
+            Damageable d = GetComponentInParent<Damageable>();
+            if (d != null)
+            {
+                hooked = d.Health;
+                hooked.Damaged += OnDamaged;
+                hooked.Died += OnDied;
+            }
         }
 
         private void OnDisable()
         {
             if (enemy != null) enemy.Attacked -= TriggerAttack;
             enemy = null;
+        }
+
+        private void OnDestroy()
+        {
+            if (hooked != null) { hooked.Damaged -= OnDamaged; hooked.Died -= OnDied; hooked = null; }
+        }
+
+        private void OnDamaged(double amount) { hitT = 0f; }
+
+        private void OnDied()
+        {
+            if (enemy != null && spawnCorpse && modelRoot != null) CorpseEffects.Spawn(modelRoot);
         }
 
         /// <summary>Starts the short attack lunge (called automatically for enemies).</summary>
@@ -115,6 +164,9 @@ namespace InfinityForge.Characters
                 Vector3 p = transform.position;
                 Vector3 d = p - lastPos; d.y = 0f;
                 measuredSpeed = d.magnitude / measureTimer;
+                Vector3 local = transform.InverseTransformDirection(d);      // move direction relative to where the character faces (player: aim direction)
+                float inv = 1f / measureTimer;
+                moveForwardTarget = local.z * inv; moveSideTarget = local.x * inv;
                 lastPos = p; measureTimer = 0f;
             }
 
@@ -122,24 +174,34 @@ namespace InfinityForge.Characters
 
             float targetWalk = Mathf.Clamp01(measuredSpeed / Mathf.Max(0.1f, referenceSpeed));
             walk = Mathf.Lerp(walk, targetWalk, 1f - Mathf.Exp(-dt * 10f));
-            phase += measuredSpeed / Mathf.Max(0.2f, strideLength) * Mathf.PI * 2f * dt;
+            float follow = 1f - Mathf.Exp(-dt * 12f);
+            moveForward = Mathf.Lerp(moveForward, moveForwardTarget, follow);
+            moveSide = Mathf.Lerp(moveSide, moveSideTarget, follow);
+            float fwdN = Mathf.Clamp(moveForward / Mathf.Max(0.1f, referenceSpeed), -1f, 1f);
+            float sideN = Mathf.Clamp(moveSide / Mathf.Max(0.1f, referenceSpeed), -1f, 1f);
+            // legs: swing direction follows the signed forward speed (backpedalling reverses the cycle); pure strafing still cycles forward
+            float cycleSign = Mathf.Abs(moveForward) >= Mathf.Abs(moveSide) * 0.6f ? (moveForward >= 0f ? 1f : -1f) : 1f;
+            phase += cycleSign * measuredSpeed / Mathf.Max(0.2f, strideLength) * Mathf.PI * 2f * dt;
             idleClock += dt;
+            if (hitT < 1f) hitT = Mathf.Min(1f, hitT + dt / Mathf.Max(0.05f, hitSeconds));
+            UpdateLife(dt);
             if (attackT < 1f) attackT = Mathf.Min(1f, attackT + dt / Mathf.Max(0.05f, attackSeconds));
 
             float bob = (1f - Mathf.Cos(phase * 2f)) * 0.5f * bobHeight * walk;
             float breath = Mathf.Sin(idleClock * breathHz * Mathf.PI * 2f) * breathHeight * (1f - walk);
             float lunge = Mathf.Sin(attackT * Mathf.PI);
-            Vector3 offset = new Vector3(0f, bob + breath, lunge * lungeMetres);
+            float flinch = Mathf.Sin(hitT * Mathf.PI);
+            Vector3 offset = new Vector3(0f, bob + breath, lunge * lungeMetres - flinch * hitKickMetres);
 
             if (bobbing != null)
                 for (int i = 0; i < bobbing.Length; i++)
                     if (bobbing[i] != null) bobbing[i].localPosition = bobRestPos[i] + offset;
             if (body != null)
             {
-                body.localRotation = bodyRest * Quaternion.Euler(walk * leanDegrees + lunge * lungePitchDegrees, 0f, 0f);
+                body.localRotation = bodyRest * Quaternion.Euler(fwdN * leanDegrees + lunge * lungePitchDegrees - flinch * hitPitchDegrees, 0f, -sideN * leanDegrees * 0.7f);
             }
             if (head != null)
-                head.localRotation = headRest * Quaternion.Euler(-walk * leanDegrees * 0.5f + lunge * lungePitchDegrees * 0.8f,
+                head.localRotation = headRest * Quaternion.Euler(-fwdN * leanDegrees * 0.5f + lunge * lungePitchDegrees * 0.8f + flinch * hitPitchDegrees * 0.6f,
                                                                  Mathf.Sin(idleClock * 0.7f) * headSwayDegrees * (1f - walk), 0f);
             if (tail != null)
                 tail.localRotation = tailRest * Quaternion.Euler(0f, Mathf.Sin(phase) * 14f * (0.35f + walk) + Mathf.Sin(idleClock * 1.1f) * 6f, 0f);
@@ -152,5 +214,25 @@ namespace InfinityForge.Characters
                     l.joint.localRotation = l.rest * Quaternion.AngleAxis(angle, l.axis);
                 }
         }
+
+        /// <summary>Player down / getting up: tips the whole model about the feet while PlayerDeathHandler reports a respawn countdown.</summary>
+        private void UpdateLife(float dt)
+        {
+            if (deathHandler == null) return;
+            bool down = deathHandler.IsRespawning;
+            float rate = down ? 1f / Mathf.Max(0.05f, fallSeconds) : -1f / Mathf.Max(0.05f, getUpSeconds);
+            float before = deadT;
+            deadT = Mathf.Clamp01(deadT + rate * dt);
+            if (deadT <= 0f && before <= 0f) return;
+            float ease = deadT * deadT * (3f - 2f * deadT);
+            transform.localRotation = rootRest * Quaternion.Euler(-fallDegrees * ease, 0f, 0f);
+            transform.localPosition = rootRestPos + new Vector3(0f, 0.08f * ease, 0f);
+        }
+
+        /// <summary>Starts a hit flinch (called automatically when the owner is damaged).</summary>
+        public void TriggerHit() { hitT = 0f; }
+
+        /// <summary>True while the player model is tipped over (death + getting up).</summary>
+        public bool IsDown => deadT > 0.01f;
     }
 }

@@ -801,7 +801,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 965208078}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -876,6 +876,7 @@ GameObject:
   - component: {fileID: 998674297}
   - component: {fileID: 998674298}
   - component: {fileID: 998674299}
+  - component: {fileID: 998674300}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1166,6 +1167,21 @@ MonoBehaviour:
   opacity: 0.5
   size: 2.4
   ringMaterial: {fileID: 2100000, guid: c7d67da0d6f9de64ea231329eab51651, type: 2}
+--- !u!114 &998674300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998674276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ab3d80ed77efea4dab44e86141c8af0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Weapons.PlayerWeaponVisuals
+  catalog: {fileID: 11400000, guid: dacb1511e5593ea4fb21645813230a3f, type: 2}
+  arms: {fileID: 1662147930}
+  drawSeconds: 0.22
 --- !u!1 &1131298177
 GameObject:
   m_ObjectHideFlags: 0
@@ -1200,6 +1216,7 @@ MonoBehaviour:
   pickupLifetimeSeconds: 600
   pickupSize: 0.45
   pickupMaterial: {fileID: 2100000, guid: 9e4c2dfa7976d6d46b2d32ca8ba2885b, type: 2}
+  weaponVisuals: {fileID: 11400000, guid: dacb1511e5593ea4fb21645813230a3f, type: 2}
 --- !u!4 &1131298179
 Transform:
   m_ObjectHideFlags: 0
@@ -1608,6 +1625,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1888340628778150076, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
   m_PrefabInstance: {fileID: 1662147928}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1662147930 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8015087869445967522, guid: 3f5279f3b2811d842881e01669c5b023, type: 3}
+  m_PrefabInstance: {fileID: 1662147928}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd8d5b2c4fc115740beb9cc6f88f42e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.Characters.CharacterArmIK
 --- !u!1 &2003287121
 GameObject:
   m_ObjectHideFlags: 0

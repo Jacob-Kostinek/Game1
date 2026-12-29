@@ -64,6 +64,9 @@ namespace InfinityForge.UI
             });
         }
 
+        /// <summary>V4/V5: lets the picture show each robot's real weapon model (no catalogs = the old gun block).</summary>
+        public void SetWeaponVisuals(WeaponVisualCatalog visuals, WeaponCatalog weapons) { scene.WeaponVisuals = visuals; scene.WeaponCatalog = weapons; }
+
         public void SetNarrow(bool narrow) => body.EnableInClassList("range-view__body--narrow", narrow);
 
         /// <summary>Starts or stops drawing. While not shown, no camera renders, nothing ticks and the picture is freed.</summary>

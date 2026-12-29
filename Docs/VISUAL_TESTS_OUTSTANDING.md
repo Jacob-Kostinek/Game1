@@ -97,3 +97,6 @@ Damage number timing after the fix (see V2_7_TESTS.md B); compile of the benchma
 
 ## V3 (2026-12-29) - all UNVERIFIED until the director reports
 Compile; Barlow fonts applied through USS; icons drawn correctly; every page at 1280x720 / 1920x1080 / 2560x1440 / 16:10 / 21:9; sidebar expanded/collapsed; notifications and dialog; inventory search/filters/virtualized list with a full inventory; tooltips at screen edges; combat-input blocking over pages; save/reload dialog flow. Full list: Docs/V3_TESTS.md. V3 performance is unmeasured; the V2.7 benchmark numbers are still outstanding.
+
+## V4+V5 (2026-12-29) - all UNVERIFIED until the director reports
+Blender generation of the weapon, player and archetype assets; prefab build + validation; compile of all new C#; held weapon correctness (type, rarity, switching, save load); arm IK looks right for pistol / SMG / rifle; strafe-aware legs; recoil and flash from the barrel; hit detection still identical to V2.5; rarity ladder readability; inventory thumbnails and rotatable preview; range robots' weapons; loot models; enemy hit/death presentation; archetype silhouettes; performance (the V2.7 benchmark numbers are still outstanding). Full list: Docs/V4_V5_TESTS.md.

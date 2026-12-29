@@ -61,6 +61,13 @@ namespace InfinityForge.UI
         private readonly List<WeaponCategory> typeChoices = new List<WeaponCategory>();
         private Label detailsEmpty;
         private VisualElement details;
+        // V4/V5 weapon artwork: cached thumbnails (rows, equipped card) + one rotatable large preview
+        private VisualElement equippedThumb, detailPreview;
+        private WeaponPreviewService previews;
+        private string previewWeaponId;
+        private float previewYaw = DefaultPreviewYaw;
+        private bool previewDragging;
+        private const float DefaultPreviewYaw = -28f;
         private Label detailName, detailSubtitle, qualityValue, sellValue, sellHint;
         private Label dpsBannerValue, dpsBannerSub, dpsBannerTraining;
         private VisualElement pageRoot;
@@ -154,6 +161,9 @@ namespace InfinityForge.UI
             equippedDps = root.Q<Label>("equipped-dps");
             equippedTraining = root.Q<Label>("equipped-training");
             equippedLockButton = root.Q<Button>("equipped-lock-button");
+            equippedThumb = root.Q("equipped-thumb");
+            detailPreview = root.Q("detail-preview");
+            if (detailPreview != null) SetupPreviewDrag();
             sortBar = root.Q("sort-bar");
             list = root.Q<ListView>("weapon-list");
             filterRow = root.Q("filter-row");
@@ -360,10 +370,12 @@ namespace InfinityForge.UI
                 equippedDps.text = "-";
                 equippedTraining.text = "-";
                 equippedLockButton.SetEnabled(false);
+                SetThumb(equippedThumb, null);
                 return;
             }
 
             WeaponInstance weapon = equipment.Weapon;
+            SetThumb(equippedThumb, weapon);
             bool locked = playerInventory.Locks.IsLocked(weapon.Id);
 
             equippedName.text = $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}{(locked ? "  (locked)" : "")}";
@@ -398,6 +410,7 @@ namespace InfinityForge.UI
             public readonly Label Name = new Label { pickingMode = PickingMode.Ignore };
             public readonly Label Sub = new Label { pickingMode = PickingMode.Ignore };
             public readonly Label Quality = new Label { pickingMode = PickingMode.Ignore };
+            public readonly VisualElement Thumb = new VisualElement { pickingMode = PickingMode.Ignore };
             public readonly UiIcon LockIcon = UiIcons.Create("lock", 16f, new Color(0.66f, 0.71f, 0.79f), new Color(0.957f, 0.773f, 0.259f));
 
             public InvRow()
@@ -405,6 +418,8 @@ namespace InfinityForge.UI
                 focusable = false;
                 AddToClassList("weapon-row");
                 AddToClassList("weapon-row--lv");
+                Thumb.AddToClassList("weapon-thumb");
+                Add(Thumb);
                 var info = new VisualElement { pickingMode = PickingMode.Ignore };
                 info.AddToClassList("weapon-row__info");
                 Name.AddToClassList("weapon-row__name");
@@ -445,6 +460,7 @@ namespace InfinityForge.UI
                 row.Name.style.color = color;
                 row.Sub.text = $"{RarityName(weapon.Rarity)} \u00B7 Level {weapon.ItemLevel}";
                 row.Quality.text = UiFormat.Percent(WeaponRollQuality.Overall(weapon));
+                SetThumb(row.Thumb, weapon);
                 row.LockIcon.style.display = playerInventory.Locks.IsLocked(weapon.Id) ? DisplayStyle.Flex : DisplayStyle.None;
                 row.style.borderLeftColor = color;
                 row.EnableInClassList("weapon-row--selected", weapon.Id == selectedId);
@@ -537,6 +553,8 @@ namespace InfinityForge.UI
 
             detailName.text = $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}";
             detailName.style.color = RarityColor(weapon.Rarity);
+            if (previewWeaponId != weapon.Id) { previewWeaponId = weapon.Id; previewYaw = DefaultPreviewYaw; }
+            RenderDetailPreview(weapon);
             detailSubtitle.text = $"Item level {weapon.ItemLevel} \u00B7 {(locked ? "Locked" : "Unlocked")}";
 
             double quality = WeaponRollQuality.Overall(weapon);
@@ -635,6 +653,51 @@ namespace InfinityForge.UI
                    $"Roll quality {UiFormat.Percent(WeaponRollQuality.Overall(weapon))} " +
                    $"(damage {UiFormat.Percent(weapon.DamageRollQuality)}, fire rate {UiFormat.Percent(weapon.FireRateRollQuality)})\n" +
                    $"Sell value {UiFormat.Number(trading.GetSellValue(weapon))}";
+        }
+
+        // ---- V4/V5 weapon artwork ----
+
+        private WeaponPreviewService Previews()
+        {
+            PlayerWeaponVisuals visuals = FindAnyObjectByType<PlayerWeaponVisuals>();
+            return WeaponPreviewService.Get(visuals != null ? visuals.Catalog : null, playerInventory.Catalog);
+        }
+
+        private bool TryDefinition(WeaponInstance weapon, out WeaponDefinition definition)
+        {
+            definition = null;
+            return weapon != null && playerInventory.Catalog != null && playerInventory.Catalog.TryGetDefinition(weapon.DefinitionId, out definition);
+        }
+
+        private void SetThumb(VisualElement target, WeaponInstance weapon)
+        {
+            if (target == null) return;
+            Texture2D tex = null;
+            if (TryDefinition(weapon, out WeaponDefinition definition)) tex = Previews().GetThumbnail(definition, weapon.Rarity);
+            if (tex != null) target.style.backgroundImage = new StyleBackground(tex);
+            else target.style.backgroundImage = StyleKeyword.Null;
+        }
+
+        private void RenderDetailPreview(WeaponInstance weapon)
+        {
+            if (detailPreview == null) return;
+            RenderTexture rt = null;
+            if (TryDefinition(weapon, out WeaponDefinition definition)) rt = Previews().RenderLarge(definition, weapon.Rarity, previewYaw, 8f);
+            detailPreview.style.display = rt != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (rt != null) detailPreview.style.backgroundImage = new StyleBackground(Background.FromRenderTexture(rt));
+        }
+
+        private void SetupPreviewDrag()
+        {
+            detailPreview.RegisterCallback<PointerDownEvent>(e => { previewDragging = true; detailPreview.CapturePointer(e.pointerId); e.StopPropagation(); });
+            detailPreview.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (!previewDragging) return;
+                previewYaw += e.deltaPosition.x * 0.8f;
+                RenderDetailPreview(SelectedWeapon);
+            });
+            detailPreview.RegisterCallback<PointerUpEvent>(e => { previewDragging = false; if (detailPreview.HasPointerCapture(e.pointerId)) detailPreview.ReleasePointer(e.pointerId); });
+            detailPreview.RegisterCallback<PointerCaptureOutEvent>(_ => previewDragging = false);
         }
 
         private string FullName(WeaponInstance weapon) => $"{RarityName(weapon.Rarity)} {DefinitionName(weapon)}";

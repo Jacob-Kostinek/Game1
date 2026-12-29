@@ -31,7 +31,7 @@ class AssetSpec:
     """Everything the pipeline needs to know about one generated asset (authoring space = Unity axes)."""
 
     def __init__(self, name, category, mesh, colliders, params=None, seed=None, nominal=None, tol=0.03,
-                 budget=(100, 300), blocks_movement=True, tags=None, notes="", parts=None, attachments=None):
+                 budget=(100, 300), blocks_movement=True, tags=None, notes="", parts=None, attachments=None, ground_pivot=True):
         """parts: optional list of {'name', 'mesh', 'pivot'}; each becomes its own object whose origin is `pivot` (so Unity can rotate it
         about that joint). All part meshes are authored in the asset's own (Unity-axes) coordinates. When parts are given, `mesh` is
         built as their union (used for budgets, bounds and validation). attachments: optional list of {'name', 'pos'} (ATT_* points,
@@ -40,6 +40,7 @@ class AssetSpec:
         self.category = category
         self.parts = parts or []
         self.attachments = attachments or []
+        self.ground_pivot = ground_pivot            # False for held items (weapons): their origin is a grip point, not the base
         if self.parts:
             mesh = geo.MeshData()
             for p in self.parts:
@@ -219,7 +220,7 @@ def check_spec(spec, mesh_stats):
 
     lo, hi = geo.bounds(spec.mesh, exclude_roles=(geo.MOSS,))
     size, _ = geo.size_center(lo, hi)
-    if lo[1] < -0.001 or lo[1] > 0.05:
+    if spec.ground_pivot and (lo[1] < -0.001 or lo[1] > 0.05):
         warnings.append("pivot: lowest point is at y=%.3f; props should sit on y=0 (pivot = base centre)" % lo[1])
     if spec.nominal:
         for k, axis in enumerate("XYZ"):

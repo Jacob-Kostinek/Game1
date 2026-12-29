@@ -34,7 +34,7 @@
     }
   ],
   "blend": "SourceAssets/Blender/blend/Chr/Chr_Swarmer.blend",
-  "blendSha256": "e976ceb50b6375026baaebe1860b5e15fff704b1d6329f0822697f2eb341fb8b",
+  "blendSha256": "84a01ffb37836ec65c6ececbf0f0ef994ce7b6c827d465dacfbf5d115c26deb7",
   "blenderVersion": "5.3.1",
   "boundsCenter": [
     0.0,
@@ -60,6 +60,7 @@
     "IF_Chr_SwarmerHide",
     "IF_Chr_SwarmerDark",
     "IF_Chr_SwarmerBone",
+    "IF_Chr_SwarmerGlow",
     "IF_Chr_SwarmerEye"
   ],
   "name": "Chr_Swarmer",
@@ -78,7 +79,8 @@
       "materials": [
         "IF_Chr_SwarmerHide",
         "IF_Chr_SwarmerDark",
-        "IF_Chr_SwarmerBone"
+        "IF_Chr_SwarmerBone",
+        "IF_Chr_SwarmerGlow"
       ],
       "name": "Body",
       "pivot": [
@@ -86,7 +88,7 @@
         0.95,
         0.0
       ],
-      "tris": 230
+      "tris": 266
     },
     {
       "materials": [
@@ -190,6 +192,6 @@
     "procedural-animation",
     "faceted-natural"
   ],
-  "tris": 728,
+  "tris": 764,
   "warnings": []
 }

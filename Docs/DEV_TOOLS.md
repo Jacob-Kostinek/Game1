@@ -38,3 +38,6 @@ In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, 
 
 ## UI test tools (V3, `UNITY_EDITOR || DEBUG`)
 **Ctrl+F1** opens a panel: sample / burst notifications, confirmation dialog, fill inventory (to capacity or +25), money +1e6 / +1e12 / +1e18. The first inventory or money change switches saving OFF for the Play session. `UiSelfTest` runs with Ctrl+F8 (`PASS UI (V3)`). Compiled out of release builds.
+
+## Visuals showcase (V4/V5, `UNITY_EDITOR || DEBUG`)
+**Ctrl+F2** opens the character / enemy / weapon visuals panel: any weapon type in any rarity in the player's hands (visual only), rarity auto-cycle, recoil kick, kill-player (down pose), enemy archetype dummies (Editor only), lighting presets, preview cache clear, render counters. `WeaponVisualsSelfTest` runs with Ctrl+F8 (`PASS Weapon visuals (V4/V5)`). Editor menus: Tools > Infinity Forge > Characters and Weapons (create/repair weapon visual data, rebuild Player prefab) and Assets > Pipeline > 3e Generate weapons.

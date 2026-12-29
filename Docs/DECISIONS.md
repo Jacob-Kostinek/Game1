@@ -362,3 +362,12 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - Destructive save actions use the modal dialog; if the dialog cannot be shown the action is not performed.
 - Only the inventory list is virtualized (the only unbounded list). Range lists stay as they are (bounded by facility caps); revisit if V2.7 benchmarks or many-robot tests show a cost.
 - Dev UI tools block saving for the session when they change inventory or money.
+
+## 2026-12-29 - V4+V5 decisions
+- The weapon is NOT part of the character model any more: weapons are separate kit assets attached at `ATT_WeaponMount` and chosen from data (`WeaponVisualCatalog`), so new weapon types need only a prefab and an entry.
+- Arms are posed by a small two-bone IK solver on the existing rigid-part model (no skinning, no Animator): it keeps the one-hand/two-hand pose correct for any weapon and follows recoil for free.
+- Visual muzzle and authoritative projectile origin are separate on purpose: `ShotEvent.visualMuzzle` (flash only) vs `ShotEvent.muzzle` (gameplay). Gameplay shot rules are unchanged.
+- Rarity looks use per-rarity SHARED materials for two tinted roles plus optional decoration parts, driven by the existing rarity tier colours; no per-weapon x rarity models, no per-instance materials, no MaterialPropertyBlocks.
+- UI weapon art uses one hidden stage, an on-demand camera and cached thumbnails (no camera per row).
+- Enemy deaths use a pooled, script-free copy of the model (gameplay still destroys the enemy at once), so no AI/loot/XP timing changed.
+- Enemy archetypes beyond the Swarmer are dev previews only (no config, stats or AI).

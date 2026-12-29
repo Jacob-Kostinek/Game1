@@ -1602,3 +1602,33 @@
 .tab:hover { background-color: var(--color-hover); color: var(--color-text); }
 .tab--active { background-color: rgba(0, 0, 0, 0); border-bottom-color: var(--color-accent); color: var(--color-text); }
 .tab--active:hover { background-color: var(--color-hover); }
+
+
+/* ---- V4/V5 weapon artwork (thumbnails + rotatable preview) ---- */
+.weapon-thumb {
+    width: 84px;
+    height: 52px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+    border-radius: 6px;
+    background-color: rgba(8, 12, 18, 0.55);
+}
+.weapon-thumb--card { width: 112px; height: 70px; margin: 0 12px 0 0; }
+.equipped-top { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 4px; }
+.equipped-top .equipped-name { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-bottom: 0; font-size: 26px; }
+.equipped-top .equipped-lock { margin-top: 0; align-self: center; margin-left: 8px; }
+.equipped-card { padding-top: 8px; padding-bottom: 8px; }
+.equipped-stat { margin-bottom: 0; }
+.equipped-stat__value { font-size: 18px; }
+.equipped-stat__caption { font-size: 12px; }
+.list-header { margin-top: 8px; margin-bottom: 4px; }
+.filter-summary { margin-bottom: 0; }
+.weapon-preview {
+    height: 210px;
+    margin-bottom: 2px;
+    -unity-background-scale-mode: scale-to-fit;
+    border-radius: 8px;
+    background-color: rgba(8, 12, 18, 0.6);
+}
+.weapon-preview__hint { -unity-text-align: middle-center; margin-bottom: 8px; }
