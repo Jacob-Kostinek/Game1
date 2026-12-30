@@ -74,6 +74,28 @@ namespace InfinityForge.Benchmarks
             Check("half particles variant", Mathf.Approximately(BenchmarkScenarios.PrefsFor(PrefsVariant.ParticlesHalf).particleDensity, 0.5f));
             Check("defaults variant is the default preferences", BenchmarkScenarios.PrefsFor(PrefsVariant.Defaults).damageNumberMode == new VisualPreferences().damageNumberMode);
 
+            bool hasEnv = false, hasRange = false, hasLoot = false;
+            foreach (BenchmarkSuite suite in suites)
+                if (suite.name == "Environments")
+                {
+                    hasEnv = true;
+                    foreach (BenchmarkScenario sc in suite.scenarios) { if (sc.rangeLanes > 0) hasRange = true; if (sc.lootDropsPerSecond > 0f) hasLoot = true; }
+                }
+            Check("Environments suite has Range View and loot scenarios", hasEnv && hasRange && hasLoot);
+            bool hasMapOff = false, hasMapCompact = false, hasMapExpanded = false, hasSpread = false, hasSpawnFx = false;
+            foreach (BenchmarkSuite suite in suites)
+                if (suite.name == "Environments")
+                    foreach (BenchmarkScenario sc in suite.scenarios)
+                    {
+                        if (sc.map == MapBenchMode.Off) hasMapOff = true;
+                        if (sc.map == MapBenchMode.Compact) hasMapCompact = true;
+                        if (sc.map == MapBenchMode.Expanded) hasMapExpanded = true;
+                        if (sc.spreadAcrossArena) hasSpread = true;
+                        if (sc.spawnEffectsPerSecond > 0f) hasSpawnFx = true;
+                    }
+            Check("Environments suite covers the minimap (off / compact / expanded), the spread-out large arena and the spawn effects", hasMapOff && hasMapCompact && hasMapExpanded && hasSpread && hasSpawnFx);
+            Check("environment-off variant zeroes environment effects", BenchmarkScenarios.PrefsFor(PrefsVariant.EnvironmentOff).environmentEffects == 0f && BenchmarkScenarios.PrefsFor(PrefsVariant.Defaults).environmentEffects > 0f);
+
             report = failed == 0 ? "Benchmark self-test: all " + total + " checks passed." : "Benchmark self-test: " + failed + " of " + total + " checks FAILED.\n" + sb;
             return failed == 0;
         }

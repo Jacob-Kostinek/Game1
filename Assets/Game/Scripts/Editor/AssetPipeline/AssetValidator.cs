@@ -101,6 +101,16 @@ namespace InfinityForge.EditorTools.AssetPipeline
             }
             else r.Add(Severity.Info, label, "bounds could not be compared");
 
+            // V6-V8 collision classes (decorative / low / solid) must match what the generator tagged
+            if (s.tags != null && s.colliders != null)
+            {
+                bool decorative = Array.IndexOf(s.tags, "decorative") >= 0, low = Array.IndexOf(s.tags, "low") >= 0, solid = Array.IndexOf(s.tags, "blocks-chest-projectiles") >= 0;
+                if (decorative && s.colliders.Length > 0) r.Add(Severity.Error, label, "tagged decorative but defines colliders");
+                if (low && s.chestBandBlocked) r.Add(Severity.Warning, label, "tagged low (projectiles pass over) but its colliders reach the 1.0 m projectile band");
+                if (solid && !s.chestBandBlocked) r.Add(Severity.Warning, label, "tagged as blocking projectiles but its colliders do not reach the 1.0 m projectile band");
+                if (Array.IndexOf(s.tags, "visual-only") >= 0 && s.colliders.Length > 0) r.Add(Severity.Error, label, "visual-only asset must not have colliders");
+            }
+
             // colliders and prefab
             if (s.nav != null && s.nav.blocksMovement && (s.colliders == null || s.colliders.Length == 0)) r.Add(Severity.Error, label, "blocks movement but has no colliders in the sidecar");
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(s.prefab);

@@ -41,3 +41,13 @@ In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, 
 
 ## Visuals showcase (V4/V5, `UNITY_EDITOR || DEBUG`)
 **Ctrl+F2** opens the character / enemy / weapon visuals panel: any weapon type in any rarity in the player's hands (visual only), rarity auto-cycle, recoil kick, kill-player (down pose), enemy archetype dummies (Editor only), lighting presets, preview cache clear, render counters. `WeaponVisualsSelfTest` runs with Ctrl+F8 (`PASS Weapon visuals (V4/V5)`). Editor menus: Tools > Infinity Forge > Characters and Weapons (create/repair weapon visual data, rebuild Player prefab) and Assets > Pipeline > 3e Generate weapons.
+
+## Environment tools (V6-V8, `UNITY_EDITOR`)
+- Tools > Infinity Forge > Environment: Build Grasslands arena (V6), Remove Grasslands arena, Validate Grasslands layout, Create environment definitions, Create and assign Range facility kit (V7).
+- Pipeline window / menu: 3f Generate Grasslands kit, 3g Generate facility, robot and targets.
+- Benchmark panel (Insert): new suite **Environments**; part of **Full**. Self-tests: Environments and Audio entries in the regression suite (Ctrl+F8).
+
+## V6-V8 revision (2026-12-29)
+- Ctrl+F8 regression suite now also runs "Map (V6-V8 revision)" and "Spawning (V6-V8 revision)".
+- Benchmark panel (Environments suite): Arena_Spread, Map_Off, Map_Compact, Map_Expanded, Map_CrowdCompact, Map_LootCompact, SpawnEffects. Map scenarios override the minimap in memory only and restore it afterwards.
+- Player hotkey M opens the arena map (not a dev tool).

@@ -26,6 +26,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
         [MenuItem(Root + "3 Generate environmental kit", false, 40)] private static void Gen() { AssetPipelineActions.GenerateKit("", false, false); }
         [MenuItem(Root + "3d Generate characters (Player + enemies)", false, 43)] private static void GenChr() { AssetPipelineActions.GenerateKit("", false, false, "chr_kit"); }
         [MenuItem(Root + "3e Generate weapons (Pistol, SMG, Assault Rifle)", false, 44)] private static void GenWpn() { AssetPipelineActions.GenerateKit("", false, false, "wpn_kit"); }
+        [MenuItem(Root + "3f Generate Grasslands kit (trees, rocks, ruins, landmarks...)", false, 45)] private static void GenGras() { AssetPipelineActions.GenerateKit("", false, false, "gras_kit"); }
+        [MenuItem(Root + "3g Generate facility, robot and targets", false, 46)] private static void GenFac() { AssetPipelineActions.GenerateKit("", false, false, "fac_kit"); }
         [MenuItem(Root + "3b Re-export hand-edited .blend files (keeps your edits)", false, 41)] private static void ReExport() { AssetPipelineActions.GenerateKit("", false, true); }
         [MenuItem(Root + "3c Force regenerate whole kit (backs up edited .blend files)", false, 42)]
         private static void Force()
@@ -77,6 +79,10 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 if (GUILayout.Button("3d Generate characters (Player + enemies)")) AssetPipelineActions.GenerateKit("", false, false, "chr_kit");
             using (new EditorGUI.DisabledScope(!passed))
                 if (GUILayout.Button("3e Generate weapons")) AssetPipelineActions.GenerateKit("", false, false, "wpn_kit");
+            using (new EditorGUI.DisabledScope(!passed))
+                if (GUILayout.Button("3f Generate Grasslands kit")) AssetPipelineActions.GenerateKit("", false, false, "gras_kit");
+            using (new EditorGUI.DisabledScope(!passed))
+                if (GUILayout.Button("3g Generate facility, robot and targets")) AssetPipelineActions.GenerateKit("", false, false, "fac_kit");
             if (GUILayout.Button("4  Build missing prefabs + validate")) AssetPipelineActions.BuildPrefabsAndValidate();
             if (GUILayout.Button("5  Validate all generated assets")) AssetPipelineActions.ValidateAll();
             if (GUILayout.Button("Rebuild selected prefab(s) (destructive)")) AssetPipelineActions.RebuildSelectedPrefabs();

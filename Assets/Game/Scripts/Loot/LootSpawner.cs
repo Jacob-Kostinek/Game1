@@ -113,7 +113,11 @@ namespace InfinityForge.Loot
                 if (tier != null) ApplyColor(pickupRenderer, tier.color);
             }
 
-            pickup.AddComponent<LootPickup>().Initialize(weapon, label, pickupRadius, pickupLifetimeSeconds);
+            LootPickup pickupLogic = pickup.AddComponent<LootPickup>();
+            pickupLogic.Initialize(weapon, label, pickupRadius, pickupLifetimeSeconds);
+            // Minimap (V6-V8 revision): a display-only marker in the rarity colour; the pickup removes it when it disappears.
+            pickupLogic.SetMapMarker(InfinityForge.Maps.MapMarkerRegistry.Register(pickup.transform, InfinityForge.Maps.MapMarkerKind.Loot,
+                tier != null ? (Color32)tier.color : new Color32(255, 255, 255, 255), (int)weapon.Rarity, null));
             AttachWeaponModel(pickup, pickupRenderer, weapon, definition, tier);
 
             // Presentation (V2.6): rarity effects on the ground and a drop burst. Colour = the existing rarity tier colour.

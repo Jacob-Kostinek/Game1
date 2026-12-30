@@ -36,6 +36,52 @@ W_GRIP = "IF_Wpn_Grip"
 W_ACCENT = "IF_Wpn_Accent"
 W_GLOW = "IF_Wpn_Glow"
 # extra creature roles (V4/V5): Grasslands plant/stone accents for the larger archetypes
+# V6-V8 Grasslands (vegetation, ground, landmarks)
+BARK = "IF_Env_Bark"
+BARK_DARK = "IF_Env_BarkDark"
+BIRCH = "IF_Env_Birch"
+LEAF_A = "IF_Env_LeafA"
+LEAF_B = "IF_Env_LeafB"
+LEAF_DARK = "IF_Env_LeafDark"
+LEAF_WARM = "IF_Env_LeafWarm"
+PINE = "IF_Env_Pine"
+GRASS = "IF_Env_Grass"
+GRASS_DARK = "IF_Env_GrassDark"
+GRASS_DRY = "IF_Env_GrassDry"
+DIRT = "IF_Env_Dirt"
+DIRT_DARK = "IF_Env_DirtDark"
+FLOWER_WHITE = "IF_Env_FlowerWhite"
+FLOWER_YELLOW = "IF_Env_FlowerYellow"
+FLOWER_PINK = "IF_Env_FlowerPink"
+FLOWER_BLUE = "IF_Env_FlowerBlue"
+RUNE = "IF_Env_Rune"
+
+# V6-V8 facility (Industrial Moody) and robots / targets
+F_FLOOR = "IF_Fac_Floor"
+F_FLOOR_DARK = "IF_Fac_FloorDark"
+F_WALL = "IF_Fac_Wall"
+F_STEEL = "IF_Fac_Steel"
+F_DARK = "IF_Fac_Dark"
+F_HAZARD = "IF_Fac_Hazard"
+F_HAZARD_DARK = "IF_Fac_HazardDark"
+F_PIPE = "IF_Fac_Pipe"
+F_LIGHT = "IF_Fac_Light"
+F_CYAN = "IF_Fac_Cyan"
+F_AMBER = "IF_Fac_Amber"
+F_SCREEN = "IF_Fac_Screen"
+R_BODY = "IF_Rbt_Body"
+R_DARK = "IF_Rbt_Dark"
+R_ACCENT = "IF_Rbt_Accent"
+R_LIGHT = "IF_Rbt_Light"
+R_STATUS = "IF_Rbt_Status"
+T_PAPER = "IF_Tgt_Paper"
+T_INK = "IF_Tgt_Ink"
+T_WOOD = "IF_Tgt_Wood"
+T_WOOD_DARK = "IF_Tgt_WoodDark"
+T_STEEL = "IF_Tgt_Steel"
+T_STEEL_DARK = "IF_Tgt_SteelDark"
+T_PAINT = "IF_Tgt_Paint"
+
 S_MOSS = "IF_Chr_SwarmerMoss"
 S_GLOW = "IF_Chr_SwarmerGlow"
 
@@ -48,6 +94,18 @@ ROLE_COLORS = {
     S_EYE: (1.0, 0.55, 0.10),
     W_BODY: (0.40, 0.43, 0.48), W_DARK: (0.16, 0.17, 0.20), W_GRIP: (0.45, 0.30, 0.18), W_ACCENT: (0.75, 0.75, 0.75), W_GLOW: (0.60, 0.90, 1.0),
     S_MOSS: (0.32, 0.46, 0.24), S_GLOW: (0.70, 1.00, 0.35),
+    BARK: (0.42, 0.30, 0.20), BARK_DARK: (0.28, 0.20, 0.14), BIRCH: (0.86, 0.85, 0.79),
+    LEAF_A: (0.27, 0.55, 0.22), LEAF_B: (0.40, 0.67, 0.27), LEAF_DARK: (0.19, 0.42, 0.19), LEAF_WARM: (0.78, 0.60, 0.20), PINE: (0.13, 0.37, 0.24),
+    GRASS: (0.42, 0.70, 0.28), GRASS_DARK: (0.28, 0.54, 0.21), GRASS_DRY: (0.72, 0.66, 0.34),
+    DIRT: (0.52, 0.40, 0.27), DIRT_DARK: (0.40, 0.30, 0.20),
+    FLOWER_WHITE: (0.96, 0.95, 0.90), FLOWER_YELLOW: (0.98, 0.82, 0.20), FLOWER_PINK: (0.93, 0.46, 0.62), FLOWER_BLUE: (0.45, 0.56, 0.95),
+    RUNE: (0.35, 0.90, 0.78),
+    F_FLOOR: (0.20, 0.22, 0.26), F_FLOOR_DARK: (0.12, 0.13, 0.16), F_WALL: (0.28, 0.31, 0.36), F_STEEL: (0.45, 0.48, 0.53), F_DARK: (0.10, 0.11, 0.13),
+    F_HAZARD: (0.95, 0.72, 0.10), F_HAZARD_DARK: (0.08, 0.08, 0.09), F_PIPE: (0.72, 0.42, 0.20), F_LIGHT: (1.0, 0.92, 0.75),
+    F_CYAN: (0.30, 0.85, 1.0), F_AMBER: (1.0, 0.62, 0.15), F_SCREEN: (0.25, 0.95, 0.70),
+    R_BODY: (0.74, 0.77, 0.82), R_DARK: (0.17, 0.19, 0.23), R_ACCENT: (0.95, 0.55, 0.15), R_LIGHT: (0.35, 0.90, 1.0), R_STATUS: (0.30, 0.95, 0.45),
+    T_PAPER: (0.94, 0.91, 0.80), T_INK: (0.62, 0.15, 0.13), T_WOOD: (0.58, 0.40, 0.23), T_WOOD_DARK: (0.38, 0.25, 0.15),
+    T_STEEL: (0.58, 0.67, 0.80), T_STEEL_DARK: (0.28, 0.33, 0.42), T_PAINT: (0.88, 0.25, 0.20),
 }
 
 

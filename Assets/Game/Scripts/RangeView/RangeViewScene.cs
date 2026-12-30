@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using InfinityForge.Automation;
+using InfinityForge.EnvironmentKit;
+using InfinityForge.Presentation;
 using InfinityForge.Weapons;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -46,11 +48,24 @@ namespace InfinityForge.RangeView
             public GameObject Model;
             public string ModelKey;
             public bool HasModel;
+
+            // V6-V8 facility kit (all null / false without a kit: the primitive look above is used)
+            public bool UseKit;
+            public RangeRobotRig Rig;
+            public Renderer RingRenderer;
+            public readonly GameObject[] KitTargets = new GameObject[3];
+            public readonly Transform[] KitBoards = new Transform[3];
+            public readonly Quaternion[] KitBoardBase = new Quaternion[3];
+            public int StatusShown = -1;
+            public bool KitTargetShown;
         }
 
         /// <summary>V4/V5: optional. With both set, each lane's robot holds the real model of its assigned weapon (rarity look included).</summary>
         public WeaponVisualCatalog WeaponVisuals { get; set; }
         public WeaponCatalog WeaponCatalog { get; set; }
+
+        /// <summary>V6-V8: the player's weapons that are not on a robot or equipped (shown on the weapon rack). Optional, read only.</summary>
+        public IReadOnlyList<WeaponInstance> UnassignedWeapons { get; set; }
 
         private readonly RangeViewSettings settings;
         private readonly System.Random rng = new System.Random();
@@ -64,6 +79,14 @@ namespace InfinityForge.RangeView
         private Shader shader;
         private Material floorA, floorB, padOccupied, padEmpty, bodyActive, bodyIdle, headMat, standMat, barBack, muzzleMat, hitMat, tracerMat;
         private readonly Material[] targetMats = new Material[3];
+        private RangeFacilityKit kit;
+        private RangeFacilityVisuals dressing;
+        private AmbientEffects ambient;
+        private Transform centerTf;
+        private Material statusOn, statusAmber, statusOff, ringOn, ringOff;
+        private readonly List<GameObject> rackModels = new List<GameObject>();
+        private readonly List<string> rackKeys = new List<string>();
+        private float clock;
         private bool visible;
         private float zoom = 1f;
         private int shown;
@@ -99,6 +122,8 @@ namespace InfinityForge.RangeView
             cam.enabled = true;
             root.SetActive(true);
             visible = true;
+            if (ambient != null && kit != null)
+                ambient.Configure(kit.environment != null ? kit.environment.ambient : null, centerTf);
             UpdateCamera();
         }
 
@@ -183,6 +208,14 @@ namespace InfinityForge.RangeView
                 ConfigureLane(v, laneIndex, i, page.LaneCount, occupant, facility, findTarget, weaponColor);
             }
 
+            if (dressing != null)
+            {
+                bool lastPage = page.PageIndex >= page.PageCount - 1;
+                bool expansion = facility != null && facility.IsUnlocked && lastPage && facility.LaneCount < facility.MaxLanes;
+                dressing.Layout(Mathf.Max(1, page.LaneCount), settings.LaneSpacing, settings.LaneLength, expansion, true);
+                PopulateRack();
+            }
+
             UpdateCamera();
             return page;
         }
@@ -199,7 +232,7 @@ namespace InfinityForge.RangeView
 
             WeaponInstance weapon = robot != null ? robot.Weapon : null;
             v.HasWeapon = weapon != null;
-            v.WeaponTf.gameObject.SetActive(v.HasWeapon);
+            v.WeaponTf.gameObject.SetActive(v.HasWeapon && !v.UseKit);
             v.Body.sharedMaterial = v.HasWeapon ? bodyActive : bodyIdle;
             if (v.HasWeapon) SetColor(v.GunMaterial, weaponColor != null ? weaponColor(weapon) : Color.white);
             ApplyWeaponModel(v, weapon);
@@ -228,6 +261,25 @@ namespace InfinityForge.RangeView
             {
                 v.BarFillTf.parent.gameObject.SetActive(true);
             }
+
+            if (v.UseKit) ConfigureKit(v);
+        }
+
+        private void ConfigureKit(LaneVisual v)
+        {
+            v.Rig.Root.SetActive(v.HasRobot);
+            Material ringMat = v.HasRobot ? ringOn : ringOff;
+            if (v.RingRenderer != null && ringMat != null) v.RingRenderer.sharedMaterial = ringMat;
+            v.StatusShown = -1;
+            int idx = (int)v.Kind;
+            bool show = v.HasTarget && v.TargetScale > 0.03f;
+            for (int k = 0; k < 3; k++)
+            {
+                if (v.KitTargets[k] == null) continue;
+                v.KitTargets[k].SetActive(show && k == idx);
+                if (v.KitBoards[k] != null) v.KitBoards[k].localRotation = v.KitBoardBase[k];
+            }
+            v.KitTargetShown = show;
         }
 
         private void ApplyTargetLook(LaneVisual v, TargetKind kind)
@@ -290,6 +342,8 @@ namespace InfinityForge.RangeView
         {
             if (!visible || root == null) return;
             dt = Mathf.Clamp(dt, 0f, 0.1f);
+            clock += dt;
+            if (dressing != null) dressing.Tick(dt, VisualPreferencesStore.Current.reducedMotion);
 
             for (int i = 0; i < shown && i < lanes.Count; i++) TickLane(lanes[i], dt);
         }
@@ -361,9 +415,49 @@ namespace InfinityForge.RangeView
             if (v.HasWeapon)
             {
                 v.WeaponTf.localPosition = new Vector3(0f, 1.0f, 0.65f - 0.12f * (v.MuzzleTimer / FlashSeconds));
-                if (v.ModelHolder != null) v.ModelHolder.localPosition = v.WeaponTf.localPosition - new Vector3(0f, 0f, 0.3f);
+                if (v.ModelHolder != null && !v.UseKit) v.ModelHolder.localPosition = v.WeaponTf.localPosition - new Vector3(0f, 0f, 0.3f);
             }
+            if (v.UseKit) TickKit(v, dt);
             if (v.ModelHolder != null && v.ModelHolder.gameObject.activeSelf != (v.HasWeapon && v.HasModel)) v.ModelHolder.gameObject.SetActive(v.HasWeapon && v.HasModel);
+        }
+
+        private void TickKit(LaneVisual v, float dt)
+        {
+            bool reduced = VisualPreferencesStore.Current.reducedMotion;
+            bool shooting = v.Cycle.Current == LaneCycle.Phase.Shooting;
+            RangeRobotRig.State state = RangeRobotRig.Choose(v.HasRobot, v.HasWeapon, v.HasTarget, shooting);
+            float recoil = Mathf.Clamp01(v.MuzzleTimer / FlashSeconds);
+            v.Rig.Animate(state, recoil, clock, dt, reduced);
+
+            // operational light: green while shooting, amber when armed but waiting, dark when the robot has nothing to do
+            int status = state == RangeRobotRig.State.Shooting ? 2 : (state == RangeRobotRig.State.Inactive ? 0 : 1);
+            if (status != v.StatusShown && v.Rig.StatusRenderer != null)
+            {
+                Material statusMat = status == 2 ? statusOn : status == 1 ? statusAmber : statusOff;
+                if (statusMat != null) v.Rig.StatusRenderer.sharedMaterial = statusMat;
+                v.StatusShown = status;
+            }
+
+            // the weapon kicks back along its barrel
+            if (v.ModelHolder != null) v.ModelHolder.localPosition = new Vector3(0f, 0f, -0.07f * recoil);
+
+            // target: topples back when destroyed, stands up again on respawn, wobbles when hit
+            int idx = (int)v.Kind;
+            bool show = v.HasTarget && v.TargetScale > 0.03f;
+            if (show != v.KitTargetShown)
+            {
+                v.KitTargetShown = show;
+                if (v.KitTargets[idx] != null) v.KitTargets[idx].SetActive(show);
+            }
+            Transform board = v.KitBoards[idx];
+            if (board != null && show)
+            {
+                float fall = 1f - Mathf.Clamp01(v.TargetScale);
+                float wobble = 0f;
+                if (!reduced && v.HitTimer > 0f && fall < 0.01f)
+                    wobble = Mathf.Sin(clock * 70f) * (idx == 2 ? 5f : idx == 1 ? 2.5f : 1.5f) * (v.HitTimer / HitSeconds);
+                board.localRotation = v.KitBoardBase[idx] * Quaternion.Euler(fall * 88f + wobble, 0f, 0f);
+            }
         }
 
         private static void Toggle(Transform tf, ref bool state, bool on)
@@ -385,8 +479,8 @@ namespace InfinityForge.RangeView
             float aspect = (float)settings.TextureWidth / settings.TextureHeight;
             int n = Mathf.Max(1, shown);
             float length = settings.LaneLength;
-            float halfWidth = n * settings.LaneSpacing * 0.5f + 1.2f;
-            float halfHeight = length * 0.5f * Mathf.Sin(Pitch * Mathf.Deg2Rad) + 2.2f;
+            float halfWidth = n * settings.LaneSpacing * 0.5f + 1.2f + (dressing != null ? RangeFacilityVisuals.SideRoom - 1.2f : 0f);
+            float halfHeight = length * 0.5f * Mathf.Sin(Pitch * Mathf.Deg2Rad) + (dressing != null ? 3.4f : 2.2f);
             float t = Mathf.Tan(VerticalFov * 0.5f * Mathf.Deg2Rad);
             float distance = Mathf.Max(halfWidth / (t * aspect), halfHeight / t) * 1.08f / zoom;
 
@@ -422,6 +516,17 @@ namespace InfinityForge.RangeView
             cam.allowHDR = false;
             cam.allowMSAA = false;
             cam.enabled = false;
+
+            kit = settings.FacilityKit;
+            if (kit != null)
+            {
+                dressing = new RangeFacilityVisuals(kit, root.transform);
+                centerTf = new GameObject("RangeCenter").transform;
+                centerTf.SetParent(root.transform, false);
+                centerTf.localPosition = new Vector3(0f, 0f, settings.LaneLength * 0.4f);
+                ambient = root.AddComponent<AmbientEffects>();
+                cam.backgroundColor = new Color(0.03f, 0.035f, 0.05f, 1f);
+            }
 
             for (int i = 0; i < settings.PageSize; i++) lanes.Add(BuildLane(i));
         }
@@ -553,8 +658,131 @@ namespace InfinityForge.RangeView
             v.Tracer = tracer.transform;
             tracer.SetActive(false);
 
+            if (kit != null) AddKit(v);
+
             laneGo.SetActive(false);
             return v;
+        }
+
+        /// <summary>Dresses a lane with the facility kit: floor tile, pad, the Training Bot and the three target models. The primitives stay as hidden bookkeeping.</summary>
+        private void AddKit(LaneVisual v)
+        {
+            v.Floor.gameObject.SetActive(false);
+            v.Pad.gameObject.SetActive(false);
+            v.Body.gameObject.SetActive(false);
+            Transform primitiveHead = v.Robot.Find("Head");
+            if (primitiveHead != null) primitiveHead.gameObject.SetActive(false);
+            v.Weapon.gameObject.SetActive(false);
+            v.StandTf.gameObject.SetActive(false);
+            v.Board.gameObject.SetActive(false);
+
+            float length = settings.LaneLength;
+            GameObject floor = Object.Instantiate(kit.laneFloor, v.Root);
+            floor.name = "KitFloor";
+            floor.transform.localPosition = new Vector3(0f, 0f, length * 0.5f);
+            floor.transform.localScale = new Vector3(settings.LaneSpacing / 3f, 1f, length / 16f);
+
+            GameObject pad = Object.Instantiate(kit.lanePad, v.Root);
+            pad.name = "KitPad";
+            pad.transform.localPosition = new Vector3(0f, 0f, PadZ);
+            Transform ring = FindDeep(pad.transform, "Ring");
+            v.RingRenderer = ring != null ? ring.GetComponentInChildren<Renderer>() : null;
+
+            v.Rig = RangeRobotRig.Create(kit.robot, v.Robot, lanes.Count * 1.7f);
+            v.Rig.Root.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+            if (v.Rig.WeaponMount != null)
+            {
+                v.ModelHolder.SetParent(v.Rig.WeaponMount, false);
+                v.ModelHolder.localPosition = Vector3.zero;
+                v.ModelHolder.localRotation = Quaternion.identity;
+            }
+            EnsureKitMaterials(v);
+
+            for (int k = 0; k < 3; k++)
+            {
+                GameObject prefab = kit.TargetFor(k);
+                if (prefab == null) continue;
+                GameObject t = Object.Instantiate(prefab, v.TargetRoot);
+                t.name = "KitTarget" + k;
+                t.transform.localPosition = Vector3.zero;
+                t.SetActive(false);
+                v.KitTargets[k] = t;
+                v.KitBoards[k] = FindDeep(t.transform, "Board");
+                v.KitBoardBase[k] = v.KitBoards[k] != null ? v.KitBoards[k].localRotation : Quaternion.identity;
+            }
+            v.UseKit = true;
+        }
+
+        /// <summary>Operational-light and pad-ring materials: copies of the kit's own emissive materials with a different glow.</summary>
+        private void EnsureKitMaterials(LaneVisual v)
+        {
+            if (statusOn != null) return;
+            Renderer status = v.Rig.StatusRenderer;
+            if (status != null)
+            {
+                statusOn = Glow(status.sharedMaterial, new Color(0.25f, 0.95f, 0.45f), new Color(0.3f, 1.4f, 0.5f));
+                statusAmber = Glow(status.sharedMaterial, new Color(1f, 0.7f, 0.2f), new Color(1.5f, 0.8f, 0.15f));
+                statusOff = Glow(status.sharedMaterial, new Color(0.18f, 0.2f, 0.24f), Color.black);
+            }
+            if (v.RingRenderer != null)
+            {
+                ringOn = Glow(v.RingRenderer.sharedMaterial, new Color(0.3f, 0.85f, 1f), new Color(0.3f, 1.1f, 1.5f));
+                ringOff = Glow(v.RingRenderer.sharedMaterial, new Color(0.14f, 0.16f, 0.2f), Color.black);
+            }
+        }
+
+        private Material Glow(Material source, Color baseColor, Color emission)
+        {
+            if (source == null) return null;
+            var m = new Material(source);
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", baseColor);
+            if (m.HasProperty("_EmissionColor")) m.SetColor("_EmissionColor", emission);
+            if (emission.maxColorComponent > 0.001f) m.EnableKeyword("_EMISSION"); else m.DisableKeyword("_EMISSION");
+            materials.Add(m);
+            return m;
+        }
+
+        // ---------- Weapon rack: the weapons the player owns that are not on a robot ----------
+
+        private void PopulateRack()
+        {
+            IReadOnlyList<Transform> slots = dressing.RackSlots;
+            for (int i = 0; i < slots.Count; i++)
+            {
+                WeaponInstance weapon = UnassignedWeapons != null && i < UnassignedWeapons.Count ? UnassignedWeapons[i] : null;
+                WeaponDefinition def = null;
+                WeaponVisualEntry entry = null;
+                bool ok = weapon != null && WeaponVisuals != null && WeaponCatalog != null
+                          && WeaponCatalog.TryGetDefinition(weapon.DefinitionId, out def) && WeaponVisuals.TryGetEntry(def.id, def.category, out entry) && entry.prefab != null;
+                string key = ok ? def.id + "|" + (int)weapon.Rarity : null;
+                while (rackModels.Count <= i) { rackModels.Add(null); rackKeys.Add(null); }
+                if (rackKeys[i] == key && (key == null || rackModels[i] != null)) continue;
+                if (rackModels[i] != null) { Object.Destroy(rackModels[i]); rackModels[i] = null; }
+                rackKeys[i] = key;
+                if (!ok) continue;
+                GameObject m = Object.Instantiate(entry.prefab, slots[i]);
+                m.transform.localPosition = Vector3.zero;
+                m.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                m.transform.localScale = Vector3.one * Mathf.Max(0.25f, entry.lootScale * 0.3f);
+                WeaponVisualRig rig = WeaponVisualRig.Bind(m);
+                RarityTier tier = WeaponCatalog.FindTier(weapon.Rarity);
+                rig.ApplyRarity(weapon.Rarity, tier != null ? tier.color : Color.white, WeaponVisuals.GetProfile(weapon.Rarity));
+                rig.SetSimplified(true);
+                rackModels[i] = m;
+            }
+            for (int i = slots.Count; i < rackModels.Count; i++)
+                if (rackModels[i] != null) { Object.Destroy(rackModels[i]); rackModels[i] = null; rackKeys[i] = null; }
+        }
+
+        private static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++)
+            {
+                Transform r = FindDeep(t.GetChild(i), name);
+                if (r != null) return r;
+            }
+            return null;
         }
 
         private static GameObject Part(Transform parent, string name, Mesh mesh, Material material, Vector3 position, Vector3 scale)

@@ -73,3 +73,17 @@ The on-screen panel has the same controls (clicks on the panel do not fire the w
 - The smoke test now also builds/validates `Smoke_Parts` (pivots, per-part materials, union bounds, winding) and writes `smokeSchema 2`; an older pass does not unlock generation.
 - Prefab builder assigns materials per part, creates `ATT_*` children, adds and configures the animator (`CharacterRigBuilder`) for assets tagged `procedural-animation`. Validator checks pivots/rotation/scale/submeshes per part and attachment presence.
 - Adoption: `Tools > Infinity Forge > Assets > Characters` (adopt/revert Player in Arena, Swarmer in Enemy.prefab).
+
+## V6-V8 additions
+- New kits: `gras_kit` (category Env, 46 assets) and `fac_kit` (categories Fac, Rbt, Tgt, 21 assets, all `visual-only`). Menu 3f / 3g. Prefab folders: Environment, Facility, Robots, Targets.
+- Sidecar tags drive prefab behaviour: `fadeable` adds `Fadeable`, `sway` adds `VegetationSway` (needs a `Canopy` part), `visual-only` / `fadeable` / `sway` prefabs are never static; collision class tags (`decorative`, `low`, `blocks-chest-projectiles`) are checked against the colliders by the Python tests and the Unity validator.
+- A new dimension adds one `*_kit.py` (reusing `if_geo`, `if_pipeline`, `kit_env` helpers), registers its roles in `if_geo.ROLE_COLORS` and `EnvMaterialLibrary`, and gets one menu entry.
+
+## V6-V8 revision (2026-12-29)
+Env_Tree_Stump and Env_Rock_C are now decoration-only (no collider) in `kit_gras.py`. Prefabs generated before this change keep their old colliders ("Build missing prefabs" never touches existing prefabs); `GrasslandsArenaBuilder` disables the colliders on placed instances and counts them as `collisionOverrides`. Delete the two prefabs before rebuilding to refresh them.
+
+## Collision revision (2026-12-29)
+`kit_gras.py`: Env_Tree_Stump, Env_Bush_A/B/Flowering, Env_Rock_C/E/F now have low colliders (tag `low`, under 0.88 m); Env_Landmark_Signpost has a thin solid post collider. Grass and flowers stay collider-free. Regenerate kit 3f, delete those prefabs and run "Build missing prefabs" for proper prefabs; until then the arena builder adds a simple capsule collider to placed instances of older collider-less prefabs (the log counts them).
+
+## Collision revision 2 (2026-12-29)
+`kit_gras.py`: bushes and Rock_C/E/F are decoration only again (no collider); Env_Tree_Stump keeps its low collider; the signpost keeps its post collider. Prefabs generated after the previous revision carry colliders on bushes and small rocks: regenerate kit 3f and delete those prefabs, or the arena builder switches the colliders off on placed instances (the log counts them). Stump and signpost prefabs from before need a collider: the builder adds a capsule to instances that lack one.

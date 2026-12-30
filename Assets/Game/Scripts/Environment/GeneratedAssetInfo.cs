@@ -10,6 +10,17 @@ namespace InfinityForge.EnvironmentKit
         ManuallyMaintained = 1
     }
 
+    /// <summary>How an environment asset takes part in gameplay (V6-V8). Decided by the asset's generation script and verified by the tests.</summary>
+    public enum EnvCollisionClass
+    {
+        /// <summary>No colliders: nothing is blocked (grass, flowers, bushes, ground pieces, platforms).</summary>
+        Decorative = 0,
+        /// <summary>Blocks movement; projectiles fly over it (collider top below the 1.0 m projectile band).</summary>
+        Low = 1,
+        /// <summary>Blocks movement and projectiles.</summary>
+        Solid = 2
+    }
+
     /// <summary>
     /// Metadata written onto a prefab created by the asset pipeline. Read-only information for tools (AssetPreview hover stats, the validator);
     /// it has no gameplay behaviour. Values come from the asset's JSON sidecar at prefab-build time.
@@ -27,6 +38,8 @@ namespace InfinityForge.EnvironmentKit
         public bool blocksMovement;
         [Tooltip("True when a projectile flying at the default chest height (1.0 m) is stopped by this asset.")]
         public bool blocksChestBand;
+        [Tooltip("V6-V8: Decorative (no colliders), Low (blocks movement, projectiles pass over) or Solid (blocks both). Set from the sidecar when the prefab is built.")]
+        public EnvCollisionClass collisionClass = EnvCollisionClass.Solid;
         [Tooltip("Generated: the pipeline may rebuild this prefab (explicit command). ManuallyMaintained: it never touches it.")]
         public AssetMaintenance maintenance = AssetMaintenance.Generated;
     }

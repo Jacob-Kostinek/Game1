@@ -100,3 +100,13 @@ Compile; Barlow fonts applied through USS; icons drawn correctly; every page at 
 
 ## V4+V5 (2026-12-29) - all UNVERIFIED until the director reports
 Blender generation of the weapon, player and archetype assets; prefab build + validation; compile of all new C#; held weapon correctness (type, rarity, switching, save load); arm IK looks right for pistol / SMG / rifle; strafe-aware legs; recoil and flash from the barrel; hit detection still identical to V2.5; rarity ladder readability; inventory thumbnails and rotatable preview; range robots' weapons; loot models; enemy hit/death presentation; archetype silhouettes; performance (the V2.7 benchmark numbers are still outstanding). Full list: Docs/V4_V5_TESTS.md.
+
+
+## Status note 2026-12-29
+V4+V5 closed on the director's qualitative approval. The itemised tests in Docs/V4_V5_TESTS.md were not individually reported and remain unverified, as do V3's and V2.7's benchmark numbers.
+
+## V6+V8+V7 (added 2026-12-29)
+All items in Docs/V6_V8_TESTS.md are outstanding (nothing generated, compiled or run). Performance numbers for the new environments, the Range View and audio are not measured.
+
+## V6-V8 revision (2026-12-29) - all unverified
+Compile; arena build and open-space percentage; collision feel around small and large decoration; minimap (compact, expanded, settings, persistence, clustering, loot colours); spawn placement off camera, in-view emergence effect, no stall when zoomed out; benchmark scenarios; audio self-test re-run (EnemyCritical fix). See Docs/V6_V8_TESTS.md section G. No performance number has been measured.

@@ -15,11 +15,15 @@ import if_pipeline as pipe
 import kit_env
 import kit_chr
 import kit_wpn
+import kit_gras
+import kit_fac
 
 failures = []
 ALL_BUILDERS = dict(kit_env.BUILDERS)
 ALL_BUILDERS.update(kit_chr.BUILDERS)
 ALL_BUILDERS.update(kit_wpn.BUILDERS)
+ALL_BUILDERS.update(kit_gras.BUILDERS)
+ALL_BUILDERS.update(kit_fac.BUILDERS)
 
 
 def check(name, cond, detail=""):
@@ -144,6 +148,86 @@ check("enemy archetypes share the swarmer part names (same rig layout)", all({p[
 check("enemy archetype scale order skitter < spitter < swarmer < brute < colossus", (lambda h: h[0] < h[1] < h[2] < h[3] < h[4])(
     [geo.bounds(kit_chr.BUILDERS[n]().mesh)[1][1] for n in ("Chr_Skitter", "Chr_Spitter", "Chr_Swarmer", "Chr_Brute", "Chr_Colossus")]))
 
+
+# 1d. Grasslands kit (V6-V8): collision classes, trees, ground pieces, determinism
+for name, builder in kit_gras.BUILDERS.items():
+    a, b = builder(), builder()
+    for x in (a, b):
+        geo.compact_roles(x.mesh)
+        for p in x.parts:
+            geo.compact_roles(p["mesh"])
+    check(name + " (gras) deterministic", a.mesh.verts == b.mesh.verts and a.mesh.faces == b.mesh.faces)
+    errors, warnings, notes, tris = pipe.check_spec(a, geo.validate_mesh(a.mesh))
+    check(name + " (gras) no errors", not errors, errors)
+    check(name + " (gras) no warnings", not warnings, warnings)
+    check(name + " (gras) within budget", tris <= a.budget[1], (tris, a.budget))
+    check(name + " (gras) sits on the ground", abs(geo.bounds(a.mesh)[0][1]) < 0.01)
+    tags = set(a.tags)
+    if "decorative" in tags:
+        check(name + " (gras) decorative = no colliders, no movement block", a.colliders == [] and not a.blocks_movement)
+    else:
+        check(name + " (gras) collidable asset has colliders", len(a.colliders) >= 1)
+    if "low" in tags:
+        check(name + " (gras) low object: projectiles fly over it", not pipe.chest_band_blocked(a.colliders) and all(pipe.collider_box_range(c)[1] < 0.88 for c in a.colliders), a.colliders)
+    if "blocks-chest-projectiles" in tags:
+        check(name + " (gras) solid object blocks the 1.0 m projectile band", pipe.chest_band_blocked(a.colliders))
+    if "tree" in tags and "dead" not in tags and "stump" not in tags:
+        pn = {p["name"] for p in a.parts}
+        check(name + " (gras) tree has Trunk + Canopy parts", pn == {"Trunk", "Canopy"}, pn)
+        check(name + " (gras) tree collider is the trunk only (thin)", all(c["size"][0] < 1.0 and c["size"][2] < 1.0 for c in a.colliders), a.colliders)
+        check(name + " (gras) tree is fadeable + sways", "fadeable" in tags and "sway" in tags)
+    if "ground" in tags:
+        check(name + " (gras) ground piece is flat", geo.bounds(a.mesh)[1][1] <= 0.05)
+check("Grasslands kit has the required families",
+      all(any(k.startswith(p) for k in kit_gras.BUILDERS) for p in ("Env_Tree_", "Env_Rock_", "Env_Bush_", "Env_Grass_", "Env_Flowers_", "Env_Log_", "Env_Ruin_Wall_", "Env_Ruin_Pillar_", "Env_Ruin_Arch", "Env_Ruin_Platform", "Env_Boundary_", "Env_Landmark_")))
+check("Grasslands names do not collide with the original kit", not (set(kit_gras.BUILDERS) & set(kit_env.BUILDERS)))
+arch = kit_gras.build_ruin_arch()
+check("arch opening is clear at 1.0 m and 2.0 m", not any(abs(c["center"][0]) < 0.8 and c["center"][1] - c["size"][1] / 2 < 2.0 for c in arch.colliders), arch.colliders)
+check("stumps and Rock C block movement but stay low; small rocks (E, F), bushes, grass and flowers have no collider; tall standing stones block projectiles",
+      all(("low" in b().tags and len(b().colliders) >= 1 and b().blocks_movement) for b in (kit_gras.build_tree_stump, kit_gras.build_rock_c))
+      and all(("decorative" in b().tags and not b().colliders) for b in (kit_gras.build_rock_e, kit_gras.build_rock_f, kit_gras.build_bush_a, kit_gras.build_grass_a, kit_gras.build_flowers_a))
+      and "blocks-chest-projectiles" in kit_gras.build_rock_d().tags)
+
+# 1e. facility / robot / target kit (V6-V8)
+for name, builder in kit_fac.BUILDERS.items():
+    a, b = builder(), builder()
+    for x in (a, b):
+        geo.compact_roles(x.mesh)
+        for p in x.parts:
+            geo.compact_roles(p["mesh"])
+    check(name + " (fac) deterministic", a.mesh.verts == b.mesh.verts and a.mesh.faces == b.mesh.faces)
+    errors, warnings, notes, tris = pipe.check_spec(a, geo.validate_mesh(a.mesh))
+    check(name + " (fac) no errors", not errors, errors)
+    check(name + " (fac) no warnings", not warnings, warnings)
+    check(name + " (fac) within budget", tris <= a.budget[1], (tris, a.budget))
+    check(name + " (fac) visual only: no colliders", a.colliders == [] and not a.blocks_movement and "visual-only" in a.tags)
+    for p in a.parts:
+        v = 0.0
+        for f in p["mesh"].faces:
+            for i in range(1, len(f) - 1):
+                A, B, C = p["mesh"].verts[f[0]], p["mesh"].verts[f[i]], p["mesh"].verts[f[i + 1]]
+                v += geo._dot(A, geo._cross(B, C)) / 6.0
+        check(name + "." + p["name"] + " faces point outward", v > 0, v)
+bot = kit_fac.build_training_bot()
+check("Training Bot parts and attachments", {p["name"] for p in bot.parts} == {"Base", "Torso", "Status", "Head", "ArmR", "ArmL"} and {"ATT_WeaponMount", "ATT_Eye", "ATT_Status"} <= {x["name"] for x in bot.attachments})
+check("Training Bot is human sized (1.8 - 2.2 m) and faces +Z", 1.8 <= geo.bounds(bot.mesh)[1][1] <= 2.2 and geo.bounds(bot.mesh)[1][2] > 0.5)
+for n in ("Tgt_Paper", "Tgt_Wood", "Tgt_Steel"):
+    t = kit_fac.BUILDERS[n]()
+    check(n + " has Stand + Board and a hit attachment", {p["name"] for p in t.parts} == {"Stand", "Board"} and any(x["name"] == "ATT_Hit" for x in t.attachments))
+    check(n + " faces -Z (front detail on the robot side)", geo.bounds(t.parts[1]["mesh"])[0][2] < -0.02)
+check("Facility prefab folders", all(pipe.Paths(Path(".")).prefab_rel(json.loads((Path(__file__).resolve().parents[1] / "pipeline_config.json").read_text()), c, "X_Y").startswith("Assets/Game/Prefabs/" + f + "/") for c, f in (("Fac", "Facility"), ("Rbt", "Robots"), ("Tgt", "Targets"))))
+check("Lane floor tile is 16 m long (matches the range view lane length)", abs(geo.bounds(kit_fac.build_lane_floor().mesh)[1][2] * 2 - 16.0) < 0.01)
+
+# generation through the pipeline (fake adapter): sidecars for every new asset
+for kit, builders in (("gras_kit", kit_gras.BUILDERS), ("fac_kit", kit_fac.BUILDERS)):
+    rootk = mkroot()
+    check(kit + " generation ok", pipe.run_kit(kit, builders, argv=["--project-root", str(rootk)], adapter=FakeAdapter(), gate=False) == 0)
+    pk = pipe.Paths(rootk)
+    for n, b in builders.items():
+        cat = b().category
+        check(n + " sidecar + fbx written", pk.sidecar(cat, n).exists() and pk.fbx(cat, n).exists())
+    shutil.rmtree(rootk, ignore_errors=True)
+
 # 2. projectile design rules (V2.5): low wall must not block the 1.0 m band, others must
 specs = {n: b() for n, b in kit_env.BUILDERS.items()}
 check("low wall does not block chest band", not pipe.chest_band_blocked(specs["Env_Wall_Low_4m"].colliders))
@@ -234,7 +318,7 @@ root2 = mkroot()
 check("dry run writes nothing", run(root2, None, ["--assets", "Env_Pillar", "--dry-run"]) == 0 and not pipe.Paths(root2).fbx("Env", "Env_Pillar").exists())
 
 shutil.rmtree(root, ignore_errors=True); shutil.rmtree(root2, ignore_errors=True)
-total = len(kit_env.BUILDERS) + len(kit_chr.BUILDERS) + len(kit_wpn.BUILDERS)
+total = len(kit_env.BUILDERS) + len(kit_chr.BUILDERS) + len(kit_wpn.BUILDERS) + len(kit_gras.BUILDERS) + len(kit_fac.BUILDERS)
 if failures:
     print("\n%d check(s) FAILED" % len(failures))
     sys.exit(1)

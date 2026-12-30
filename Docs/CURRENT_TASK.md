@@ -1,5 +1,15 @@
 # Current Task
 
+## Update 2026-12-29 (V6-V8 revision implemented, waiting for compile and review)
+Revision of the combined V6-V8 milestone: 150 x 150 m configurable arena, simplified decoration and collision, production minimap (M for the expanded map), off-camera spawning with emergence effect, benchmarks. Not compiled, generated or run. Next for the director: Docs/V6_V8_TESTS.md section G (setup and checklist), paste Console errors, test, report. Phase 7 has NOT been started.
+
+## Update 2026-12-29 (V6+V7+V8 implemented, waiting for generation and review)
+Combined milestone "Environments, Facilities and Visual Polish" is implemented but not generated, compiled or run. Next for the director: follow Docs/V6_V8_TESTS.md section A (generate 3f / 3g, build prefabs, build the Grasslands arena, assign the Range facility kit), paste Console errors, test, and report. After review the Visual Development milestone can be closed. Phase 7 has NOT been started.
+
+
+## Update 2026-12-29 (V4+V5 closed, V6+V7+V8 started)
+V4+V5 closed by the director on qualitative approval ("look good"). Individual V4/V5 tests and all performance numbers remain UNVERIFIED (not reported). V6, V7 and V8 are combined into **Environments, Facilities and Visual Polish** (approved, one pass). Phase 7 has NOT been started. V2.7 benchmark numbers are still outstanding.
+
 ## Update 2026-12-29 (V4+V5 implemented)
 **V4+V5 Character, Enemy and Weapon Visuals** is implemented in one pass (Docs/V4_V5_VISUALS.md) and waits for the director's Blender generation, Unity compile, visual review and tests (Docs/V4_V5_TESTS.md). Nothing was compiled, generated or looked at; only the Python pipeline tests ran (20 assets pass). Performance is unmeasured. V6 has NOT been started. The V2.7 benchmark numbers are still outstanding.
 

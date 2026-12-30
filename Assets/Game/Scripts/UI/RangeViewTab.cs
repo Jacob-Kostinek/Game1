@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using InfinityForge.Automation;
 using InfinityForge.RangeView;
 using InfinityForge.Weapons;
@@ -67,6 +68,11 @@ namespace InfinityForge.UI
         /// <summary>V4/V5: lets the picture show each robot's real weapon model (no catalogs = the old gun block).</summary>
         public void SetWeaponVisuals(WeaponVisualCatalog visuals, WeaponCatalog weapons) { scene.WeaponVisuals = visuals; scene.WeaponCatalog = weapons; }
 
+        private Func<IReadOnlyList<WeaponInstance>> unassignedProvider;
+
+        /// <summary>V6-V8: where the weapon rack gets the weapons that are neither equipped nor on a robot (read only).</summary>
+        public void SetUnassignedProvider(Func<IReadOnlyList<WeaponInstance>> provider) { unassignedProvider = provider; }
+
         public void SetNarrow(bool narrow) => body.EnableInClassList("range-view__body--narrow", narrow);
 
         /// <summary>Starts or stops drawing. While not shown, no camera renders, nothing ticks and the picture is freed.</summary>
@@ -74,6 +80,7 @@ namespace InfinityForge.UI
         {
             if (want == shown) return;
             shown = want;
+            InfinityForge.Audio.AudioContext.RangeViewOpen = want;      // V6-V8: the facility hum fades in while the picture is drawn
             if (want)
             {
                 scene.Show();
@@ -93,6 +100,7 @@ namespace InfinityForge.UI
             if (!shown) return;
             ShootingRangeFacility facility = range.Facility;
 
+            scene.UnassignedWeapons = unassignedProvider != null ? unassignedProvider() : null;
             LanePage page = scene.Refresh(facility, range.FindTarget, weaponColor, pageIndex);
             pageIndex = page.PageIndex;
 
@@ -116,6 +124,7 @@ namespace InfinityForge.UI
         public void Dispose()
         {
             shown = false;
+            InfinityForge.Audio.AudioContext.RangeViewOpen = false;
             scene.Dispose();
         }
 

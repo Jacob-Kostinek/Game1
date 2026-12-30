@@ -262,3 +262,17 @@ Dev code is wrapped in `#if UNITY_EDITOR || DEBUG`; `Editor/ReleaseBuildGuard.cs
 
 ## V4/V5 weapon and character visuals (2026-12-29)
 Data: `WeaponVisualCatalog` (entries per weapon id + 7 rarity profiles). Runtime: `PlayerWeaponVisuals` (Player) -> `WeaponVisualRig` (per model) -> `RarityMaterials` (shared per-rarity materials); `CharacterArmIK` + `ProceduralCharacterAnimator` on the Chr_Player prefab; `CorpseEffects` for enemy death copies; `WeaponPreviewService` for UI art. All one-way: they read equipment / presentation events and never write gameplay. See Docs/V4_V5_VISUALS.md.
+
+## Environments, facility and audio (V6-V8, 2026-12-29)
+- `EnvironmentKit` namespace: `EnvironmentDefinition` (data per dimension), `EnvironmentRuntime` (hidden auto-created services: `OcclusionFader`, `SwayManager`, `AmbientEffects`), `Fadeable` / `VegetationSway` components added to prefabs by `KitPrefabBuilder` from sidecar tags, `GrasslandsLayout` (pure, deterministic arena layout + validation) instantiated by the editor `GrasslandsArenaBuilder`. Collision classes (decorative / low / solid) are carried by `GeneratedAssetInfo.collisionClass`.
+- Range View: `RangeViewScene` optionally uses `RangeFacilityKit` (prefab references) with `RangeFacilityVisuals` (room dressing) and `RangeRobotRig` (procedural robot animation). Read-only with respect to the facility; the primitive look is the fallback.
+- `Audio` namespace: `ProceduralAudio` (synthesis), `SoundTable` / `AudioLimiter` (limits), `AudioService` (auto-created pool, subscribes to `PresentationEvents`, level-up and UI), `AudioPreferencesStore` (own JSON file). Presentation only: nothing reads from it.
+- Dependency rule unchanged: gameplay raises one-way events; environment, range visuals and audio only listen.
+
+## V6-V8 revision architecture (2026-12-29)
+- `Environment/ArenaDefinition.cs`: `ArenaDefinition` (ScriptableObject), `ArenaBounds`, `ArenaRuntime` (current bounds, 25 m legacy fallback).
+- `Environment/GrasslandsLayout.cs`: layout generated for an `ArenaSpec`; `Validate` checks open fraction.
+- `Environment/SpawnPresentation.cs`, `EnemyRise.cs`, `DecorCuller.cs`; `SpawnStyle` / `SpawnTier` in `EnvironmentDefinition.cs`.
+- `Enemies/SpawnPlanner.cs` (pure scoring) and `EnemySpawner.cs` (camera-aware placement).
+- `Maps/`: `MapMarkers` (registry), `MapPreferences`, `ArenaMapData`, `MinimapRaster`, `MapService` (HUD binding, M key), `MapSelfTest`.
+- Markers: enemies register in `OnEnable`, loot in `LootSpawner`; future kinds (elite, boss, objective, portal, resource, interactive) have styles and filters but no gameplay.

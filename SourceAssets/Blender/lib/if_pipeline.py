@@ -244,8 +244,9 @@ def check_spec(spec, mesh_stats):
             if c["center"][k] - c["size"][k] / 2 < lo[k] - 0.08 or c["center"][k] + c["size"][k] / 2 > hi[k] + 0.08:
                 warnings.append("collider %d extends more than 8 cm outside the visible mesh on axis %s" % (i, "XYZ"[k]))
                 break
-    if len(spec.mesh.roles) > (10 if spec.parts else 6):
-        warnings.append("%d material roles in one asset (more than %d): consider merging roles" % (len(spec.mesh.roles), 10 if spec.parts else 6))
+    role_limit = 10 if (spec.parts or "multi-role" in spec.tags) else 6
+    if len(spec.mesh.roles) > role_limit:
+        warnings.append("%d material roles in one asset (more than %d): consider merging roles" % (len(spec.mesh.roles), role_limit))
     seen = set()
     for p in spec.parts:
         n = p["name"]
@@ -254,8 +255,8 @@ def check_spec(spec, mesh_stats):
         seen.add(n)
         if not p["mesh"].faces:
             errors.append("part '%s' has no faces" % n)
-        if len(p["mesh"].roles) > 6:
-            warnings.append("part '%s' uses %d material slots (more than 6)" % (n, len(p["mesh"].roles)))
+        if len(p["mesh"].roles) > 8:
+            warnings.append("part '%s' uses %d material slots (more than 8)" % (n, len(p["mesh"].roles)))
         plo, phi = geo.bounds(p["mesh"])
         if any(p["pivot"][k] < lo[k] - 0.3 or p["pivot"][k] > hi[k] + 0.3 for k in range(3)):
             warnings.append("part '%s' pivot %s is more than 30 cm outside the asset bounds" % (n, [round(v, 2) for v in p["pivot"]]))

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4a51e8abbe4734390ec87c55ede48a, type: 3}
+  m_Name: Env_Grasslands
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.EnvironmentKit.EnvironmentDefinition
+  displayName: Grasslands
+  dimensionId: grasslands
+  visualProfile: {fileID: 11400000, guid: 142e45c9a0c107b45a114998eefb20b7, type: 2}
+  ambient:
+    enabled: 1
+    color: {r: 1, g: 0.95, b: 0.65, a: 0.85}
+    secondaryColor: {r: 1, g: 1, b: 1, a: 0.55}
+    ratePerSecond: 7
+    size: 0.09
+    lifetime: 10
+    area: {x: 18, y: 3.2, z: 18}
+    drift: {x: 0.28, y: 0.05, z: 0.12}
+    turbulence: 0.4
+    maxParticles: 120
+  windSway: 1
+  ambienceId: grasslands
+  notes: First dimension (Faceted Natural). Pollen drifting in the wind; trees sway near the player.

@@ -27,6 +27,10 @@ namespace InfinityForge.Benchmarks
             all &= Add(sb, "Benchmark tools", BenchmarkSelfTest.Run(out string m), m);
             all &= Add(sb, "UI (V3)", InfinityForge.UI.UiSelfTest.Run(out string n), n);
             all &= Add(sb, "Weapon visuals (V4/V5)", InfinityForge.Weapons.WeaponVisualsSelfTest.Run(out string o), o);
+            all &= Add(sb, "Environments (V6-V8)", InfinityForge.EnvironmentKit.EnvironmentSelfTest.Run(out string p), p);
+            all &= Add(sb, "Audio (V6-V8)", InfinityForge.Audio.AudioSelfTest.Run(out string q), q);
+            all &= Add(sb, "Map (V6-V8 revision)", InfinityForge.Maps.MapSelfTest.Run(out string mp), mp);
+            all &= Add(sb, "Spawning (V6-V8 revision)", InfinityForge.Enemies.SpawnSelfTest.Run(out string sp), sp);
             sb.Insert(0, all ? "REGRESSION: all self-tests passed\n" : "REGRESSION: FAILURES\n");
             report = sb.ToString();
             allPassed = all;

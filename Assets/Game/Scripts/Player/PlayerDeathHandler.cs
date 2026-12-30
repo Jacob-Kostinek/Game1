@@ -22,6 +22,9 @@ namespace InfinityForge.Player
         private CharacterController controller;
         private Vector3 startPosition;
 
+        /// <summary>Where the player reappears (read-only; the minimap shows it).</summary>
+        public Vector3 RespawnPosition { get { return respawnPoint != null ? respawnPoint.position : (Application.isPlaying ? startPosition : transform.position); } }
+
         public bool IsRespawning { get; private set; }
         public float RemainingSeconds { get; private set; }
 

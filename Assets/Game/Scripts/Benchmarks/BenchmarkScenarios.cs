@@ -7,7 +7,10 @@ namespace InfinityForge.Benchmarks
     public enum ScenarioKind { Combat, Soak, Cleanup, Regression }
 
     /// <summary>Which visual-settings set a run uses. Every run starts from the DEFAULT preferences (not your saved ones) so runs are comparable.</summary>
-    public enum PrefsVariant { Defaults, ParticlesHalf, ParticlesOff, NumbersAll, NumbersCombined, NumbersDisabled, PresentationMinimal }
+    /// <summary>V6-V8 revision: what the minimap does during a scenario. Default leaves the player's own map settings alone.</summary>
+    public enum MapBenchMode { Default, Off, Compact, Expanded }
+
+    public enum PrefsVariant { Defaults, ParticlesHalf, ParticlesOff, NumbersAll, NumbersCombined, NumbersDisabled, PresentationMinimal, EnvironmentOff }
 
     /// <summary>One repeatable benchmark scenario. Same seed + same settings = same enemy placement, aim sweep and shot schedule.</summary>
     public sealed class BenchmarkScenario
@@ -25,6 +28,11 @@ namespace InfinityForge.Benchmarks
         public PrefsVariant prefs = PrefsVariant.Defaults;
         public bool logsEnabled;            // false = Console info/warnings suppressed during the run (errors still shown)
         public int seed = 1234;
+        public float lootDropsPerSecond;     // V6-V8: extra guaranteed loot drops around the player (the loot visuals and pickups cost)
+        public MapBenchMode map = MapBenchMode.Default;   // V6-V8 revision: Off / Compact / Expanded forces the minimap state for the run (in memory, never saved)
+        public float spawnEffectsPerSecond;  // V6-V8 revision: enemy spawn emergence bursts per second (dust and grass blades), to measure the effect budget
+        public bool spreadAcrossArena;       // V6-V8 revision: enemies start spread over the whole arena instead of in a ring around the player
+        public int rangeLanes;               // V6-V8: > 0 also draws a full test Range View facility with this many lanes, robots and targets
 
         public BenchmarkScenario Clone(string newName, string newDescription)
         {
@@ -56,6 +64,12 @@ namespace InfinityForge.Benchmarks
 
         public static BenchmarkScenario CollisionStress() { return new BenchmarkScenario { name = "CollisionStress", enemies = 120, shotsPerSecond = 40f, ringMin = 4f, ringMax = 9f, description = "Projectile collision stress: 120 enemies packed 4-9 m around the player, 40 shots/s (every bullet sweeps through many colliders)." }; }
 
+        public static BenchmarkScenario LootHeavy() { return new BenchmarkScenario { name = "LootHeavy", enemies = 40, shotsPerSecond = 20f, lootDropsPerSecond = 12f, description = "Large loot quantities: 12 guaranteed drops per second (rarities mixed) while fighting 40 enemies; checks loot visuals, pickups and the effect budget." }; }
+
+        public static BenchmarkScenario RangeFull() { return new BenchmarkScenario { name = "RangeFull", enemies = 0, rangeLanes = 24, description = "Shooting Range View with a full 24-lane facility (24 robots, weapon models, targets, animation, ambient particles) drawn while the arena idles." }; }
+
+        public static BenchmarkScenario RangeAndCombat() { return new BenchmarkScenario { name = "RangeAndCombat", enemies = 40, shotsPerSecond = 15f, rangeLanes = 24, description = "Worst case: a full 24-lane Range View drawn at the same time as 40-enemy combat." }; }
+
         private static BenchmarkScenario Numbers(PrefsVariant v)
         {
             return new BenchmarkScenario { name = "Numbers_" + v, enemies = 100, shotsPerSecond = 30f, prefs = v, description = "Damage-number cost: 100 enemies, 30 shots/s, damage number mode " + v + "." };
@@ -83,6 +97,33 @@ namespace InfinityForge.Benchmarks
             BenchmarkScenario logs = ext.Clone("Visual_ConsoleLogsOn", "CombatExtreme with Console logging enabled (Damageable logs every hit in Editor/dev builds)."); logs.logsEnabled = true; visual.scenarios.Add(logs);
             list.Add(visual);
 
+            var env = new BenchmarkSuite { name = "Environments", description = "V6-V8: Grasslands combat (light, dense, high fire rate), large loot quantities, environment effects on / off, and the full Range View." };
+            env.scenarios.AddRange(new[]
+            {
+                CombatLight().Clone("Grass_CombatLight", "Grasslands combat, normal density (10 enemies, real weapon fire rate)."),
+                CombatDense().Clone("Grass_CombatDense", "Grasslands combat, dense (60 enemies, 15 shots/s)."),
+                FireStress().Clone("Grass_FireStress", "Grasslands, high fire rate (60 shots/s into 20 enemies)."),
+                LootHeavy()
+            });
+            BenchmarkScenario envOn = CombatDense().Clone("Env_EffectsOn", "CombatDense with environment effects at 100% (wind sway and ambient particles).");
+            BenchmarkScenario envOff = CombatDense().Clone("Env_EffectsOff", "CombatDense with environment effects at 0% (isolates the cost of wind and ambient particles)."); envOff.prefs = PrefsVariant.EnvironmentOff;
+            env.scenarios.Add(envOn); env.scenarios.Add(envOff);
+            env.scenarios.Add(RangeFull()); env.scenarios.Add(RangeAndCombat());
+            // larger arena, minimap and spawn presentation (V6-V8 revision)
+            BenchmarkScenario spread = CombatDense().Clone("Arena_Spread", "Large arena: 60 enemies start spread over the whole 100 x 100 m arena and converge on the player (many animated models, far and near).");
+            spread.spreadAcrossArena = true;
+            env.scenarios.Add(spread);
+            BenchmarkScenario mapOff = CombatDense().Clone("Map_Off", "CombatDense with the minimap disabled (reference for the minimap cost)."); mapOff.map = MapBenchMode.Off;
+            BenchmarkScenario mapOn = CombatDense().Clone("Map_Compact", "CombatDense with the compact minimap at its default size and 10 Hz."); mapOn.map = MapBenchMode.Compact;
+            BenchmarkScenario mapBig = CombatDense().Clone("Map_Expanded", "CombatDense with the expanded arena map open (larger redraw, 5 Hz)."); mapBig.map = MapBenchMode.Expanded;
+            BenchmarkScenario mapCrowd = CombatExtreme().Clone("Map_CrowdCompact", "150 enemies and 40 shots/s with the compact minimap on: checks that marker clustering keeps a crowd cheap."); mapCrowd.map = MapBenchMode.Compact;
+            BenchmarkScenario mapLoot = LootHeavy().Clone("Map_LootCompact", "LootHeavy (12 drops/s) with the compact minimap on: loot markers and rarity colours under load."); mapLoot.map = MapBenchMode.Compact;
+            env.scenarios.Add(mapOff); env.scenarios.Add(mapOn); env.scenarios.Add(mapBig); env.scenarios.Add(mapCrowd); env.scenarios.Add(mapLoot);
+            BenchmarkScenario spawnFx = CombatLight().Clone("SpawnEffects", "Enemy spawn presentation stress: 12 emergence bursts per second (dust and grass blades) during light combat.");
+            spawnFx.spawnEffectsPerSecond = 12f;
+            env.scenarios.Add(spawnFx);
+            list.Add(env);
+
             var soak10 = new BenchmarkSuite { name = "Soak10min", description = "10 minutes of steady dense combat; reports 30 s windows to expose memory growth and slowdown." };
             soak10.scenarios.Add(new BenchmarkScenario { name = "Soak10min", kind = ScenarioKind.Soak, enemies = 60, shotsPerSecond = 12f, durationSeconds = 600f, warmupSeconds = 5f, description = "Extended session: 60 enemies, 12 shots/s for 10 minutes." });
             list.Add(soak10);
@@ -99,8 +140,8 @@ namespace InfinityForge.Benchmarks
             regression.scenarios.Add(new BenchmarkScenario { name = "Regression", kind = ScenarioKind.Regression, warmupSeconds = 0f, durationSeconds = 0f, description = "All self-tests." });
             list.Add(regression);
 
-            var full = new BenchmarkSuite { name = "Full", description = "Standard + DamageNumbers + VisualSettings + CleanupAndReload + Regression." };
-            foreach (string n in new[] { "Standard", "DamageNumbers", "VisualSettings", "CleanupAndReload", "Regression" })
+            var full = new BenchmarkSuite { name = "Full", description = "Standard + DamageNumbers + VisualSettings + Environments + CleanupAndReload + Regression." };
+            foreach (string n in new[] { "Standard", "DamageNumbers", "VisualSettings", "Environments", "CleanupAndReload", "Regression" })
                 foreach (BenchmarkSuite s in list) if (s.name == n) full.scenarios.AddRange(s.scenarios);
             list.Add(full);
             return list;
@@ -114,12 +155,13 @@ namespace InfinityForge.Benchmarks
             {
                 case PrefsVariant.ParticlesHalf: p.particleDensity = 0.5f; break;
                 case PrefsVariant.ParticlesOff: p.particleDensity = 0f; break;
+                case PrefsVariant.EnvironmentOff: p.environmentEffects = 0f; break;
                 case PrefsVariant.NumbersAll: p.damageNumberMode = DamageNumberMode.All; break;
                 case PrefsVariant.NumbersCombined: p.damageNumberMode = DamageNumberMode.Combined; break;
                 case PrefsVariant.NumbersDisabled: p.damageNumberMode = DamageNumberMode.Disabled; break;
                 case PrefsVariant.PresentationMinimal:
                     p.particleDensity = 0f; p.muzzleFlashIntensity = 0f; p.projectileTrailVisibility = 0f; p.impactIntensity = 0f;
-                    p.deathEffectIntensity = 0f; p.lootEffectIntensity = 0f; p.damageNumberMode = DamageNumberMode.Disabled; p.screenShake = 0f;
+                    p.deathEffectIntensity = 0f; p.lootEffectIntensity = 0f; p.environmentEffects = 0f; p.damageNumberMode = DamageNumberMode.Disabled; p.screenShake = 0f;
                     break;
             }
             p.Clamp();
@@ -130,7 +172,7 @@ namespace InfinityForge.Benchmarks
         {
             return "particles " + (p.particleDensity * 100f).ToString("0") + "%, flash " + p.muzzleFlashIntensity.ToString("0.0#") + ", trails " + p.projectileTrailVisibility.ToString("0.0#")
                 + ", impact " + p.impactIntensity.ToString("0.0#") + ", death " + p.deathEffectIntensity.ToString("0.0#") + ", loot " + p.lootEffectIntensity.ToString("0.0#")
-                + ", numbers " + p.damageNumberMode + ", shake " + p.screenShake.ToString("0.0#");
+                + ", environment " + p.environmentEffects.ToString("0.0#") + ", numbers " + p.damageNumberMode + ", shake " + p.screenShake.ToString("0.0#");
         }
     }
 }

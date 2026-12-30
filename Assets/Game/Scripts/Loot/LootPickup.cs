@@ -18,6 +18,17 @@ namespace InfinityForge.Loot
         private PlayerInventory playerInventory;
         private float nextFullNotice;
 
+        private InfinityForge.Maps.MapMarker mapMarker;
+
+        /// <summary>Remembers the minimap marker so it is removed together with this pickup (display only).</summary>
+        public void SetMapMarker(InfinityForge.Maps.MapMarker marker) { mapMarker = marker; }
+
+        private void OnDestroy()
+        {
+            InfinityForge.Maps.MapMarkerRegistry.Unregister(mapMarker);
+            mapMarker = null;
+        }
+
         public void Initialize(WeaponInstance weapon, string label, float radius, float lifetimeSeconds)
         {
             this.weapon = weapon;

@@ -17,6 +17,9 @@ namespace InfinityForge.Enemies
     public class EnemyController : MonoBehaviour
     {
         [SerializeField] private EnemyConfig config;
+
+        /// <summary>The enemy's config (read-only; the benchmark tools use it to reach the loot table).</summary>
+        public EnemyConfig Config { get { return config; } }
         [Tooltip("Who to chase. If empty, the player is found automatically.")]
         [SerializeField] private Transform target;
 
@@ -27,6 +30,15 @@ namespace InfinityForge.Enemies
         private PlayerCharacterLevel playerLevel;
         private LootSpawner lootSpawner;
         private float attackCooldown;
+
+        private float activeAt;
+        private InfinityForge.Maps.MapMarker mapMarker;
+
+        /// <summary>True while a spawn animation is still running: the enemy neither moves nor attacks (V6-V8 revision).</summary>
+        public bool IsSpawning { get { return Time.time < activeAt; } }
+
+        /// <summary>Holds the enemy still for this many seconds (the spawn animation). Called by the spawner right after creating it.</summary>
+        public void BeginSpawnDelay(float seconds) { activeAt = seconds > 0f ? Time.time + seconds : 0f; }
 
         /// <summary>Raised each time this enemy lands an attack (presentation hook, e.g. the Swarmer's lunge animation). No gameplay effect.</summary>
         public event System.Action Attacked;
@@ -65,6 +77,18 @@ namespace InfinityForge.Enemies
             if (target != null) targetHealth = target.GetComponentInParent<Damageable>();
         }
 
+        private void OnEnable()
+        {
+            // Minimap (V6-V8 revision): a display-only marker that disappears with the enemy. Nothing here affects gameplay.
+            mapMarker = InfinityForge.Maps.MapMarkerRegistry.Register(transform, InfinityForge.Maps.MapMarkerKind.Enemy, InfinityForge.Maps.MapMarkerStyle.EnemyColor, 0, GetComponent<Damageable>());
+        }
+
+        private void OnDisable()
+        {
+            InfinityForge.Maps.MapMarkerRegistry.Unregister(mapMarker);
+            mapMarker = null;
+        }
+
         private void OnDestroy()
         {
             if (selfHealth != null && selfHealth.Health != null) selfHealth.Health.Died -= OnDied;
@@ -80,6 +104,7 @@ namespace InfinityForge.Enemies
         private void FixedUpdate()
         {
             if (config == null || target == null || CombatPause.IsPaused) return;
+            if (Time.time < activeAt) return;   // spawn animation still running: no movement, no attack
 
             float dt = Time.fixedDeltaTime;
             attackCooldown = Mathf.Max(0f, attackCooldown - dt);

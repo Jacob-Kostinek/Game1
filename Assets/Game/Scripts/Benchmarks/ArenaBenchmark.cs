@@ -7,7 +7,9 @@ using System.IO;
 using System.Text;
 using InfinityForge.Combat;
 using InfinityForge.Enemies;
+using InfinityForge.EnvironmentKit;
 using InfinityForge.Loot;
+using InfinityForge.Maps;
 using InfinityForge.Player;
 using InfinityForge.Presentation;
 using InfinityForge.Saving;
@@ -55,6 +57,13 @@ namespace InfinityForge.Benchmarks
         private float shotAccumulator;
         private int shotsFired, enemiesSpawned, playerDeaths;
         private bool sessionStarted, wasDead;
+        private MapPreferences mapOriginal;            // V6-V8 revision: the player's map settings while a scenario overrides them
+        private bool mapApplied;
+        private float spawnFxAccumulator;
+        private RangeViewBenchmarkRig rangeRig;       // V6-V8: optional full Range View test facility
+        private float lootAccumulator;
+        private LootSpawner lootSpawner;
+        private InfinityForge.Enemies.EnemyConfig lootConfig;
 
         // log counting
         private int logInfo, logWarn, logError;
@@ -233,6 +242,8 @@ namespace InfinityForge.Benchmarks
             if (weapon != null) weapon.DevForceTrigger = false;
             if (player != null) { player.DevSetAimOverride(false, Vector3.zero); player.UnblockInput(); }
             ClearEnemies(false);
+            RestoreMap();
+            DisposeRangeRig();
             Debug.unityLogger.filterLogType = LogType.Log;
         }
 
@@ -249,6 +260,8 @@ namespace InfinityForge.Benchmarks
         private void Drive(BenchmarkScenario sc, float dt, float t)
         {
             if (player == null) return;
+            if (rangeRig != null) rangeRig.Tick(dt);
+            DriveLoot(sc, dt);
             if (playerHealth != null)
             {
                 bool dead = playerHealth.Health.IsDead;
@@ -271,9 +284,23 @@ namespace InfinityForge.Benchmarks
                 double a = rng.NextDouble() * Math.PI * 2d;
                 double r = sc.ringMin + rng.NextDouble() * (sc.ringMax - sc.ringMin);
                 Vector3 pos = new Vector3(c.x + (float)(Math.Cos(a) * r), spawner.transform.position.y, c.z + (float)(Math.Sin(a) * r));
+                if (sc.spreadAcrossArena) pos = ArenaRuntime.Current.Sample((float)rng.NextDouble(), (float)rng.NextDouble(), 4f, spawner.transform.position.y);
                 EnemyController e = Instantiate(spawner.EnemyPrefab, pos, Quaternion.identity);
                 benchEnemies.Add(e);
                 enemiesSpawned++;
+            }
+
+            if (sc.spawnEffectsPerSecond > 0f)
+            {
+                EnvironmentRuntime services = EnvironmentRuntime.Instance;
+                spawnFxAccumulator += sc.spawnEffectsPerSecond * dt;
+                int bursts = Mathf.Min((int)spawnFxAccumulator, 6);
+                spawnFxAccumulator -= Mathf.Floor(spawnFxAccumulator);
+                for (int i = 0; i < bursts && services != null && services.Spawns != null; i++)
+                {
+                    double a2 = rng.NextDouble() * Math.PI * 2d, r2 = 6d + rng.NextDouble() * 12d;
+                    services.Spawns.EmitBurst(new Vector3(c.x + (float)(Math.Cos(a2) * r2), 0f, c.z + (float)(Math.Sin(a2) * r2)), SpawnTier.Normal);
+                }
             }
 
             if (sc.shotsPerSecond > 0f)
@@ -285,11 +312,74 @@ namespace InfinityForge.Benchmarks
             }
         }
 
+        /// <summary>V6-V8: guaranteed extra drops around the player (uses the real LootSpawner and the enemy's loot table, so visuals and pickups are the real ones).</summary>
+        private void DriveLoot(BenchmarkScenario sc, float dt)
+        {
+            if (sc.lootDropsPerSecond <= 0f) return;
+            if (lootSpawner == null) lootSpawner = FindAnyObjectByType<LootSpawner>();
+            if (lootConfig == null && spawner != null && spawner.EnemyPrefab != null)
+            {
+                var ec = spawner.EnemyPrefab.GetComponent<EnemyController>();
+                lootConfig = ec != null ? ec.Config : null;
+            }
+            if (lootSpawner == null || lootConfig == null || lootConfig.lootTable == null) return;
+            lootAccumulator += sc.lootDropsPerSecond * dt;
+            int n = Mathf.Min((int)lootAccumulator, 6);
+            lootAccumulator -= Mathf.Floor(lootAccumulator);
+            Vector3 c = player.transform.position;
+            for (int i = 0; i < n; i++)
+            {
+                double a = rng.NextDouble() * Math.PI * 2d;
+                double r = 2d + rng.NextDouble() * 14d;
+                lootSpawner.TryDrop(lootConfig.lootTable, new Vector3(c.x + (float)(Math.Cos(a) * r), 0.3f, c.z + (float)(Math.Sin(a) * r)), true);
+            }
+        }
+
+        private void StartRangeRig(BenchmarkScenario sc)
+        {
+            DisposeRangeRig();
+            if (sc.rangeLanes <= 0) return;
+            rangeRig = RangeViewBenchmarkRig.Create(sc.rangeLanes, out string problem);
+            if (rangeRig == null) Say(sc.name + ": Range View rig not built (" + problem + "); the run measures the arena only.");
+            else if (!rangeRig.UsesFacilityKit) Say(sc.name + ": the Range facility kit is not assigned, so the plain primitive Range View was measured.");
+        }
+
+        private void DisposeRangeRig()
+        {
+            if (rangeRig == null) return;
+            rangeRig.Dispose();
+            rangeRig = null;
+        }
+
         private void ApplyPrefs(BenchmarkScenario sc, out VisualPreferences original)
         {
             original = VisualPreferencesStore.Current;
             VisualPreferencesStore.SetForTest(BenchmarkScenarios.PrefsFor(sc.prefs));   // in memory only: never saved to visual_preferences.json
             VisualPreferencesStore.NotifyChanged();
+        }
+
+        /// <summary>V6-V8 revision: forces the minimap state of a scenario (in memory only; the player's map_preferences.json is never written).</summary>
+        private void ApplyMap(BenchmarkScenario sc)
+        {
+            if (sc.map == MapBenchMode.Default) return;
+            mapOriginal = MapPreferencesStore.Current;
+            MapPreferences clone = JsonUtility.FromJson<MapPreferences>(JsonUtility.ToJson(mapOriginal));
+            clone.enabled = sc.map != MapBenchMode.Off;
+            MapPreferencesStore.SetForTest(clone);
+            MapPreferencesStore.NotifyChanged();
+            mapApplied = true;
+            if (MapService.Instance != null) MapService.Instance.SetExpanded(sc.map == MapBenchMode.Expanded);
+            else Say(sc.name + ": the map service is not running (no HUD found yet), so the minimap cost is not included.");
+        }
+
+        private void RestoreMap()
+        {
+            if (!mapApplied) return;
+            mapApplied = false;
+            if (MapService.Instance != null) MapService.Instance.SetExpanded(false);
+            MapPreferencesStore.SetForTest(mapOriginal);
+            MapPreferencesStore.NotifyChanged();
+            mapOriginal = null;
         }
 
         private static void RestorePrefs(VisualPreferences original)
@@ -323,7 +413,11 @@ namespace InfinityForge.Benchmarks
             logInfo = logWarn = logError = 0;
 
             ApplyPrefs(sc, out VisualPreferences original);
+            ApplyMap(sc);
+            spawnFxAccumulator = 0f;
             Debug.unityLogger.filterLogType = sc.logsEnabled ? LogType.Log : LogType.Error;
+            lootAccumulator = 0f;
+            StartRangeRig(sc);
 
             // warm-up (JIT, pools, shader variants, enemy spawn burst)
             float t = 0f;
@@ -335,7 +429,7 @@ namespace InfinityForge.Benchmarks
                 runProgress = 0f;
                 yield return null;
             }
-            if (abortRequested) { RestorePrefs(original); Debug.unityLogger.filterLogType = LogType.Log; yield break; }
+            if (abortRequested) { RestorePrefs(original); RestoreMap(); DisposeRangeRig(); Debug.unityLogger.filterLogType = LogType.Log; yield break; }
 
             GC.Collect();
             yield return null;
@@ -429,6 +523,8 @@ namespace InfinityForge.Benchmarks
             }
 
             RestorePrefs(original);
+            RestoreMap();
+            DisposeRangeRig();
             Debug.unityLogger.filterLogType = LogType.Log;
             if (abortRequested) { Say(sc.name + " aborted."); yield break; }
 

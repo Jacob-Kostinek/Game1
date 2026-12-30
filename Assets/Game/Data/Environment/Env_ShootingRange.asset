@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d4a51e8abbe4734390ec87c55ede48a, type: 3}
+  m_Name: Env_ShootingRange
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.EnvironmentKit.EnvironmentDefinition
+  displayName: Shooting Range facility
+  dimensionId: facility
+  visualProfile: {fileID: 11400000, guid: e67d88d486d5ed14f86eb886f49615ec, type: 2}
+  ambient:
+    enabled: 1
+    color: {r: 1, g: 0.75, b: 0.35, a: 0.9}
+    secondaryColor: {r: 0.8, g: 0.9, b: 1, a: 0.5}
+    ratePerSecond: 5
+    size: 0.05
+    lifetime: 6
+    area: {x: 10, y: 2.5, z: 12}
+    drift: {x: 0.05, y: 0.08, z: 0}
+    turbulence: 0.25
+    maxParticles: 80
+  windSway: 0
+  ambienceId: facility
+  notes: Industrial Moody. Dust motes and the odd spark in the Range View.

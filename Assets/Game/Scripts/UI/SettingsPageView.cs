@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using InfinityForge.Audio;
+using InfinityForge.Maps;
 using InfinityForge.Presentation;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -44,6 +46,8 @@ namespace InfinityForge.UI
         {
             host.PageOpened -= OnPageOpened;
             FlushSave();
+            FlushAudioSave();
+            FlushMapSave();
         }
 
         private void OnPageOpened(PageDefinition page, VisualElement content)
@@ -80,11 +84,15 @@ namespace InfinityForge.UI
             AddTab("effects", "Visual Effects");
             AddTab("combat", "Combat Presentation");
             AddTab("camera", "Camera");
+            AddTab("audio", "Audio");
+            AddTab("map", "Minimap");
             AddTab("access", "Accessibility");
             VisualElement controlsTab = AddTab("controls", "Controls");
             VisualElement saveTab = AddTab("save", "Save Management");
 
             BuildVisualSections();
+            BuildAudioSection();
+            BuildMapSection();
 
             controlsTab.Add(SettingsSection.Create("Controls", out controlsBody));
 
@@ -118,6 +126,7 @@ namespace InfinityForge.UI
             AddPercent(fx, "Impact effect intensity", "Sparks and dust where bullets hit enemies, obstacles and the ground.", () => Prefs.impactIntensity, v => Prefs.impactIntensity = v);
             AddPercent(fx, "Enemy death effect intensity", "The burst when an enemy dies.", () => Prefs.deathEffectIntensity, v => Prefs.deathEffectIntensity = v);
             AddPercent(fx, "Loot effect intensity", "Beams, rings, crystals and sparks on dropped loot. 0 leaves only the plain item.", () => Prefs.lootEffectIntensity, v => Prefs.lootEffectIntensity = v);
+            AddPercent(fx, "Environment effects", "Wind in the trees and the ambient particles of the area (pollen, dust, sparks). 0 turns them off. Reduced motion also turns them off.", () => Prefs.environmentEffects, v => Prefs.environmentEffects = v);
 
             bodies["combat"].Add(SettingsSection.Create("Combat Presentation", out VisualElement combat));
             var modes = new List<string> { "All damage numbers", "Combined damage numbers", "Critical hits only", "Minimal damage numbers", "Disabled" };
@@ -144,6 +153,105 @@ namespace InfinityForge.UI
             reset.AddToClassList("settings-reset");
             access.Add(reset);
             access.Add(SettingsRow.CreateNote("Visual settings are stored in their own file and never touch your character save."));
+        }
+
+        // ------------------------------------------------------------------ audio settings (V6-V8)
+
+        private static AudioPreferences Audio { get { return AudioPreferencesStore.Current; } }
+        private IVisualElementScheduledItem pendingAudioSave;
+        private bool audioDirty;
+
+        private void BuildAudioSection()
+        {
+            bodies["audio"].Clear();
+            bodies["audio"].Add(SettingsSection.Create("Audio", out VisualElement audio));
+            AddAudioPercent(audio, "Master volume", "Everything at once.", () => Audio.master, v => Audio.master = v);
+            AddAudioPercent(audio, "Combat sound effects", "Weapon shots, impacts, enemy deaths and damage you take.", () => Audio.combatSfx, v => Audio.combatSfx = v);
+            AddAudioPercent(audio, "Interface sound effects", "Button clicks, loot pickups, level-ups and warnings.", () => Audio.interfaceSfx, v => Audio.interfaceSfx = v);
+            AddAudioPercent(audio, "Ambient sound", "The wind of the Grasslands and the hum of the Shooting Range.", () => Audio.ambient, v => Audio.ambient = v);
+            var reset = new Button(() => { AudioPreferencesStore.ResetToDefaults(); BuildAudioSection(); }) { text = "Reset audio settings to defaults" };
+            reset.AddToClassList("settings-reset");
+            audio.Add(reset);
+            audio.Add(SettingsRow.CreateNote("There is no music volume yet because the game has no music tracks. Audio settings are stored in their own file and never touch your character save."));
+        }
+
+        private void AddAudioPercent(VisualElement body, string label, string description, Func<float> get, Action<float> set)
+        {
+            var slider = new SliderInt(0, 100) { value = Mathf.RoundToInt(get() * 100f), showInputField = true };
+            slider.RegisterValueChangedCallback(e =>
+            {
+                set(e.newValue / 100f);
+                audioDirty = true;
+                AudioPreferencesStore.NotifyChanged();
+                if (pendingAudioSave == null) pendingAudioSave = list.schedule.Execute(FlushAudioSave);
+                pendingAudioSave.ExecuteLater(600);
+            });
+            body.Add(SettingsRow.Create(label + " (%)", description, slider));
+        }
+
+        private void FlushAudioSave()
+        {
+            if (!audioDirty) return;
+            audioDirty = false;
+            AudioPreferencesStore.Save();
+        }
+
+        // ------------------------------------------------------------------ minimap settings (V6-V8 revision)
+
+        private static MapPreferences MapPrefs { get { return MapPreferencesStore.Current; } }
+        private IVisualElementScheduledItem pendingMapSave;
+        private bool mapDirty;
+        private static string[] RarityNames { get { return new[] { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Divine" }; } }
+
+        private void BuildMapSection()
+        {
+            bodies["map"].Clear();
+            bodies["map"].Add(SettingsSection.Create("Minimap", out VisualElement map));
+            AddMapToggle(map, "Show minimap", "The small map under the money display. Press M for the large arena map.", () => MapPrefs.enabled, v => MapPrefs.enabled = v);
+            AddMapSlider(map, "Minimap size (pixels)", "How big the minimap is on screen.", MapPreferences.MinSizePixels, MapPreferences.MaxSizePixels, () => MapPrefs.sizePixels, v => MapPrefs.sizePixels = v);
+            AddMapSlider(map, "Minimap opacity (%)", "30 is faint, 100 is solid.", 30, 100, () => Mathf.RoundToInt(MapPrefs.opacity * 100f), v => MapPrefs.opacity = v / 100f);
+            AddMapSlider(map, "Minimap zoom (%)", "100 shows 140 m around you, 400 shows 35 m. 200 is about what the camera shows.", 100, 400, () => Mathf.RoundToInt(MapPrefs.zoom * 100f), v => MapPrefs.zoom = v / 100f);
+            AddMapToggle(map, "Show enemies", "Red dots; crowds merge into larger dots.", () => MapPrefs.showEnemies, v => MapPrefs.showEnemies = v);
+            AddMapToggle(map, "Show loot", "Weapons on the ground, in their rarity colour.", () => MapPrefs.showLoot, v => MapPrefs.showLoot = v);
+
+            var rarity = new DropdownField(new List<string>(RarityNames), Mathf.Clamp(MapPrefs.minLootRarity, 0, RarityNames.Length - 1));
+            rarity.RegisterValueChangedCallback(e => { MapPrefs.minLootRarity = Mathf.Max(0, Array.IndexOf(RarityNames, e.newValue)); MapChanged(); });
+            map.Add(SettingsRow.Create("Minimum loot rarity", "Loot below this rarity is hidden on the maps (it still drops and can be picked up).", rarity));
+
+            AddMapToggle(map, "Show landmarks", "Gold diamonds for the monolith, the well, the cairn and the ruined arches.", () => MapPrefs.showLandmarks, v => MapPrefs.showLandmarks = v);
+            var reset = new Button(() => { MapPreferencesStore.ResetToDefaults(); BuildMapSection(); }) { text = "Reset minimap settings to defaults" };
+            reset.AddToClassList("settings-reset");
+            map.Add(reset);
+            map.Add(SettingsRow.CreateNote("Map settings are stored in their own file and never touch your character save. The map only displays information; it never changes gameplay."));
+        }
+
+        private void AddMapSlider(VisualElement body, string label, string description, int min, int max, Func<int> get, Action<int> set)
+        {
+            var slider = new SliderInt(min, max) { value = Mathf.Clamp(get(), min, max), showInputField = true };
+            slider.RegisterValueChangedCallback(e => { set(e.newValue); MapChanged(); });
+            body.Add(SettingsRow.Create(label, description, slider));
+        }
+
+        private void AddMapToggle(VisualElement body, string label, string description, Func<bool> get, Action<bool> set)
+        {
+            var toggle = new Toggle { value = get() };
+            toggle.RegisterValueChangedCallback(e => { set(e.newValue); MapChanged(); });
+            body.Add(SettingsRow.Create(label, description, toggle));
+        }
+
+        private void MapChanged()
+        {
+            mapDirty = true;
+            MapPreferencesStore.NotifyChanged();
+            if (pendingMapSave == null) pendingMapSave = list.schedule.Execute(FlushMapSave);
+            pendingMapSave.ExecuteLater(600);
+        }
+
+        private void FlushMapSave()
+        {
+            if (!mapDirty) return;
+            mapDirty = false;
+            MapPreferencesStore.Save();
         }
 
         private void AddPercent(VisualElement body, string label, string description, Func<float> get, Action<float> set, float min = 0f, float max = 1f)
@@ -184,6 +292,7 @@ namespace InfinityForge.UI
             controlsBody.Add(SettingsRow.CreateInfo("Fire weapon", "Hold left mouse button"));
             controlsBody.Add(SettingsRow.CreateInfo("Collapse or expand the menu", "Tab"));
             controlsBody.Add(SettingsRow.CreateInfo("Close the open page", "Escape"));
+            controlsBody.Add(SettingsRow.CreateInfo("Open or close the arena map", "M"));
 
             if (navigation.Config != null)
             {

@@ -371,3 +371,27 @@ Decisions here are approved by the game director and override GAME_DESIGN.md whe
 - UI weapon art uses one hidden stage, an on-demand camera and cached thumbnails (no camera per row).
 - Enemy deaths use a pooled, script-free copy of the model (gameplay still destroys the enemy at once), so no AI/loot/XP timing changed.
 - Enemy archetypes beyond the Swarmer are dev previews only (no config, stats or AI).
+
+## V6-V8 decisions (2026-12-29)
+- Camera occlusion is solved by shrinking tall scenery (canopy scale / structure height) instead of transparency, because the stylized shader is opaque; colliders are never touched.
+- Collision classes: decorative / low (top below 0.88 m, projectiles pass) / solid. Visible natural boundaries only, no invisible walls.
+- Enemy AI is unchanged: solids stay in the perimeter and outer sections, the centre holds only decorative or low pieces; the spawner rejects overlapping spawn points. Navigation remains deferred.
+- Range View stays cosmetic and read-only; the kit is optional with a primitive fallback.
+- All audio is procedural and original (no external audio, no licences). No music control until music exists. Audio settings live in their own file.
+- One shared runtime service set per concern for all future dimensions; each dimension only adds an asset kit, a layout and a definition asset.
+
+## V6-V8 revision decisions (2026-12-29)
+- Arena size is data (`ArenaDefinition`), default 150 x 150 m; the Tactical camera and player scale are unchanged; enemy population, spawn rate, rewards and difficulty are NOT increased automatically.
+- Enemies spawn in a ring around the player (min 10 / max 42 m by default config) so travel time does not grow with the larger arena.
+- Small decoration (rocks, stumps, grass, flowers, small bushes) has no movement collision; large trees, boulders, ruins and boundaries do. Existing prefabs keep old colliders; the builder disables them on placed instances.
+- Minimap is a CPU raster in one texture (no second camera). Map preferences live in `map_preferences.json`, separate from progression saves.
+- Activation timing change: an enemy spawned inside the camera view is inactive for `visibleSpawnDelaySeconds` (0.8 s) while it rises from the ground. Off-camera spawns are unchanged. Set the value to 0 to restore the old behaviour.
+
+## Collision revision (2026-12-29, supersedes the earlier "small decoration has no collision" rule)
+Only grass and flowers can be walked through. Bushes, tree stumps, small rocks (Rock_C/E/F) and logs block movement (class Low: projectiles fly over them); signposts, large trees, boulders, ruins and boundaries block movement and chest-height projectiles. Small rocks/stumps/bushes are scattered only near the edges, so combat areas stay open.
+
+## Collision revision 2 (2026-12-29, supersedes the previous collision revision)
+Bushes and small rocks (Rock_C/E/F) are walk-through again, as are grass and flowers. Stumps and logs block movement (Low, projectiles pass); signposts, large trees, boulders, Rock_D, Rock_Cluster, ruins and boundaries block.
+
+## Collision revision 3 (2026-12-29)
+Env_Rock_C (the 1.8 m flat boulder-sized slab) blocks movement again (Low; projectiles pass). Only the tiny rocks Rock_E and Rock_F, bushes, grass and flowers are walk-through.

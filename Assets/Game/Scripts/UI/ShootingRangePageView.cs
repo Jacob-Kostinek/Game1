@@ -50,6 +50,9 @@ namespace InfinityForge.UI
         [Tooltip("Settings of the cosmetic Range View tab (lanes per group, effect limits, camera). Purely visual.")]
         [SerializeField] private RangeViewSettings rangeViewSettings = new RangeViewSettings();
 
+        /// <summary>The Range View settings (read by the benchmark tools to build a full-size test facility with the same facility kit).</summary>
+        public RangeViewSettings RangeViewSettingsInUse { get { return rangeViewSettings; } }
+
         private PageHost host;
         private NavigationController navigation;
         private TooltipController tooltips;
@@ -318,6 +321,13 @@ namespace InfinityForge.UI
             viewTab = new RangeViewTab(tabView, rangeViewSettings, range, weapon => RarityColor(weapon.Rarity), FullName);
             PlayerWeaponVisuals weaponVisuals = FindAnyObjectByType<PlayerWeaponVisuals>();      // V4/V5: robots show their assigned weapon model
             viewTab.SetWeaponVisuals(weaponVisuals != null ? weaponVisuals.Catalog : null, playerInventory != null ? playerInventory.Catalog : null);
+            viewTab.SetUnassignedProvider(() =>      // V6-V8: the weapon rack shows what the player owns but has not put on a robot
+            {
+                string equipped = playerEquipment != null && playerEquipment.Slots != null && playerEquipment.Slots.PrimaryWeapon != null ? playerEquipment.Slots.PrimaryWeapon.Id : null;
+                ShootingRangeFacility f = range != null ? range.Facility : null;
+                return RangeProjection.AssignableWeapons(playerInventory != null ? playerInventory.Inventory.Items : null, equipped,
+                    id => f != null && f.FindRobotWithWeapon(id) != null);
+            });
 
             bound = true;
             return true;

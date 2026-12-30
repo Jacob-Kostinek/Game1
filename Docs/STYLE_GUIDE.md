@@ -149,3 +149,14 @@ Adopt C1 + zoom + ground ring in the production camera; adopt Chest aiming; prod
 
 ## V3 implementation status (2026-12-29)
 P2 palette, Barlow fonts, duotone icons and the management-interface patterns above were implemented as production UI in V3 (Docs/V3_UI.md). Unverified until the director reviews it in Unity.
+
+## 21. Environments, facilities and audio (V6-V8, 2026-12-29)
+- **Grasslands (Faceted Natural):** greens with warm accents (autumn leaves, dry grass, flowers); stone is grey with moss; soft emissive runes only on landmarks (monolith, respawn circle). Readability first: the combat centre has no tall plants and no solid obstacles.
+- **Shooting Range (Industrial Moody):** dark steel floors, hazard stripes (amber/black), cyan and amber emissive accents kept low, two real lights at most. Robots: pale body, dark joints, one status light (green shooting, amber waiting, dark inactive). Targets: paper = cream, wood = brown, steel = blue-grey; silhouettes differ.
+- **Roles:** `IF_Env_*`, `IF_Fac_*`, `IF_Rbt_*`, `IF_Tgt_*` (see `if_geo.ROLE_COLORS`); one shared material per role.
+- **Effects:** restrained; pollen / dust / sparks only through `AmbientEffects`; sway only near the player; all of it respects Environment effects, Particle density and Reduced motion.
+- **Audio:** procedural, short, soft; combat sounds are never louder than 0.6 of full scale before the player's settings; ambience stays under the effects.
+- **Future dimensions:** same architecture (kit + layout + `EnvironmentDefinition`); each keeps its own profile and palette.
+
+## 22. Minimap and arena map (2026-12-29)
+P2 theme panels and Barlow type; the compact map sits under the currency panel (right 24 px, top 104 px). Colours: enemies red, loot by rarity tier colour, landmarks gold diamonds, respawn teal ring, player light arrow with aim line. Future marker kinds already have colours and shapes (elite, rare, miniboss, boss, objective, portal, resource, interactive). Spawn effect: ground emergence with earthy dust and grass blades; other dimensions use `SpawnStyle` data.

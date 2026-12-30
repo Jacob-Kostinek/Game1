@@ -63,3 +63,9 @@ Tools: see Docs/V2_7_PERFORMANCE.md (Insert panel, suites Standard / DamageNumbe
 
 ## V2.6 additions to measure in V2.7 (nothing measured yet)
 Frame time and allocation with: 100-300 enemies and an SMG at its highest rate (Shift+F12 stress as a worst case for impacts/numbers); 60 visible loot visuals of mixed rarity; Combined vs All damage numbers; particle density 100% vs 50%; the number of draw calls added by the four shared particle systems, up to 48 trails and up to 60 loot visuals (each loot visual is up to about 10 small meshes, not batched); UI Toolkit cost of 40 live damage-number labels. Defaults to tune from the results: `EffectLimits` in `PresentationLibrary`.
+
+## V6-V8 (2026-12-29)
+NOT MEASURED. New benchmark suite **Environments** (and **Full**) cover Grasslands combat, dense combat, high fire rate, large loot quantities, environment effects on/off, a full 24-lane Range View, and the Range View together with combat. Use Docs/V6_V8_TESTS.md section E. 60 FPS at 1080p remains a target only.
+
+## V6-V8 revision (2026-12-29)
+Still NOT MEASURED. Design points only: minimap is one reused 200-320 px texture redrawn at 10 Hz by default with clustered markers; spawn effects use two shared capped particle systems; small decoration is distance-culled at 4 Hz; spawn searches are bounded (24 + 12 attempts, at most 8 spawns per frame). New benchmark scenarios exist to measure these; run them and record the numbers here.

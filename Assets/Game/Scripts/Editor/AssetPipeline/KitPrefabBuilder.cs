@@ -58,6 +58,45 @@ namespace InfinityForge.EditorTools.AssetPipeline
             return s;
         }
 
+        private static bool HasTag(AssetSidecar side, string tag) { return side.tags != null && System.Array.IndexOf(side.tags, tag) >= 0; }
+
+        private static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++) { Transform r = FindDeep(t.GetChild(i), name); if (r != null) return r; }
+            return null;
+        }
+
+        private static Bounds RenderBounds(Transform t)
+        {
+            Renderer[] rs = t.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return new Bounds(t.position, Vector3.one);
+            Bounds b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            return b;
+        }
+
+        /// <summary>Trees: the Canopy part shrinks toward its own base. Stone structures: the model is lowered (scaled in height only).</summary>
+        private static void AddFadeable(GameObject root, GameObject visual, AssetSidecar side)
+        {
+            var f = root.GetComponent<Fadeable>() ?? root.AddComponent<Fadeable>();
+            Transform canopy = FindDeep(visual.transform, "Canopy");
+            f.target = canopy != null ? canopy : visual.transform;
+            f.uniform = canopy != null;
+            Bounds b = RenderBounds(f.target);
+            f.radius = Mathf.Max(0.6f, Mathf.Max(b.extents.x, b.extents.z) * 0.9f);
+            f.centerHeight = Mathf.Max(0.5f, b.center.y);
+            f.minScale = canopy != null ? 0.3f : 0.4f;
+        }
+
+        private static void AddSway(GameObject root, GameObject visual)
+        {
+            Transform canopy = FindDeep(visual.transform, "Canopy");
+            if (canopy == null) return;               // grass tufts etc. are not animated per object
+            var sway = root.GetComponent<VegetationSway>() ?? root.AddComponent<VegetationSway>();
+            sway.target = canopy;
+        }
+
         private static string Categories(string assetName) { int i = assetName.IndexOf('_'); return i > 0 ? assetName.Substring(0, i) : "Env"; }
 
         private static bool Build(AssetSidecar side, bool overwriteInPlace, out string message)
@@ -80,7 +119,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 visual.transform.localPosition = Vector3.zero;
                 visual.transform.localRotation = Quaternion.identity;
                 visual.transform.localScale = Vector3.one;
-                bool isCharacter = side.tags != null && (System.Array.IndexOf(side.tags, "character") >= 0 || System.Array.IndexOf(side.tags, "weapon") >= 0);   // characters and held weapons move: never static
+                // Things that move, scale or sway at runtime are never static: characters, held weapons, swaying / fading scenery, robots, targets and the visual-only facility kit.
+                bool isCharacter = HasTag(side, "character") || HasTag(side, "weapon") || HasTag(side, "sway") || HasTag(side, "fadeable") || HasTag(side, "visual-only");
                 GameObjectUtility.SetStaticEditorFlags(visual, isCharacter ? 0 : StaticEditorFlags.BatchingStatic);
 
                 foreach (MeshRenderer mr in visual.GetComponentsInChildren<MeshRenderer>())
@@ -111,8 +151,12 @@ namespace InfinityForge.EditorTools.AssetPipeline
                         att.transform.localPosition = new Vector3(a.pos[0], a.pos[1], a.pos[2]);
                     }
 
-                if (side.tags != null && System.Array.IndexOf(side.tags, "procedural-animation") >= 0)
+                if (HasTag(side, "procedural-animation"))
                     CharacterRigBuilder.Configure(root, visual, side);
+
+                // V6-V8: environment behaviours. Colliders stay on the root; these components only move the visual child.
+                if (HasTag(side, "fadeable")) AddFadeable(root, visual, side);
+                if (HasTag(side, "sway")) AddSway(root, visual);
 
                 if (side.colliders != null)
                     foreach (SidecarCollider c in side.colliders)
@@ -133,6 +177,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 info.colliderSpecHash = Hashing.ColliderHash(side.colliders);
                 info.blocksMovement = side.nav != null && side.nav.blocksMovement;
                 info.blocksChestBand = side.chestBandBlocked;
+                info.collisionClass = (side.colliders == null || side.colliders.Length == 0) ? EnvCollisionClass.Decorative
+                    : (side.chestBandBlocked ? EnvCollisionClass.Solid : EnvCollisionClass.Low);
                 if (!overwriteInPlace) info.maintenance = AssetMaintenance.Generated;
                 GameObjectUtility.SetStaticEditorFlags(root, isCharacter ? 0 : StaticEditorFlags.BatchingStatic);
 

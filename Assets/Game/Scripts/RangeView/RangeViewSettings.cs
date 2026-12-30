@@ -41,6 +41,19 @@ namespace InfinityForge.RangeView
         [Tooltip("Optional: a simple Unlit material. If empty, the URP Unlit shader is looked up by name (fine in the Editor). Assign one before making a build.")]
         [SerializeField] private Material baseMaterial;
 
+        [Tooltip("V6-V8: the facility, robot and target prefabs. Empty = the plain primitive look. Assigned by Tools > Infinity Forge > Environment > Create and assign Range facility kit.")]
+        [SerializeField] private RangeFacilityKit facilityKit;
+
+        /// <summary>A copy that shows <paramref name="lanes"/> lanes per page (used by the benchmark to measure a full facility on one screen).</summary>
+        public RangeViewSettings CloneWithPageSize(int lanes)
+        {
+            var copy = (RangeViewSettings)MemberwiseClone();
+            copy.visibleLanes = RangeViewPaging.ClampPageSize(lanes);
+            return copy;
+        }
+
+        public RangeFacilityKit FacilityKit => facilityKit != null && facilityKit.IsUsable ? facilityKit : null;
+
         public int PageSize => RangeViewPaging.ClampPageSize(visibleLanes <= 0 ? 10 : visibleLanes);
         public double MaxShotsPerSecond => Finite(maxVisualShotsPerSecond, 8d, 1d, 30d);
         public double MinKillSeconds => Finite(minKillSeconds, 0.4d, 0.05d, 10d);

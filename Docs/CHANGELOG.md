@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-29 - V6-V8 revision: larger arena, simpler decoration, minimap, spawn presentation (NOT compiled, generated or run; nothing measured)
+- Arena: 50 x 50 m (2,500 m2) -> 150 x 150 m (22,500 m2, 9x). Size comes from the new `ArenaDefinition` asset (`Arena_Grasslands.asset`, half-width / half-depth / centre / player spawn), not from constants. Layout generator, validator, builder, spawner, minimap, benchmarks and respawn all read it.
+- Decoration: boundary-weighted scatter, clusters, landmarks, wobbly dirt paths; target 80-97% open combat space (validated at build time, 1 m grid).
+- Collision: Stump and Rock_C are now decoration only. Small decoration never blocks movement; large trees, boulders, ruins and boundary pieces still do. Projectile architecture unchanged.
+- Minimap: new `Scripts/Maps` (data-driven raster into one reused texture, pooled markers, clustering, marker limits, configurable Hz). Compact map in the HUD under the currency panel; expanded arena map on M. Settings > Minimap tab; separate `map_preferences.json`.
+- Spawning: prefers positions outside the camera view (real camera), min player distance, solid/unreachable checks, bounded attempts, safe relaxed fallback. In-view spawns rise out of the ground with dust and grass blades and are held for 0.8 s (configurable). Off-camera spawns behave exactly as before.
+- Future dimensions: `SpawnStyle` / `SpawnTier` data (Wasteland, Sands, Ice, Inferno, Cyber, Void, Celestial); only Grasslands implemented; elite/boss scale prepared, no gameplay.
+- Benchmarks: Environments suite gained Arena_Spread, Map_Off / Compact / Expanded / CrowdCompact / LootCompact and SpawnEffects.
+- Follow-up after first test: default arena enlarged to 150 x 150 m (75 m half-size, minimap window 160 m at zoom 1), a lighter scatter (first tried 0.3), then raised again on request: scatter factor 0.55 (about 70% of the first revision per m2), all 16 edge clusters, 100 perimeter pieces; edge clusters are clamped inside the floor (fixes the North Edge West validation failure). An untouched 50 m `Arena_Grasslands.asset` is upgraded to 75 m by the builder. Open-space ceiling raised to 98.5%.
+- Collision (on request): only grass and flowers are walk-through; stumps, bushes, small rocks and logs block movement (projectiles still pass over them); signposts block fully. Minimap self-test now sizes its background check from the arena.
+- Fix: the Environments self-test (run at Play start by the dev hotkeys) overwrote the live arena bounds and left the 25 m fallback active, so the minimap and the spawner used a 50 x 50 m arena; it now restores the real arena.
+- Fix: audio self-test envelope check silenced all note sounds (EnemyCritical).
+- Unchanged: models, weapons, animation, combat, balance, loot, economy, progression, inventory, saves, camera.
+
+## 2026-12-29 - V6+V7+V8 Environments, Facilities and Visual Polish (implemented in one pass; NOT generated, compiled or run; nothing measured)
+- Blender: `kit_gras.py` (46 Grasslands assets), `kit_fac.py` (21 facility / robot / target assets), new roles and materials, `Env/Fac/Rbt/Tgt` prefab folders, collision-class tests; pipeline tests pass in Python (87 assets).
+- Unity runtime: `Scripts/Environment` (Fadeable, OcclusionFader, VegetationSway, SwayManager, AmbientEffects, EnvironmentRuntime, EnvironmentDefinition, GrasslandsLayout, self-test), new visual preference `environmentEffects`, spawn clearance check in `EnemySpawner` (placement only).
+- Editor: `GrasslandsArenaBuilder` (deterministic Grasslands arena), `RangeFacilityKitTools`, pipeline menu 3f / 3g, collision-class checks in the validator.
+- Range View: kit-based lanes, room dressing, Training Bot with weapon model and animation, three target models with topple/respawn, weapon rack, expansion bay, ambient dust; primitive fallback kept; still purely cosmetic.
+- Audio foundation: procedural sounds, pooled `AudioService` with limits, separate `audio_preferences.json`, Settings > Audio tab.
+- Benchmarks: new Environments suite (Grasslands combat, loot heavy, environment effects on/off, full Range View), included in Full.
+- Gameplay, balance, AI, loot, economy, saves, camera and aiming: unchanged. Docs: V6_V8_ENVIRONMENTS.md, V6_V8_TESTS.md.
+
+
+## 2026-12-29 - V4+V5 closed (qualitative approval only)
+Director: "V4 and V5 look good, and I approve closing the combined milestone." No itemised test or performance measurement was reported, so none is marked verified. V6+V7+V8 combined into one final visual milestone (see below once implemented).
+
 ## V4+V5 review fixes (2026-12-29)
 - Inventory: better/worse changes are now coloured green/red (inline colour in `StatComparison.SetKind`, so no other style rule can override it); equal stays grey. The text still carries the sign.
 - Weapon thumbnails: the preview stage removed the previous model with a deferred `Destroy`, so thumbnails rendered in the same frame drew several weapons on top of each other (oversized pistol, decoration on a Common). The model is now deactivated before destroying. Framing also uses a shared minimum size, so a pistol is drawn smaller than a rifle.

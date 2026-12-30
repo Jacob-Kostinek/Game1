@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a52e4aaa943ecfa4391c10eb0a75f863, type: 3}
+  m_Name: RangeFacilityKit
+  m_EditorClassIdentifier: Assembly-CSharp::InfinityForge.RangeView.RangeFacilityKit
+  laneFloor: {fileID: 0}
+  lanePad: {fileID: 0}
+  laneDivider: {fileID: 0}
+  expansionBay: {fileID: 0}
+  wallBack: {fileID: 0}
+  wallSide: {fileID: 0}
+  truss: {fileID: 0}
+  pipeRun: {fileID: 0}
+  cableBundle: {fileID: 0}
+  hazardStrip: {fileID: 0}
+  floorPlain: {fileID: 0}
+  generator: {fileID: 0}
+  compressor: {fileID: 0}
+  console: {fileID: 0}
+  weaponRack: {fileID: 0}
+  crate: {fileID: 0}
+  barrel: {fileID: 0}
+  robot: {fileID: 0}
+  targetPaper: {fileID: 0}
+  targetWood: {fileID: 0}
+  targetSteel: {fileID: 0}
+  environment: {fileID: 11400000, guid: ed5df6c7f9b3ffd4990dcf6da56ff4e5, type: 2}
+  useLights: 1
+  lightIntensity: 3.2

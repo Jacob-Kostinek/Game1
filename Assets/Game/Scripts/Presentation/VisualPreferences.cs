@@ -38,6 +38,8 @@ namespace InfinityForge.Presentation
         public float impactIntensity = 1f;
         public float deathEffectIntensity = 1f;
         public float lootEffectIntensity = 1f;
+        /// <summary>V6-V8: wind sway of vegetation and the ambient particles of an environment (pollen, dust, sparks). 0 = off.</summary>
+        public float environmentEffects = 1f;
 
         // Combat presentation
         public DamageNumberMode damageNumberMode = DamageNumberMode.Combined;
@@ -73,6 +75,7 @@ namespace InfinityForge.Presentation
             impactIntensity = o.impactIntensity;
             deathEffectIntensity = o.deathEffectIntensity;
             lootEffectIntensity = o.lootEffectIntensity;
+            environmentEffects = o.environmentEffects;
             damageNumberMode = o.damageNumberMode;
             damageNumberSize = o.damageNumberSize;
             damageNumberOpacity = o.damageNumberOpacity;
@@ -104,6 +107,7 @@ namespace InfinityForge.Presentation
             impactIntensity = Fix(impactIntensity, 0f, 1f, d.impactIntensity);
             deathEffectIntensity = Fix(deathEffectIntensity, 0f, 1f, d.deathEffectIntensity);
             lootEffectIntensity = Fix(lootEffectIntensity, 0f, 1f, d.lootEffectIntensity);
+            environmentEffects = Fix(environmentEffects, 0f, 1f, d.environmentEffects);
             damageNumberSize = Fix(damageNumberSize, 0.5f, 2f, d.damageNumberSize);
             damageNumberOpacity = Fix(damageNumberOpacity, 0.2f, 1f, d.damageNumberOpacity);
             screenShake = Fix(screenShake, 0f, 1f, d.screenShake);
