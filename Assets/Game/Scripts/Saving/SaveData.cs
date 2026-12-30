@@ -8,7 +8,7 @@ namespace InfinityForge.Saving
     /// </summary>
     public class SaveData
     {
-        public const int CurrentVersion = 3;
+        public const int CurrentVersion = 4;
 
         public int version = CurrentVersion;
 
@@ -44,5 +44,39 @@ namespace InfinityForge.Saving
 
         /// <summary>The shooting range facility. Null means the facility is locked (or the save is older than version 3).</summary>
         public SavedShootingRange shootingRange;
+
+        // --- Added in version 4 (Phase 7: character progression) ---
+
+        /// <summary>Attributes, skills, talents and migration info. Null in older saves (the migration creates it). Points and levels are DERIVED, not saved.</summary>
+        public SavedProgression progression;
+    }
+
+    /// <summary>
+    /// Phase 7 progression data. Earned attribute/talent points are NOT stored: they derive from the character level (stored as total XP), so a point can never be granted twice.
+    /// Only what the player chose is stored: allocated attributes (by name), talent ranks (by stable id) and skill XP (by stable id). Unknown ids are written back untouched.
+    /// </summary>
+    public class SavedProgression
+    {
+        /// <summary>1 = the Phase 7 XP curve. Saves with a lower value (or none) are migrated by SaveMigration.</summary>
+        public int xpCurveVersion = 1;
+
+        /// <summary>Allocated attribute points keyed by attribute name (Power, Vitality ...).</summary>
+        public Dictionary<string, int> attributes = new Dictionary<string, int>();
+
+        /// <summary>Purchased talent ranks keyed by talent id.</summary>
+        public Dictionary<string, int> talentRanks = new Dictionary<string, int>();
+
+        /// <summary>Skill XP keyed by skill id (level and milestones are derived; the announced milestone prevents repeated notifications).</summary>
+        public List<InfinityForge.Progression.SkillState.SavedSkill> skills = new List<InfinityForge.Progression.SkillState.SavedSkill>();
+
+        /// <summary>Filled when an older save was migrated (kept for support and for the dev tools).</summary>
+        public SavedProgressionMigration migration;
+    }
+
+    public class SavedProgressionMigration
+    {
+        public int fromVersion;
+        public long originalTotalXp;
+        public long migratedTotalXp;
     }
 }

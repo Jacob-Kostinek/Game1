@@ -236,7 +236,7 @@ namespace InfinityForge.UI
             tooltips.Register(root.Q("quality-label"),
                 () => "How good this weapon's rolls are within its rarity: the average of its damage and fire rate rolls.");
             tooltips.Register(dpsRow.Root,
-                () => "Damage x fire rate. Reload, critical hits and other mechanics are not included yet.");
+                () => "Base DPS = damage x fire rate of the weapon itself. Your bonuses and critical hits are shown separately below it.");
         }
 
         private void Subscribe()
@@ -609,8 +609,17 @@ namespace InfinityForge.UI
 
             if (weaponController != null && weaponController.HasEquippedWeapon)
             {
-                double multiplier = weaponController.DamageMultiplier * weaponController.FireRateMultiplier;
-                dpsBannerTraining.text = $"With your training: equipped {UiFormat.Number(weaponController.EffectiveStats.Dps)}  ->  selected {UiFormat.Number(selected.Dps * multiplier)} DPS";
+                // Phase 7: one stat engine for both weapons. Each weapon gets the bonuses of ITS OWN type (weapon mastery, talents), so a pistol and a
+                // rifle are never compared with the wrong multiplier. "Expected" adds your critical chance and damage as an average over many hits.
+                int equippedCategory = weaponController.EquippedCategory;
+                int selectedCategory = TryDefinition(weapon, out WeaponDefinition selectedDefinition) ? (int)selectedDefinition.category : -1;
+                WeaponStats equippedEffective = WeaponController.EffectiveFor(equipped, equippedCategory);
+                WeaponStats selectedEffective = WeaponController.EffectiveFor(selected, selectedCategory);
+                var engine = InfinityForge.Progression.ProgressionRuntime.Stats;
+                double equippedExpected = equippedEffective.Dps * InfinityForge.Progression.StatMath.ExpectedCritFactor(engine.Get(InfinityForge.Progression.StatId.CritChance, equippedCategory), engine.Get(InfinityForge.Progression.StatId.CritDamage, equippedCategory));
+                double selectedExpected = selectedEffective.Dps * InfinityForge.Progression.StatMath.ExpectedCritFactor(engine.Get(InfinityForge.Progression.StatId.CritChance, selectedCategory), engine.Get(InfinityForge.Progression.StatId.CritDamage, selectedCategory));
+                dpsBannerTraining.text = $"With your bonuses (no crits): equipped {UiFormat.Number(equippedEffective.Dps)}  ->  selected {UiFormat.Number(selectedEffective.Dps)} DPS\n" +
+                                         $"Expected with crits: equipped {UiFormat.Number(equippedExpected)}  ->  selected {UiFormat.Number(selectedExpected)} DPS";
             }
             else
             {

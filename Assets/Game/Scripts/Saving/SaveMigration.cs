@@ -32,6 +32,28 @@ namespace InfinityForge.Saving
                         version = 3;
                         break;
 
+                    case 3:
+                        // Version 4 adds the Phase 7 progression section and a new character XP curve. Nothing is removed. The XP is raised
+                        // (never lowered) if the new curve would give a LOWER level than the old curve did, so the character keeps its level.
+                        // Attribute and talent points are derived from the level, so old characters receive their points retroactively and
+                        // exactly once. Training, money, inventory, equipment, locks, robots and range upgrades are untouched.
+                        {
+                            long oldXp = root.Value<long?>("totalXp") ?? 0L;
+                            long newXp = InfinityForge.Progression.ProgressionRuntime.MigrateLegacyXp(oldXp);
+                            root["totalXp"] = newXp;
+                            if (root["progression"] == null || root["progression"].Type == JTokenType.Null)
+                            {
+                                root["progression"] = new JObject
+                                {
+                                    ["xpCurveVersion"] = 1,
+                                    ["migration"] = new JObject { ["fromVersion"] = 3, ["originalTotalXp"] = oldXp, ["migratedTotalXp"] = newXp }
+                                };
+                            }
+                            root["version"] = 4;
+                            version = 4;
+                        }
+                        break;
+
                     default:
                         return false;
                 }

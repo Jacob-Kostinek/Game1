@@ -51,3 +51,12 @@ In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, 
 - Ctrl+F8 regression suite now also runs "Map (V6-V8 revision)" and "Spawning (V6-V8 revision)".
 - Benchmark panel (Environments suite): Arena_Spread, Map_Off, Map_Compact, Map_Expanded, Map_CrowdCompact, Map_LootCompact, SpawnEffects. Map scenarios override the minimap in memory only and restore it afterwards.
 - Player hotkey M opens the arena map (not a dev tool).
+
+---
+## Phase 7 dev tools (UNITY_EDITOR || DEBUG only)
+- **Ctrl+F3** opens the progression panel (`Progression/Dev/ProgressionDevTools.cs`). Tabs: Grant (set level 10-120, add XP, set/grant skill levels/XP, free attribute/talent reset), Stats (inspect any stat with its bonus sources, all stats, crit test with 100k synthetic rolls, defense test, regeneration info), Rarity (current odds, example odds), Reports (Phase 7 self-test, save migration self-test, balancing report, arena farming simulator).
+- Every button that CHANGES progression blocks saving for the rest of the session (`BlockSavingForThisSession`), so test grants never reach your real save. Restart to play normally. Levels are only raised, never lowered.
+- Offline skill XP test: use the existing `DevSimulateOffline` BEFORE using any grant button (it needs saving to be unblocked).
+- Reports are written to `Application.persistentDataPath/ProgressionReports/` (outside Git).
+- F3 (plain) still adds XP; Ctrl+F3 no longer does.
+- Not implemented as separate buttons: loading prepared early/mid/late builds (use Grant level buttons plus the simulator's build list) and a save-migration file loader (use a copied v3 save and the `.premigration-v3` backup; see PHASE7_TESTS section G).

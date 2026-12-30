@@ -136,6 +136,7 @@ namespace InfinityForge.Saving
                 JObject root = JObject.Parse(File.ReadAllText(path));
                 int version = root.Value<int?>("version") ?? 0;
                 if (version > SaveData.CurrentVersion) return ReadOutcome.Newer;
+                if (version >= 1 && version < SaveData.CurrentVersion && !path.EndsWith(".tmp")) BackupBeforeMigration(path, version);
                 if (!SaveMigration.TryMigrate(root)) return ReadOutcome.Corrupt;
 
                 data = root.ToObject<SaveData>();
@@ -146,6 +147,17 @@ namespace InfinityForge.Saving
                 data = null;
                 return ReadOutcome.Corrupt;
             }
+        }
+
+        /// <summary>Copies an older-version save file once, untouched, before it is ever migrated and overwritten (never replaces an existing backup).</summary>
+        private static void BackupBeforeMigration(string path, int version)
+        {
+            try
+            {
+                string target = path + ".premigration-v" + version;
+                if (!File.Exists(target)) File.Copy(path, target, false);
+            }
+            catch (Exception) { /* a failed extra backup must never stop loading */ }
         }
 
         private static LoadResult Result(LoadStatus status, SaveData data, string message)

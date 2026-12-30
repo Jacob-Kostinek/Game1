@@ -103,6 +103,8 @@ namespace InfinityForge.UI
                     {
                         if (fresh.id == "save") own.displayName = fresh.displayName;
                         if (fresh.id == "inventory" || fresh.id == "character") own.category = fresh.category;
+                        // Phase 7: Skills and Talents are real pages now. An older asset may still mark them Coming Soon; the page code builds their content.
+                        if (fresh.id == "skills" || fresh.id == "talents") { own.comingSoon = false; own.startsLocked = false; own.category = fresh.category; }
                         if (own.shortcut == Key.None && own.alternateShortcut == Key.None) { own.shortcut = fresh.shortcut; own.alternateShortcut = fresh.alternateShortcut; }
                     }
                     result.Add(page);
@@ -131,8 +133,8 @@ namespace InfinityForge.UI
             // Character
             new PageDefinition { id = "character", displayName = "Character", category = NavigationCategory.Character, iconText = "character", shortcut = Key.C, alternateShortcut = Key.B },
             new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "inventory", shortcut = Key.I },
-            Soon("skills", "Skills", NavigationCategory.Character, "Learn and level skills that change how you fight."),
-            Soon("talents", "Talents", NavigationCategory.Character, "Spend talent points on permanent specialisations."),
+            new PageDefinition { id = "skills", displayName = "Skills", category = NavigationCategory.Character, iconText = "skills", shortcut = Key.K },
+            new PageDefinition { id = "talents", displayName = "Talents", category = NavigationCategory.Character, iconText = "talents", shortcut = Key.T },
             Soon("pets", "Pets", NavigationCategory.Character, "Collect companions that help you in combat."),
             // Economy
             Soon("shop", "Shop", NavigationCategory.Economy, "Buy supplies and equipment."),

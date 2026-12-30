@@ -20,6 +20,7 @@ namespace InfinityForge.UI
             public PageDefinition page;
             public VisualElement button;
             public Label badge;
+            public Label points;   // Phase 7: unspent attribute / talent points (Character, Talents)
         }
 
         [SerializeField] private StyleSheet theme;
@@ -67,6 +68,22 @@ namespace InfinityForge.UI
             if (entries.Count == 0 || Time.unscaledTime < nextAvailabilityRefresh) return;
             nextAvailabilityRefresh = Time.unscaledTime + 0.25f;
             RefreshLockedStyles();
+            RefreshPointBadges();
+        }
+
+        /// <summary>Shows how many attribute points (Character) or talent points (Talents) are waiting to be spent. Reads the derived points only.</summary>
+        private void RefreshPointBadges()
+        {
+            foreach (Entry entry in entries)
+            {
+                if (entry.points == null) continue;
+                int count = 0;
+                if (entry.page.id == "character") count = InfinityForge.Progression.ProgressionRuntime.Attributes.UnspentConfirmed;
+                else if (entry.page.id == "talents") count = InfinityForge.Progression.ProgressionRuntime.Talents.AvailableConfirmed;
+                string text = count > 0 ? (count > 999 ? "999+" : count.ToString()) : string.Empty;
+                if (entry.points.text != text) entry.points.text = text;
+                entry.points.EnableInClassList("nav-button__points--visible", count > 0);
+            }
         }
 
         private void Build()
@@ -118,13 +135,16 @@ namespace InfinityForge.UI
             lockIcon.AddToClassList("nav-button__lock");
             button.Add(icon);
             button.Add(label);
+            var pointsBadge = new Label(string.Empty) { pickingMode = PickingMode.Ignore };
+            pointsBadge.AddToClassList("nav-button__points");
             button.Add(badge);
+            button.Add(pointsBadge);
             button.Add(lockIcon);
 
             button.RegisterCallback<ClickEvent>(_ => navigation.TryOpen(page));
             tooltips.Register(button, () => TooltipFor(page));
 
-            entries.Add(new Entry { page = page, button = button, badge = badge });
+            entries.Add(new Entry { page = page, button = button, badge = badge, points = pointsBadge });
             return button;
         }
 

@@ -58,6 +58,17 @@ namespace InfinityForge.UI
                 case "info": return "c 12,12,9; l 12,11 12,17; ac 12,7.5,1";
                 case "menu": return "l 4,7 20,7; l 4,12 20,12; l 4,17 20,17";
                 case "level": return "ap 12,2 22,12 12,22 2,12";
+                // Phase 7 (skills and talents)
+                case "star": return "ap 12,3 14.5,9 21,9.5 16,14 17.5,21 12,17.5 6.5,21 8,14 3,9.5 9.5,9";
+                case "heart": return "p 12,21 4,12 4,8 8,5 12,8 16,5 20,8 20,12; ac 12,11,2";
+                case "shield": return "p 12,3 20,6 20,13 12,21 4,13 4,6; ac 12,12,3";
+                case "speed": return "l 3,19 21,19; ap 13,3 7,13 12,13 11,21 17,10 12,10";
+                case "heal": return "p 9,3 15,3 15,9 21,9 21,15 15,15 15,21 9,21 9,15 3,15 3,9 9,9; ac 12,12,2";
+                case "gear": return "c 12,12,8; ac 12,12,3; l 12,2 12,5; l 12,19 12,22; l 2,12 5,12; l 19,12 22,12";
+                case "target": return "c 12,12,9; c 12,12,5; ac 12,12,1.8";
+                case "burst": return "ap 12,2 14,9 21,8 16,13 20,20 12,16 4,20 8,13 3,8 10,9";
+                case "clover": return "ac 8,8,3.5; ac 16,8,3.5; ac 8,16,3.5; ac 16,16,3.5; l 12,12 12,22";
+                case "chest": return "p 3,10 21,10 21,20 3,20; ap 3,10 5,4 19,4 21,10; l 3,14 21,14; ac 12,14,1.5";
                 default: return null;
             }
         }

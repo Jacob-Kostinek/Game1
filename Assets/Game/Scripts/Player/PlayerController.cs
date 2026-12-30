@@ -93,7 +93,7 @@ namespace InfinityForge.Player
         private void Move()
         {
             Vector2 input = moveAction.ReadValue<Vector2>();
-            Vector3 velocity = MovementMath.HorizontalVelocity(input, config.moveSpeed);
+            Vector3 velocity = MovementMath.HorizontalVelocity(input, config.moveSpeed * (float)InfinityForge.Progression.ProgressionRuntime.Stats.Get(InfinityForge.Progression.StatId.MoveSpeed));
 
             if (controller.isGrounded && verticalVelocity < 0f)
             {

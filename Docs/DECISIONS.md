@@ -395,3 +395,17 @@ Bushes and small rocks (Rock_C/E/F) are walk-through again, as are grass and flo
 
 ## Collision revision 3 (2026-12-29)
 Env_Rock_C (the 1.8 m flat boulder-sized slab) blocks movement again (Low; projectiles pass). Only the tiny rocks Rock_E and Rock_F, bushes, grass and flowers are walk-through.
+
+## Visual milestone closure (2026-12-29)
+The director closed the Visual Development Milestone on qualitative approval ("The V6-V8 revision looks good"). No itemised test or performance number was reported, so none is marked verified. The Grasslands arena in the current build is 150 x 150 m (configurable via ArenaDefinition; the 100 x 100 m figure in earlier notes was superseded during testing).
+
+---
+## Phase 7 decisions
+- Points are derived from the level (no stored point balance), so migration cannot double-grant and old characters get their points retroactively.
+- One cached stat engine; training moved into it. Pools multiply with each other, bonuses within a pool add; major talents are separate layers.
+- Legacy characters keep their levels: XP is raised to the new curve, never lowered; a `.premigration-v<N>` backup is written once.
+- Luck affects rarity weighting only (softened bonus), never the drop chance. Fortune = money, Intelligence = character XP.
+- Skill XP comes only from real authoritative events (applied damage, real distance, settled production).
+- Skills and Talents are real pages (K, T); the Character page is restructured at runtime into tabs.
+- Progression config is optional (`Resources/ProgressionConfig`); code defaults make the game work with no Unity setup.
+- Phase 8 not started; arenas are only documented.

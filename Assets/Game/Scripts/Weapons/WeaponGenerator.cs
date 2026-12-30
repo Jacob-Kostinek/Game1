@@ -20,8 +20,15 @@ namespace InfinityForge.Weapons
         }
 
         /// <summary>Picks a rarity using the configured drop weights.</summary>
-        public Rarity RollRarity()
+        public Rarity RollRarity() => RollRarity(0d);
+
+        /// <summary>
+        /// Rarity roll with the character's rarity weighting bonus B (Luck, talents). Weights are w_i x (1 + Beff)^i (i = rarity index, Common 0),
+        /// normalised by their sum, so probabilities always sum to 1, B = 0 reproduces the configured weights exactly, and the drop CHANCE is unaffected.
+        /// </summary>
+        public Rarity RollRarity(double rarityBonus)
         {
+            if (rarityBonus > 0d) return RollWeighted(rarityBonus);
             double total = config.TotalDropWeight();
             if (total <= 0d) throw new InvalidOperationException("All rarity drop weights are zero.");
 
@@ -38,8 +45,39 @@ namespace InfinityForge.Weapons
             return last.rarity; // only reached through floating point rounding
         }
 
+        private Rarity RollWeighted(double rarityBonus)
+        {
+            double softCap = InfinityForge.Progression.BalanceRuntime.Current.rarityBonusSoftCap;
+            double factor = 1d + InfinityForge.Progression.StatMath.EffectiveRarityBonus(rarityBonus, softCap);
+            double total = 0d;
+            for (int i = 0; i < config.tiers.Count; i++) total += AdjustedWeight(config.tiers[i], factor);
+            if (total <= 0d || double.IsNaN(total) || double.IsInfinity(total)) return RollRarity(0d);
+
+            double pick = random.NextDouble() * total;
+            RarityTier last = null;
+            for (int i = 0; i < config.tiers.Count; i++)
+            {
+                double w = AdjustedWeight(config.tiers[i], factor);
+                if (w <= 0d) continue;
+                last = config.tiers[i];
+                pick -= w;
+                if (pick < 0d) return last.rarity;
+            }
+            return last.rarity;
+        }
+
+        private static double AdjustedWeight(RarityTier tier, double factor)
+        {
+            if (tier.dropWeight <= 0d) return 0d;
+            double w = tier.dropWeight * Math.Pow(factor, (int)tier.rarity);
+            return double.IsNaN(w) || double.IsInfinity(w) ? 0d : w;
+        }
+
         public WeaponInstance GenerateRandom(WeaponDefinition definition, int itemLevel)
             => Generate(definition, RollRarity(), itemLevel);
+
+        public WeaponInstance GenerateRandom(WeaponDefinition definition, int itemLevel, double rarityBonus)
+            => Generate(definition, RollRarity(rarityBonus), itemLevel);
 
         public WeaponInstance Generate(WeaponDefinition definition, Rarity rarity, int itemLevel)
             => GenerateWithQualities(definition, rarity, itemLevel, random.NextDouble(), random.NextDouble());

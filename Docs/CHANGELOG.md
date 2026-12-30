@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-29 - Visual Development Milestone closed (qualitative approval); Phase 7 started
+- V6-V8 revision approved by the director ("looks good"); roadmap, current task and decisions updated. Tests and performance numbers remain unverified. Phase 7 entry follows below once implemented.
+
 ## 2026-12-29 - V6-V8 revision: larger arena, simpler decoration, minimap, spawn presentation (NOT compiled, generated or run; nothing measured)
 - Arena: 50 x 50 m (2,500 m2) -> 150 x 150 m (22,500 m2, 9x). Size comes from the new `ArenaDefinition` asset (`Arena_Grasslands.asset`, half-width / half-depth / centre / player spawn), not from constants. Layout generator, validator, builder, spawner, minimap, benchmarks and respawn all read it.
 - Decoration: boundary-weighted scatter, clusters, landmarks, wobbly dirt paths; target 80-97% open combat space (validated at build time, 1 m grid).
@@ -413,3 +416,7 @@ Not in this task: advanced inventory filtering, bulk actions, weapon upgrades, n
 - Added `Bootstrap.cs` (Assets/Game/Scripts/Core): loads the Arena scene on start.
 - Verified: Play Mode works (Bootstrap -> Arena, no Console errors) and a Windows build succeeds and runs.
 - No gameplay code exists yet.
+
+---
+## Phase 7 - Character progression and RPG systems (IMPLEMENTED, NOT compiled or run)
+See `PHASE7_PROGRESSION.md`. Added: stat engine, 12 attributes, level cap 120 with new XP curve, crits, defense, regeneration, rarity weighting, 12 active + 18 locked skills, 50 talents, respecs, Character tabs, Skills and Talents pages, point badges, unified weapon comparison, save v4 with backup and migration, automation integration, dev panel (Ctrl+F3), balancing report and arena simulator, regression test "Progression (Phase 7)". Unverified: everything runtime (see `PHASE7_TESTS.md`).

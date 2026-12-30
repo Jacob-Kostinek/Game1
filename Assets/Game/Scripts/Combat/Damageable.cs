@@ -16,6 +16,15 @@ namespace InfinityForge.Combat
 
         private Health health;
 
+        /// <summary>Enemy strength factor used for skill XP (1 = the reference enemy). Set by the enemy's own setup.</summary>
+        public double RewardScale { get; set; } = 1d;
+
+        /// <summary>Optional incoming-damage rule (the player's damage reduction). Returns the damage that really counts. Null = none.</summary>
+        public System.Func<double, double> IncomingFilter { get; set; }
+
+        /// <summary>Changes the maximum health without healing (character bonuses).</summary>
+        public void SetMaxHealth(double newMax) { Health.SetMax(newMax); }
+
         /// <summary>The health rule. Created on first use so setup order does not matter.</summary>
         public Health Health
         {
@@ -42,9 +51,12 @@ namespace InfinityForge.Combat
             health.Died += OnDied;
         }
 
-        public void TakeDamage(double amount)
+        /// <summary>Applies damage and returns how much was REALLY applied (0 when already dead). <paramref name="critical"/> only labels the presentation events; the caller decided it.</summary>
+        public double TakeDamage(double amount, bool critical = false)
         {
-            if (Health.IsDead) return;
+            if (Health.IsDead) return 0d;
+            if (IncomingFilter != null) amount = IncomingFilter(amount);
+            if (!(amount > 0d)) return 0d;
 
             double before = Health.Current;
             Health.ApplyDamage(amount);
@@ -55,9 +67,13 @@ namespace InfinityForge.Combat
                 Debug.Log($"{name} took {amount:0.##} damage. Health: {Health.Current:0.##}/{Health.Max:0.##}", this);
             }
 
-            // Presentation hook (V2.6): one-way notification, never read back. There are no critical hits in the combat system yet.
+            // Presentation hook (V2.6): one-way notification, never read back. The critical flag comes from the single roll made when the shot was fired.
             if (applied > 0d)
-                PresentationEvents.RaiseDamage(new DamageEvent { target = this, amount = applied, critical = false, killed = Health.IsDead, position = transform.position });
+            {
+                PresentationEvents.RaiseDamage(new DamageEvent { target = this, amount = applied, critical = critical, killed = Health.IsDead, position = transform.position });
+                if (IncomingFilter != null) CombatEvents.RaisePlayerTookDamage(applied, Health.Max);
+            }
+            return applied;
         }
 
         private void EnsureHealth()

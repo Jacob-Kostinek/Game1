@@ -57,6 +57,8 @@ namespace InfinityForge.Enemies
 
             selfHealth = GetComponent<Damageable>();
             selfHealth.Initialize(config.maxHealth);
+            // Skill XP scales with enemy strength (reference enemy = 5 XP). Fixed per enemy type, never scaled to the player.
+            selfHealth.RewardScale = System.Math.Max(0.1d, System.Math.Min(1e6d, config.xpReward / 5d));
         }
 
         private void Start()
@@ -96,8 +98,13 @@ namespace InfinityForge.Enemies
 
         private void OnDied()
         {
-            if (wallet != null) wallet.Wallet.Add(config.moneyReward);
-            if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.AddXp(config.xpReward);
+            // Phase 7: Fortune/talents scale combat money only, Intelligence/talents scale character XP only (never skill XP), Luck/talents act in the loot spawner.
+            if (wallet != null) wallet.Wallet.Add(InfinityForge.Progression.ProgressionRuntime.CombatMoney(config.moneyReward));
+            if (playerLevel != null && playerLevel.Level != null)
+            {
+                long xp = InfinityForge.Progression.ProgressionRuntime.CharacterXpWhole(config.xpReward);
+                if (xp > 0L) playerLevel.Level.AddXp(xp);
+            }
             if (lootSpawner != null && config.lootTable != null) lootSpawner.TryDrop(config.lootTable, transform.position);
         }
 

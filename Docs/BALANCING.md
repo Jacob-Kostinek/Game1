@@ -125,3 +125,40 @@ Findings with the preliminary values (60% accuracy, average rolls, money per hou
 | Robot Capacity | 75,000 | +5 maximum robots | x1.5 | 8 |
 Additive bonuses. Preliminary, to be tuned after playtesting. No facility-wide weapon damage upgrade.
 Safety limits (config): robot accuracy cap 95%; respawn time never below 10% of base. Accuracy +1 point per level from 60% reaches the cap exactly at level 35. At max levels: rewards x3.5, respawn x0.5, fire rate x3.5, +40 lanes, +40 robots (on top of 10 / 10).
+
+---
+## Phase 7 - Character progression balance (CALCULATED, not measured)
+Full formulas: `PHASE7_PROGRESSION.md`. All numbers live in `ProgressionBalance` (optionally overridden by `Resources/ProgressionConfig`), so every value below can be tuned without code changes.
+
+**Attribute scaling (per point):** Power +1.5% damage, Vitality +5 HP, Defense +2 rating, Agility +0.5% move speed, Dexterity +0.75% attack speed, Precision +0.25 pp crit, Ferocity +1.5 pp crit damage, Luck +1% rarity bonus, Fortune +2% combat money, Intelligence +1% character XP, Engineering +1.5% production, Recovery +0.1 HP/s.
+
+**Total at level 120:** 595 attribute points, 119 talent points. All in Power = +892% damage (x9.9). All in Dexterity = +446% attack speed before the soft cap (the soft cap turns x5.46 into about x3.3). All in Precision = 5% + 148.75% -> capped at 100% crit chance after about 380 points.
+
+**Stacking:** attributes, training, skills, skill milestones and talents are separate pools that MULTIPLY with each other; bonuses inside one pool add. Major talents are each a separate multiplier layer. Any build that stacks all pools can therefore be far above the sum of its parts; this is intentional ("become extremely powerful") and is what Phase 8 arena tables must be sized against.
+
+**XP curve:** anchors L10 1,500 ... L120 500M (see PHASE7_PROGRESSION). XP per level is monotonic (about 60 at level 1, 424 at level 10).
+
+**Skill curves:** `baseXp x 1.075^(L-1)`; cumulative for a 100-base skill (calculated) L20 3.9k, L50 45k, L100 1.7M, L120 7.3M. Per level the main bonus is +0.5% (Agility +0.3%, Recovery +0.01 HP/s); milestones add 5% steps (x2 at 50 and 100, x3 at 120). A skill at 120 gives about +59.5% from levels and +85% from milestones before talents.
+
+**Crit / Defense / Rarity:** base crit 5% x1.5; reduction D/(D+100) capped 80%; rarity formula and probability tables in PHASE7_PROGRESSION section 8 (extreme example: 1000 bonus still leaves Common at 14% and Divine at 0.168%).
+
+**Respec:** 250 x L^2 (attributes), 500 x L^2 (talents), free up to level 5, does not grow per respec.
+
+**Training effectiveness at high level (evaluation):** training is +5% per level in its own pool. It multiplies with attributes and talents, so a character with 40 Damage Training levels has x3 damage from training alone, which is large compared with the early game. Its relative value shrinks only if its max level stays small while the other pools grow into the hundreds of percent. Not measured: review in play, and consider raising the per-level value or the level cap instead of changing existing saves.
+
+**Aspirational pacing (0 - 1,000+ hours; a design target, NOT measured):**
+| Hours | Expected state |
+|---|---|
+| 0-2 | Levels 1-15, first weapons, first Shooting Range robots, first attribute choices |
+| 2-10 | Levels 15-30, first talents and skill milestones, arenas 1-2 |
+| 10-40 | Levels 30-50, build identity, arena 3-4, Automation talents |
+| 40-120 | Levels 50-75, major talents, arena 5-6, many skills 40-70 |
+| 120-300 | Levels 75-95, arena 7, strong specialisation |
+| 300-600 | Levels 95-110, arena 8 pushes, skills 80-100 |
+| 600-1000+ | Level 120 approach, skill milestones 100-120, perfecting builds, farming old arenas for specific upgrades |
+
+**Phase 8 arena philosophy (not implemented):** normal-arena enemies have fixed, arena-specific stats. Illustrative (arena: health / damage per hit / money per kill): 1: 100 / 5 / 10 ... 8: 500,000 / 3,000 / 15,000. `ProgressionSimulator.ArenaReport()` interpolates arenas 2-7 as an example only.
+
+**Tool:** Ctrl+F3 -> Reports writes the balancing report (levels 1/10/25/50/75/100/120 for the builds Balanced, Max damage, Crit, Attack speed, Survival, Movement, Money, Automation, Loot) with FLAG lines for broken or insignificant combinations. Its weapon, training and skill-level inputs are ASSUMPTIONS listed at the top of the report.
+
+**Open balance concerns:** see PHASE7_PROGRESSION section 14.

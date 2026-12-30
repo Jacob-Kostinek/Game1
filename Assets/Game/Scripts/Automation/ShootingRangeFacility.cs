@@ -61,7 +61,25 @@ namespace InfinityForge.Automation
         public double EffectiveAccuracy => upgrades.EffectiveAccuracy;
 
         /// <summary>The upgrade bonuses for the production calculator (rewards, respawn, accuracy, fire rate).</summary>
-        public ProductionModifiers Modifiers => upgrades.Modifiers;
+        public ProductionModifiers Modifiers => Combine(upgrades.Modifiers);
+
+        /// <summary>Modifiers after buying one more level of an upgrade, INCLUDING the character automation bonuses (previews use this, never the upgrades alone).</summary>
+        public ProductionModifiers ModifiersAfterPurchase(UpgradeKind kind) => Combine(upgrades.ModifiersAfterPurchase(kind));
+
+        /// <summary>Preview: the modifiers if the character's automation bonuses were these instead (attribute and talent previews). Changes nothing.</summary>
+        public ProductionModifiers ModifiersWithBonus(ExternalProductionBonus bonus) => upgrades.Modifiers.WithExternal(bonus, settings.AccuracyCap - settings.RobotAccuracy);
+
+        /// <summary>Supplies the character's automation bonuses (Engineering, skills, talents). Null = none. Set once by the progression binder.</summary>
+        public Func<ExternalProductionBonus> ExternalBonusSource { get; set; }
+
+        /// <summary>Call when the character's automation bonuses changed. Raises Changed so production settles the time so far at the OLD rate first.</summary>
+        public void NotifyExternalBonusesChanged() => Changed?.Invoke();
+
+        private ProductionModifiers Combine(ProductionModifiers fromUpgrades)
+        {
+            if (ExternalBonusSource == null) return fromUpgrades;
+            return fromUpgrades.WithExternal(ExternalBonusSource(), settings.AccuracyCap - settings.RobotAccuracy);
+        }
 
         /// <summary>Raised after any change to the facility (purchase, selection, restore, reset).</summary>
         public event Action Changed;

@@ -29,6 +29,7 @@ namespace InfinityForge.Weapons
         private Transform owner;
         private WeaponCategory presentationCategory;
         private string presentationWeaponId;
+        private bool critical;
         private bool hasSweepStart;
         private Vector3 sweepStart;
 
@@ -51,6 +52,9 @@ namespace InfinityForge.Weapons
             presentationCategory = category;
             presentationWeaponId = weaponId;
         }
+
+        /// <summary>Marks this shot as a critical hit. The ONE critical roll is made by the weapon when firing; the damage passed to Launch already includes the multiplier.</summary>
+        public void SetCritical(bool isCritical) { critical = isCritical; }
 
         public void Launch(Vector3 moveDirection, float moveSpeed, double damageAmount, float range, Transform ownerTransform)
         {
@@ -91,12 +95,19 @@ namespace InfinityForge.Weapons
 
         private void Impact(ProjectileHit hit)
         {
-            if (hit.target != null) hit.target.TakeDamage(damage);
+            if (hit.target != null)
+            {
+                double maxHealth = hit.target.Health.Max;
+                double applied = hit.target.TakeDamage(damage, critical);
+                if (applied > 0d)
+                    CombatEvents.RaisePlayerHit(new PlayerHitInfo { applied = applied, targetMaxHealth = maxHealth, killed = hit.target.Health.IsDead, critical = critical,
+                        weaponCategory = (int)presentationCategory, rewardScale = hit.target.RewardScale });
+            }
             transform.position = hit.point;
 
             // Presentation hook (V2.6): where and on what the bullet hit. Raised after the damage was applied; effects never feed back.
             HitSurface surface = hit.target != null ? HitSurface.Enemy : (hit.normal.y > 0.7f ? HitSurface.Ground : HitSurface.Obstacle);
-            PresentationEvents.RaiseImpact(new ImpactEvent { point = hit.point, normal = hit.normal, surface = surface, category = presentationCategory, weaponId = presentationWeaponId, critical = false });
+            PresentationEvents.RaiseImpact(new ImpactEvent { point = hit.point, normal = hit.normal, surface = surface, category = presentationCategory, weaponId = presentationWeaponId, critical = critical && hit.target != null });
             Destroy(gameObject);
         }
     }

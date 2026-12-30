@@ -272,7 +272,7 @@ namespace InfinityForge.Automation
             if (!performance || definition == null || facility.Upgrades.IsMaxed(definition))
                 return new UpgradeIncomePreview(false, before, before, Compare(before, before));
 
-            double after = TotalIncome(facility, findTarget, facility.Upgrades.ModifiersAfterPurchase(kind));
+            double after = TotalIncome(facility, findTarget, facility.ModifiersAfterPurchase(kind));
             return new UpgradeIncomePreview(true, before, after, Compare(before, after));
         }
     }

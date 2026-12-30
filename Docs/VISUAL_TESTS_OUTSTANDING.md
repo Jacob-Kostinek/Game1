@@ -110,3 +110,6 @@ All items in Docs/V6_V8_TESTS.md are outstanding (nothing generated, compiled or
 
 ## V6-V8 revision (2026-12-29) - all unverified
 Compile; arena build and open-space percentage; collision feel around small and large decoration; minimap (compact, expanded, settings, persistence, clustering, loot colours); spawn placement off camera, in-view emergence effect, no stall when zoomed out; benchmark scenarios; audio self-test re-run (EnemyCritical fix). See Docs/V6_V8_TESTS.md section G. No performance number has been measured.
+
+## Milestone closure note (2026-12-29)
+The director closed the Visual Development Milestone on qualitative approval. Every item in this file that was not individually reported remains UNVERIFIED; closing the milestone does not mark any test or performance measurement as performed.

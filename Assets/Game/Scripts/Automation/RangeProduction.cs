@@ -36,12 +36,19 @@ namespace InfinityForge.Automation
         private readonly double maxElapsed;
 
         private double rate;
+        private int productiveRobots;
         private double pending;
         private double lastClock;
         private double lastPayoutClock;
         private long lastSettledUnix;
 
         public RangeStatistics Statistics { get; } = new RangeStatistics();
+
+        /// <summary>
+        /// Raised when REAL production happened: (productive seconds, productive robot-seconds, offline). Only seconds that earned money count, so
+        /// idle robots and locked facilities produce nothing. Skills listen to this (Engineering, Robotics); it never changes production.
+        /// </summary>
+        public event Action<double, double, bool> Produced;
 
         /// <summary>Current total income per second (cached; refreshed when the facility changes).</summary>
         public double MoneyPerSecond => rate;
@@ -88,7 +95,14 @@ namespace InfinityForge.Automation
         private double ComputeRate()
         {
             double total = 0d;
-            foreach (RangeRobot robot in facility.Robots) total += GetRobotMoneyPerSecond(robot);
+            int productive = 0;
+            foreach (RangeRobot robot in facility.Robots)
+            {
+                double income = GetRobotMoneyPerSecond(robot);
+                total += income;
+                if (income > 0d) productive++;
+            }
+            productiveRobots = productive;
             return total;
         }
 
@@ -109,7 +123,11 @@ namespace InfinityForge.Automation
 
             if (elapsed > maxElapsed) elapsed = maxElapsed;
             double earned = rate * elapsed;
-            if (earned > 0d && !double.IsNaN(earned) && !double.IsInfinity(earned)) pending += earned;
+            if (earned > 0d && !double.IsNaN(earned) && !double.IsInfinity(earned))
+            {
+                pending += earned;
+                Produced?.Invoke(elapsed, elapsed * productiveRobots, false);
+            }
         }
 
         /// <summary>Moves the whole-unit part of the pending income into the wallet. The fraction stays pending.</summary>
@@ -175,6 +193,8 @@ namespace InfinityForge.Automation
             pending += result.Earned;
             double paid = PayWholeUnits();
             Statistics.RecordOfflinePortion(paid); // part of the total recorded by PayWholeUnits: not counted twice
+            // Offline skill XP (Engineering/Robotics) comes from this SAME settled production, after the money was computed with the old bonuses.
+            Produced?.Invoke(result.ProducedSeconds, result.ProducedSeconds * productiveRobots, true);
 
             double average = result.ProducedSeconds > 0d ? result.Earned / result.ProducedSeconds : 0d;
             return new OfflineAward(true, result.AwaySeconds, result.ProducedSeconds, cap, result.CapReached, paid, average);

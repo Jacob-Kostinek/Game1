@@ -146,6 +146,7 @@ namespace InfinityForge.Saving
                 };
                 CaptureWeapons(data);
                 CaptureShootingRange(data);
+                CaptureProgression(data);
                 service.Save(data); // also verifies the written file before replacing the old save
 
                 LastSaveUnixSeconds = data.lastSavedUnixSeconds;
@@ -296,6 +297,7 @@ namespace InfinityForge.Saving
         private void RunOfflineStartup()
         {
             if (!RangeAvailable || service == null || savingBlocked) return;
+            ProgressionBinder.EnsureBoundNow();   // offline Engineering/Robotics XP listens to the settlement: connect before it runs
 
             OfflineSession = OfflineStartup.Run(shootingRange.Production, () => SaveNow().Success);
             if (OfflineSession == null) return;
@@ -339,12 +341,62 @@ namespace InfinityForge.Saving
             }
 
             upgrades.State.ResetAll();
+            BindProgression();
+            ProgressionRuntime.Attributes.ResetAllocated();
+            ProgressionRuntime.Talents.ResetAll();
+            ProgressionRuntime.Skills.ResetAll();
+            SkillXpSources.ClearBuffers();
+        }
+
+        // ---- Character progression (save version 4) ----
+
+        private void BindProgression()
+        {
+            if (playerLevel != null && playerLevel.Level != null)
+                ProgressionRuntime.Bind(playerLevel.Level, upgrades != null ? upgrades.State : null, playerWallet != null ? playerWallet.Wallet : null);
+        }
+
+        private void CaptureProgression(SaveData data)
+        {
+            var saved = new SavedProgression { xpCurveVersion = 1, migration = preservedProgressionMigration };
+            int[] allocated = ProgressionRuntime.Attributes.ExportAllocated();
+            for (int i = 0; i < allocated.Length; i++) if (allocated[i] > 0) saved.attributes[((AttributeId)i).ToString()] = allocated[i];
+            foreach (var kv in preservedUnknownAttributes) saved.attributes[kv.Key] = kv.Value;
+            foreach (var kv in ProgressionRuntime.Talents.Export()) saved.talentRanks[kv.Key] = kv.Value;
+            saved.skills = ProgressionRuntime.Skills.Export();
+            data.progression = saved;
+        }
+
+        private SavedProgressionMigration preservedProgressionMigration;
+        private readonly Dictionary<string, int> preservedUnknownAttributes = new Dictionary<string, int>();
+
+        private void RestoreProgression(SaveData data)
+        {
+            SavedProgression p = data.progression ?? new SavedProgression();
+            preservedProgressionMigration = p.migration;
+            preservedUnknownAttributes.Clear();
+
+            var attrs = new int[ProgressionBalance.AttributeCount];
+            if (p.attributes != null)
+                foreach (var kv in p.attributes)
+                {
+                    if (System.Enum.TryParse(kv.Key, out AttributeId id) && (int)id >= 0 && (int)id < attrs.Length) attrs[(int)id] = kv.Value;
+                    else if (kv.Value > 0) preservedUnknownAttributes[kv.Key] = kv.Value;   // unknown attribute name: kept, never lost
+                }
+            if (!ProgressionRuntime.Attributes.ImportAllocated(attrs))
+                Debug.LogWarning("Saved attribute points exceeded the points earned by the character level. They were returned to be spent again (nothing else changed).");
+            if (!ProgressionRuntime.Talents.Import(p.talentRanks))
+                Debug.LogWarning("Saved talent ranks exceeded the points earned by the character level. They were refunded to be spent again (nothing else changed).");
+            ProgressionRuntime.Skills.Import(p.skills);
+            SkillXpSources.ClearBuffers();
         }
 
         private void Apply(SaveData data)
         {
+            BindProgression();   // the points checks below need the live level
             playerWallet.Wallet.SetBalance(data.money);
             if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.SetTotalXp(data.totalXp);
+            RestoreProgression(data);
 
             RestoreWeapons(data);
             RestoreShootingRange(data);

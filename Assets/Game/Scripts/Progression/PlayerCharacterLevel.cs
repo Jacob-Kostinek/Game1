@@ -11,13 +11,9 @@ namespace InfinityForge.Progression
 
         private void Awake()
         {
-            if (curve == null)
-            {
-                Debug.LogError("PlayerCharacterLevel: no LevelCurveConfig assigned.", this);
-                return;
-            }
-
-            Level = new CharacterLevel(curve);
+            // Phase 7: the XP curve comes from the central balance (anchored curve, cap 120). The old LevelCurveConfig field is kept only so existing
+            // scenes keep their reference; it is no longer used.
+            Level = new CharacterLevel(ProgressionRuntime.XpCurve);
             Level.LevelUp += level => Debug.Log($"Level up! You are now level {level}.", this);
         }
     }

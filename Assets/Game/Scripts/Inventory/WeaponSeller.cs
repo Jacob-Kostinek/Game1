@@ -21,7 +21,7 @@ namespace InfinityForge.Inventory
     {
         public static SellResult TrySell(WeaponInventory inventory, ItemLocks locks, EquipmentSlots slots,
             Wallet wallet, SellValueConfig values, string weaponId, out double paid,
-            System.Func<string, bool> isAssignedToRobot = null)
+            System.Func<string, bool> isAssignedToRobot = null, double valueMultiplier = 1d)
         {
             paid = 0d;
 
@@ -34,7 +34,7 @@ namespace InfinityForge.Inventory
             if (locks.IsLocked(weaponId)) return SellResult.Locked;
             if (values == null) return SellResult.NoValue;
 
-            double value = values.GetValue(weapon.Rarity, weapon.ItemLevel);
+            double value = values.GetValue(weapon.Rarity, weapon.ItemLevel) * (valueMultiplier > 0d && !double.IsNaN(valueMultiplier) && !double.IsInfinity(valueMultiplier) ? valueMultiplier : 1d);
             if (!inventory.Remove(weaponId)) return SellResult.NotFound;
 
             wallet.Add(value);

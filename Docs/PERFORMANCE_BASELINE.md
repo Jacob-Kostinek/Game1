@@ -69,3 +69,7 @@ NOT MEASURED. New benchmark suite **Environments** (and **Full**) cover Grasslan
 
 ## V6-V8 revision (2026-12-29)
 Still NOT MEASURED. Design points only: minimap is one reused 200-320 px texture redrawn at 10 Hz by default with clustered markers; spawn effects use two shared capped particle systems; small decoration is distance-culled at 4 Hz; spawn searches are bounded (24 + 12 attempts, at most 8 spawns per frame). New benchmark scenarios exist to measure these; run them and record the numbers here.
+
+---
+## Phase 7 considerations (NOT MEASURED)
+No numbers were measured for Phase 7. Added runtime work: a cached stat lookup per shot (invalidated only when progression changes), one crit roll per shot, a once-per-second skill XP aggregation, a 0.25 s sidebar badge refresh, and the progression pages only build their UI when opened. Compare with the benchmark panel (Insert) on the same machine before and after before drawing any conclusion.

@@ -44,6 +44,7 @@ namespace InfinityForge.Loot
 
             random = new SystemRandomSource();
             generator = new WeaponGenerator(catalog.generationConfig, random);
+            InfinityForge.Progression.ProgressionRuntime.RegisterRarityWeights(catalog.generationConfig);   // lets the character page show real rarity chances
         }
 
         /// <summary>
@@ -54,12 +55,13 @@ namespace InfinityForge.Loot
         public WeaponInstance TryDrop(LootTableConfig table, Vector3 position, bool guaranteed = false)
         {
             if (generator == null || table == null) return null;
-            if (!guaranteed && random.NextDouble() >= table.equipmentDropChance) return null;
+            // Phase 7: drop chance bonuses (talents) change HOW OFTEN gear drops; the rarity bonus (Luck, talents) changes WHICH rarity. They are separate.
+            if (!guaranteed && random.NextDouble() >= InfinityForge.Progression.ProgressionRuntime.DropChance(table.equipmentDropChance)) return null;
 
             WeaponDefinition definition = table.PickDefinition(random);
             if (definition == null) return null;
 
-            WeaponInstance weapon = generator.GenerateRandom(definition, table.itemLevel);
+            WeaponInstance weapon = generator.GenerateRandom(definition, table.itemLevel, InfinityForge.Progression.ProgressionRuntime.RarityBonus);
             CreatePickup(weapon, definition, position);
             return weapon;
         }

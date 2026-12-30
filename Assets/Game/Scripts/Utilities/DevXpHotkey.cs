@@ -16,6 +16,7 @@ namespace InfinityForge.Utilities
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.f3Key.wasPressedThisFrame) return;
+            if (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) return; // Ctrl+F3 opens the Phase 7 progression dev panel
 
             if (playerLevel == null) playerLevel = FindAnyObjectByType<PlayerCharacterLevel>();
             if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.AddXp(xpPerPress);

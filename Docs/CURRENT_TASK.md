@@ -1,4 +1,10 @@
+# UPDATE - Phase 7 implemented, awaiting your compile and review
+Phase 7 (character progression) is fully written but NOT compiled or run. Next: compile, fix errors, run `PHASE7_TESTS.md`, review balance. Phase 8 does not start until you approve Phase 7.
+
 # Current Task
+
+## Update 2026-12-29 (Visual Development Milestone CLOSED; Phase 7 implemented, waiting for compile and review)
+The director approved the V6-V8 revision qualitatively ("looks good") and closed the Visual Development Milestone. Individual tests and performance numbers from V3, V4/V5 and V6-V8 were not reported and stay UNVERIFIED (see VISUAL_TESTS_OUTSTANDING.md); PERFORMANCE_BASELINE.md stays NOT MEASURED. Phase 7 (Character Progression and RPG Systems) is implemented in one pass but NOT compiled, run or measured. Next for the director: Docs/PHASE7_TESTS.md (setup, save migration, checklist), paste Console errors, test, report. Phase 8 has NOT been started.
 
 ## Update 2026-12-29 (V6-V8 revision implemented, waiting for compile and review)
 Revision of the combined V6-V8 milestone: 150 x 150 m configurable arena, simplified decoration and collision, production minimap (M for the expanded map), off-camera spawning with emergence effect, benchmarks. Not compiled, generated or run. Next for the director: Docs/V6_V8_TESTS.md section G (setup and checklist), paste Console errors, test, report. Phase 7 has NOT been started.

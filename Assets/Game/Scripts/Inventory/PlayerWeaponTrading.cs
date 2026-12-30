@@ -28,14 +28,22 @@ namespace InfinityForge.Inventory
         }
 
         public double GetSellValue(WeaponInstance weapon)
-            => sellValues != null ? sellValues.GetValue(weapon.Rarity, weapon.ItemLevel) : 0d;
+            => sellValues != null ? sellValues.GetValue(weapon.Rarity, weapon.ItemLevel) * InfinityForge.Progression.ProgressionRuntime.Stats.Get(InfinityForge.Progression.StatId.SellValue) : 0d;
 
         public bool RequiresConfirmation(WeaponInstance weapon)
             => sellValues != null && sellValues.RequiresConfirmation(weapon.Rarity);
 
         public SellResult TrySell(string weaponId, out double paid)
-            => WeaponSeller.TrySell(playerInventory.Inventory, playerInventory.Locks, equipment.Slots,
+        {
+            WeaponInstance weapon = playerInventory.Inventory.Find(weaponId);   // looked up before the sale (it is removed by a successful sale)
+            SellResult result = WeaponSeller.TrySell(playerInventory.Inventory, playerInventory.Locks, equipment.Slots,
                 playerWallet.Wallet, sellValues, weaponId, out paid,
-                id => range != null && range.Facility != null && range.Facility.FindRobotWithWeapon(id) != null);
+                id => range != null && range.Facility != null && range.Facility.FindRobotWithWeapon(id) != null,
+                InfinityForge.Progression.ProgressionRuntime.Stats.Get(InfinityForge.Progression.StatId.SellValue));
+            // Trading XP only for a REAL sale of a real item (the seller refuses locked, equipped, assigned and missing items).
+            if (result == SellResult.Sold && weapon != null && paid > 0d)
+                InfinityForge.Progression.SkillXpSources.OnSale(weapon.Rarity);
+            return result;
+        }
     }
 }

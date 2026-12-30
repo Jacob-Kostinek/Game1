@@ -31,7 +31,7 @@ namespace InfinityForge.Automation
             double damage = damagePerShot * modifiers.DamageMultiplier;
             double fireRate = shotsPerSecond * modifiers.FireRateMultiplier;
             double hitChance = Clamp01(accuracy + modifiers.AccuracyBonus);
-            double payout = reward * modifiers.RewardMultiplier;
+            double payout = reward * modifiers.RewardMultiplier * modifiers.ProductionMultiplier;
             double respawn = Math.Max(0d, respawnSeconds * modifiers.RespawnTimeMultiplier);
 
             if (!IsPositive(damage)) return ProductionResult.Invalid("The weapon deals no damage.");

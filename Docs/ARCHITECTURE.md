@@ -276,3 +276,7 @@ Data: `WeaponVisualCatalog` (entries per weapon id + 7 rarity profiles). Runtime
 - `Enemies/SpawnPlanner.cs` (pure scoring) and `EnemySpawner.cs` (camera-aware placement).
 - `Maps/`: `MapMarkers` (registry), `MapPreferences`, `ArenaMapData`, `MinimapRaster`, `MapService` (HUD binding, M key), `MapSelfTest`.
 - Markers: enemies register in `OnEnable`, loot in `LootSpawner`; future kinds (elite, boss, objective, portal, resource, interactive) have styles and filters but no gameplay.
+
+---
+## Phase 7 architecture (progression)
+`ProgressionRuntime` (static hub) owns the `StatEngine`, `AttributeAllocation`, `SkillState`, `TalentState`, the XP curve and the balance. Providers (`IBonusProvider`) list bonuses into the engine; consumers (WeaponController, PlayerController, Damageable filter, EnemyController rewards, LootSpawner, trading, automation facility, UI previews) only READ the engine. `ProgressionBinder` (auto-created) binds the live Level/Training/Wallet, applies max health and regeneration, feeds skill XP and connects the Shooting Range. Combat events (`CombatEvents`) carry real hits and damage taken. Save format v4 adds a `progression` section (attributes by name, talent ranks by id, skills) plus migration from v3; `GameSaveController` captures and restores it, `SaveService` writes the pre-migration backup. UI: `ProgressionPagesView` (partial) builds the Character tabs, Skills and Talents pages. Dev tooling in `Progression/Dev/` is excluded from release builds.

@@ -2430,3 +2430,6 @@ Treat this document as the initial master game vision.
 Specific names, numerical values, visual details, implementation methods, and proposed future features may be refined throughout development.
 
 Wait for my approval before beginning implementation.
+---
+## Phase 7 - Character progression (summary)
+Implemented per `PHASE7_PROGRESSION.md` (not yet compiled or run). Upgrade feel targets: early attribute points should be noticeable within a few levels (+7.5% damage per 5 Power points); mid-game skills and talents add distinct build identity; late game stacks pools multiplicatively into very large numbers while soft caps keep speed, attack rate, defense and rarity bounded. Arena philosophy for Phase 8: fixed enemy stats per arena, power grows by earning, old arenas remain useful, nothing is ever reset. Illustrative arena table: arena 1 enemy 100 HP / 5 dmg / 10 money ... arena 8 500,000 HP / 3,000 dmg / 15,000 money.

@@ -28,7 +28,6 @@ namespace InfinityForge.Weapons
 
         private readonly FireRateLimiter limiter = new FireRateLimiter();
         private PlayerController player;
-        private PlayerCharacterUpgrades characterUpgrades;
         private PlayerEquipment equipment;
         private bool warnedMissingPrefab;
         private PlayerWeaponVisuals visuals;
@@ -36,14 +35,27 @@ namespace InfinityForge.Weapons
         private void Awake()
         {
             player = GetComponent<PlayerController>();
-            characterUpgrades = GetComponent<PlayerCharacterUpgrades>(); // optional
             equipment = GetComponent<PlayerEquipment>();
 
             if (equipment == null) Debug.LogError("WeaponController: add a Player Equipment component to the Player.", this);
         }
 
         /// <summary>Equipped weapon's stats with character training applied. Check HasEquippedWeapon first.</summary>
-        public WeaponStats EffectiveStats => equipment.BaseStats.WithMultipliers(DamageMultiplier, FireRateMultiplier);
+        public WeaponStats EffectiveStats => EffectiveFor(equipment.BaseStats, EquippedCategory);
+
+        /// <summary>Category number of the equipped weapon (-1 = none). Weapon mastery bonuses apply per category.</summary>
+        public int EquippedCategory => HasEquippedWeapon ? (int)equipment.Definition.category : -1;
+
+        /// <summary>
+        /// Phase 7: base stats x the unified stat engine (attributes, training, skills, mastery of THIS weapon type, talents). Non-critical numbers;
+        /// critical hits are rolled per shot in Fire. Attack speed is also limited by the balance's absolute shots-per-second ceiling.
+        /// </summary>
+        public static WeaponStats EffectiveFor(WeaponStats baseStats, int category)
+        {
+            StatEngine s = ProgressionRuntime.Stats;
+            double shots = System.Math.Min(baseStats.ShotsPerSecond * s.Get(StatId.AttackSpeed, category), ProgressionRuntime.Balance.maxShotsPerSecond);
+            return new WeaponStats(baseStats.Damage * s.Get(StatId.WeaponDamage, category), shots, baseStats.BulletSpeed, baseStats.Range);
+        }
 
         public BulletPathMode BulletPath { get => bulletPath; set => bulletPath = value; }
 
@@ -92,18 +104,24 @@ namespace InfinityForge.Weapons
         }
 #endif
 
-        public double DamageMultiplier =>
-            characterUpgrades != null ? characterUpgrades.State.GetMultiplier(CharacterStat.Damage) : 1d;
+        /// <summary>Total damage multiplier of the equipped weapon type from every source (training is one of them; it is not applied separately).</summary>
+        public double DamageMultiplier => ProgressionRuntime.Stats.Get(StatId.WeaponDamage, EquippedCategory);
 
-        public double FireRateMultiplier =>
-            characterUpgrades != null ? characterUpgrades.State.GetMultiplier(CharacterStat.FireRate) : 1d;
+        public double FireRateMultiplier => ProgressionRuntime.Stats.Get(StatId.AttackSpeed, EquippedCategory);
 
         private void Fire(Bullet bulletPrefab, WeaponStats stats)
         {
             GetShotPreview(out Vector3 origin, out Vector3 position, out Vector3 direction);
 
+            // Critical hit: exactly ONE roll per shot. The result travels with the bullet to the damage number, effects and audio (no separate presentation roll).
+            int category = (int)equipment.Definition.category;
+            StatEngine engine = ProgressionRuntime.Stats;
+            bool critical = StatMath.RollCrit(engine.Get(StatId.CritChance, category), UnityEngine.Random.value);
+            double shotDamage = critical ? StatMath.ApplyCrit(stats.Damage, engine.Get(StatId.CritDamage, category)) : stats.Damage;
+
             Bullet bullet = Instantiate(bulletPrefab, position, Quaternion.LookRotation(direction));
-            bullet.Launch(direction, stats.BulletSpeed, stats.Damage, stats.Range, transform, origin);
+            bullet.Launch(direction, stats.BulletSpeed, shotDamage, stats.Range, transform, origin);
+            bullet.SetCritical(critical);
 
             // Presentation (V2.6): label the bullet with its weapon and announce the shot. No gameplay value is read or changed.
             WeaponDefinition definition = equipment.Definition;
