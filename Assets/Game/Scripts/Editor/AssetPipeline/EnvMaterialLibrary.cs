@@ -100,6 +100,8 @@ namespace InfinityForge.EditorTools.AssetPipeline
             { "IF_Rbt_Status",     new Color(0.30f, 1.40f, 0.50f) },
         };
 
+        static EnvMaterialLibrary() { DimensionMaterials.AddTo(Defaults, Emission); DimensionCharacterMaterials.AddTo(Defaults, Emission); ItemMaterials.AddTo(Defaults, Emission); }     // Phase 11: palettes of the seven dimension kits (generated)
+
         public static string PathFor(string name) { return PipelinePaths.MaterialFolder + "/" + name + ".mat"; }
 
         public static Material Get(string name, out bool created)

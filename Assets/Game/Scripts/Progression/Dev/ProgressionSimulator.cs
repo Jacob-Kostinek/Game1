@@ -74,7 +74,7 @@ namespace InfinityForge.Progression
             };
         }
 
-        public static Result Evaluate(Build build, int level, Assumptions a)
+        public static Result Evaluate(Build build, int level, Assumptions a, double gearHealth = 0d, double gearDefense = 0d, double weaponDamage = -1d, double weaponRate = -1d)
         {
             ProgressionBalance bal = BalanceRuntime.Current;
             int lvl = level;
@@ -127,10 +127,17 @@ namespace InfinityForge.Progression
 
             var engine = new StatEngine { BalanceSource = () => bal };
             engine.Bases.maxHealth = 100d;
+            if (gearHealth > 0d || gearDefense > 0d)
+            {
+                var gear = new FixedProvider();      // Phase 11: flat armour contribution supplied by the progression model (real gear formulas live in GearMath)
+                if (gearHealth > 0d) gear.list.Add(new StatBonus(StatId.MaxHealth, BonusKind.Flat, gearHealth, BonusSource.Armor, "Armour"));
+                if (gearDefense > 0d) gear.list.Add(new StatBonus(StatId.Defense, BonusKind.Flat, gearDefense, BonusSource.Armor, "Armour"));
+                engine.AddProvider(gear);
+            }
             engine.AddProvider(attrs); engine.AddProvider(training); engine.AddProvider(skills); engine.AddProvider(talents);
 
             const int cat = -1;
-            double wd = a.weaponDamage[index], wr = a.weaponRate[index];
+            double wd = weaponDamage >= 0d ? weaponDamage : a.weaponDamage[index], wr = weaponRate >= 0d ? weaponRate : a.weaponRate[index];
             var r = new Result { build = build.name, level = level };
             r.damage = wd * engine.Get(StatId.WeaponDamage, cat);
             r.rate = Math.Min(wr * engine.Get(StatId.AttackSpeed, cat), bal.maxShotsPerSecond);

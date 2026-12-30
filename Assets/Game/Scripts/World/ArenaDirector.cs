@@ -467,7 +467,7 @@ namespace InfinityForge.World
             InfinityForge.Extended.ExtendedRuntime.OnEnemyKilled(a, e.Classification, b.model, true, b.id, e.transform.position);
 
             Announce(b.name + " defeated" + (first ? " (first clear!)" : "") + ".", true);
-            if (b.dimensionBoss && first) Announce("Grasslands completed. The way to the next dimension is open (Wasteland is not playable yet).", true);
+            if (b.dimensionBoss && first) Announce("Dimension completed. The way to the next dimension is open.", true);
             e.BossLogic.RemoveSummons();
             ActiveBoss = null;
             resumeFillAt = SimTime + 4f;
@@ -543,7 +543,7 @@ namespace InfinityForge.World
 
         private bool IsBlockedByScenery(float x, float z)
         {
-            int n = Physics.OverlapSphereNonAlloc(new Vector3(x, 0.9f, z), 0.95f, probe, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.OverlapSphereNonAlloc(new Vector3(x, 0.9f, z), 1.1f, probe, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 Collider c = probe[i];

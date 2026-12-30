@@ -42,7 +42,7 @@ namespace InfinityForge.EnvironmentKit
         private void Start()
         {
             EnvironmentRoot root = GetComponent<EnvironmentRoot>();
-            distance = root != null && root.arena != null ? root.arena.decorCullDistance : 70f;
+            distance = (root != null && root.arena != null ? root.arena.decorCullDistance : 70f) * InfinityForge.Core.GraphicsPreferencesStore.Current.environmentDetail;   // Phase 11 setting
             if (distance <= 0f) { enabled = false; return; }
             Collect();
         }

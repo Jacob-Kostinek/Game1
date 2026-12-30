@@ -37,6 +37,7 @@ namespace InfinityForge.Benchmarks
             all &= Add(sb, "Industry (Phase 9)", InfinityForge.Industry.IndustrySelfTest.Run(out string ind), ind);
             all &= Add(sb, "Extended progression (Phase 10)", InfinityForge.Extended.ExtendedSelfTest.Run(out string ex), ex);
             all &= Add(sb, "UI overhaul", InfinityForge.UI.UiOverhaulSelfTest.Run(out string uo), uo);
+            all &= Add(sb, "Phase 11 world, controls and statistics", InfinityForge.World.Phase11SelfTest.Run(out string p11), p11);
             sb.Insert(0, all ? "REGRESSION: all self-tests passed\n" : "REGRESSION: FAILURES\n");
             report = sb.ToString();
             allPassed = all;

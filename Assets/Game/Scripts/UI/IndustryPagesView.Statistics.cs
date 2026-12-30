@@ -148,21 +148,49 @@ namespace InfinityForge.UI
             foreach (ChallengeDef d0 in ChallengeCatalog.All) { ChallengeDef d = d0; StRow(p, d.name, () => { ChallengeRecord r = ChallengeRuntime.Record(d.id); return r.attempts + " attempts · " + r.completions + " cleared"; }); }
         }
 
+        // Player-facing names for the extended counters. Every known counter is listed even at zero (a missing value means "nothing yet", never "hidden").
+        private static readonly string[][] CounterLabels =
+        {
+            new[] { "kills_session", "Enemies defeated" }, new[] { "boss_kills_session", "Bosses defeated" }, new[] { "crits", "Critical hits" },
+            new[] { "money_kills", "Money earned from defeated enemies" }, new[] { "weapons_found", "Weapons found" }, new[] { "gear_found", "Gear pieces found" },
+            new[] { "gear_sold", "Gear sold" }, new[] { "gear_salvaged", "Gear salvaged" }, new[] { "gear_enhancements", "Enhancements performed" },
+            new[] { "gear_rank_best", "Highest enhancement rank" }, new[] { "pets_found", "Pets found" }, new[] { "pet_assisted_kills", "Kills assisted by pets" },
+            new[] { "consumables_used", "Consumables used" }, new[] { "shop_purchases", "Shop purchases" }, new[] { "expansions_bought", "Inventory expansions bought" },
+            new[] { "challenges_completed", "Challenge tiers cleared" },
+        };
+        private static readonly string[] RarityLabel = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Divine" };
+
+        /// <summary>Readable name of a counter key ("kills_session" becomes "Enemies defeated"; unknown keys are capitalised word by word).</summary>
+        public static string CounterName(string key)
+        {
+            foreach (string[] c in CounterLabels) if (c[0] == key) return c[1];
+            if (key.StartsWith("gear_rarity_") && int.TryParse(key.Substring(12), out int r) && r >= 0 && r < RarityLabel.Length) return RarityLabel[r] + " or better gear found";
+            string t = key.Replace('_', ' ').Replace(" session", "").Trim();
+            return t.Length == 0 ? key : char.ToUpperInvariant(t[0]) + t.Substring(1);
+        }
+
         private void StatLifetime(VisualElement p)
         {
-            p.Add(Hint("Every counter the game keeps for this save, exactly as stored."));
-            var keys = new List<string>(ExtendedRuntime.Lifetime.Keys); keys.Sort(StringComparer.Ordinal);
-            if (keys.Count == 0) p.Add(L("No counters recorded yet.", "ind-muted"));
-            foreach (string k0 in keys) { string k = k0; StRow(p, k.Replace('_', ' '), () => UiFormat.Number(ExtendedRuntime.Counter(k))); }
+            p.Add(Hint("Totals for this character across every session. Counters that have not started yet show 0."));
+            StRow(p, "Enemies defeated", () => M("kills_total")); StRow(p, "Boss clears", () => M("boss_clears_total"));
+            var shown = new HashSet<string> { "kills_session", "boss_kills_session" };
+            foreach (string[] c in CounterLabels) { if (shown.Contains(c[0])) continue; string k = c[0]; shown.Add(k); StRow(p, c[1], () => UiFormat.Number(ExtendedRuntime.Counter(k))); }
+            var extra = new List<string>();
+            foreach (string k in ExtendedRuntime.Lifetime.Keys) if (!shown.Contains(k) && !k.EndsWith("_session")) extra.Add(k);
+            extra.Sort(StringComparer.Ordinal);
+            foreach (string k0 in extra) { string k = k0; StRow(p, CounterName(k), () => UiFormat.Number(ExtendedRuntime.Counter(k))); }
         }
 
         private void StatSession(VisualElement p)
         {
-            p.Add(Hint("Counts since you started this play session. The session resets every time the game starts."));
+            p.Add(Hint("Counts since you started this play session. They reset every time the game starts; lifetime totals are on the Lifetime tab."));
             StRow(p, "Session length", () => UiFormat.Duration(ExtendedRuntime.SessionSeconds));
-            var keys = new List<string>(ExtendedRuntime.Session.Keys); keys.Sort(StringComparer.Ordinal);
-            if (keys.Count == 0) p.Add(L("Nothing recorded this session yet.", "ind-muted"));
-            foreach (string k0 in keys) { string k = k0; StRow(p, k.Replace('_', ' '), () => UiFormat.Number(ExtendedRuntime.SessionCounter(k))); }
+            var shown = new HashSet<string>();
+            foreach (string[] c in CounterLabels) { string k = c[0]; shown.Add(k); StRow(p, c[1], () => UiFormat.Number(ExtendedRuntime.SessionCounter(k))); }
+            var extra = new List<string>();
+            foreach (string k in ExtendedRuntime.Session.Keys) if (!shown.Contains(k)) extra.Add(k);
+            extra.Sort(StringComparer.Ordinal);
+            foreach (string k0 in extra) { string k = k0; StRow(p, CounterName(k), () => UiFormat.Number(ExtendedRuntime.SessionCounter(k))); }
         }
 
         // ======================================================================= Milestones (internal id: endgame)

@@ -44,6 +44,7 @@ namespace InfinityForge.World
             DestroyRuntime();
             if (arena.IsFirst)
             {
+                DimensionAtmosphere.Restore();
                 if (bakedRoot != null) bakedRoot.gameObject.SetActive(true);
                 if (floor != null) { floor.transform.localScale = floorScale; floor.transform.position = floorPosition; Retarget(floor); ClearTint(floor); }
                 if (bakedArena != null) ArenaRuntime.Set(bakedArena);
@@ -62,6 +63,8 @@ namespace InfinityForge.World
             runtimeArena.spawnEdgeMargin = bakedArena != null ? bakedArena.spawnEdgeMargin : 4f;
             runtimeArena.decorCullDistance = bakedArena != null ? bakedArena.decorCullDistance : 70f;
 
+            DimensionAtmosphere.Apply(arena.dimensionId);
+            DimensionAtmosphere.ApplyParticles(arena.dimensionId);
             runtimeRoot = new GameObject("Environment_" + arena.id);
             var env = runtimeRoot.AddComponent<EnvironmentRoot>();
             env.definition = bakedRoot != null ? bakedRoot.definition : null;
@@ -85,7 +88,7 @@ namespace InfinityForge.World
                 for (int i = 0; i < layout.Count; i++)
                 {
                     Placement p = layout[i];
-                    GameObject prefab = registry.Kit(p.id);
+                    GameObject prefab = registry.Kit(WorldExpansion.RemapKit(arena.dimensionId, p.id));
                     if (prefab == null) continue;
                     if (!sections.TryGetValue(p.section, out Transform parent))
                     {

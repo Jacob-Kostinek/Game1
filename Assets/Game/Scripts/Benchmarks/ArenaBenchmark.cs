@@ -242,7 +242,7 @@ namespace InfinityForge.Benchmarks
             if (weapon != null) weapon.DevForceTrigger = false;
             if (player != null) { player.DevSetAimOverride(false, Vector3.zero); player.UnblockInput(); }
             ClearEnemies(false);
-            RestoreMap();
+            RestoreMap(); RestoreDimension();
             DisposeRangeRig();
             Debug.unityLogger.filterLogType = LogType.Log;
         }
@@ -372,6 +372,18 @@ namespace InfinityForge.Benchmarks
             else Say(sc.name + ": the map service is not running (no HUD found yet), so the minimap cost is not included.");
         }
 
+        private bool dimensionApplied;
+        private void ApplyDimension(BenchmarkScenario sc)
+        {
+            if (string.IsNullOrEmpty(sc.dimensionId)) return;
+            InfinityForge.World.DimensionAtmosphere.Apply(sc.dimensionId); InfinityForge.World.DimensionAtmosphere.ApplyParticles(sc.dimensionId); dimensionApplied = true;
+        }
+        private void RestoreDimension()
+        {
+            if (!dimensionApplied) return;
+            dimensionApplied = false; InfinityForge.World.DimensionAtmosphere.Restore(); InfinityForge.World.DimensionAtmosphere.ApplyParticles("grasslands");
+        }
+
         private void RestoreMap()
         {
             if (!mapApplied) return;
@@ -414,6 +426,7 @@ namespace InfinityForge.Benchmarks
 
             ApplyPrefs(sc, out VisualPreferences original);
             ApplyMap(sc);
+            ApplyDimension(sc);
             spawnFxAccumulator = 0f;
             Debug.unityLogger.filterLogType = sc.logsEnabled ? LogType.Log : LogType.Error;
             lootAccumulator = 0f;
@@ -429,7 +442,7 @@ namespace InfinityForge.Benchmarks
                 runProgress = 0f;
                 yield return null;
             }
-            if (abortRequested) { RestorePrefs(original); RestoreMap(); DisposeRangeRig(); Debug.unityLogger.filterLogType = LogType.Log; yield break; }
+            if (abortRequested) { RestorePrefs(original); RestoreMap(); RestoreDimension(); DisposeRangeRig(); Debug.unityLogger.filterLogType = LogType.Log; yield break; }
 
             GC.Collect();
             yield return null;
@@ -523,7 +536,7 @@ namespace InfinityForge.Benchmarks
             }
 
             RestorePrefs(original);
-            RestoreMap();
+            RestoreMap(); RestoreDimension();
             DisposeRangeRig();
             Debug.unityLogger.filterLogType = LogType.Log;
             if (abortRequested) { Say(sc.name + " aborted."); yield break; }

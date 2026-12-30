@@ -145,9 +145,10 @@ namespace InfinityForge.Extended
                 {
                     ExtendedRuntime.ClearDirty();
                     ExtendedRuntime.Pets.TrimSlots();
-                    ExtendedRuntime.Achievements.Evaluate(true);
+                    int newAchievements = ExtendedRuntime.Achievements.Evaluate(true);
                     ExtendedRuntime.Endgame.Evaluate();
-                    ExtendedRuntime.Achievements.Evaluate(true);       // endgame/collections may have unlocked chains that depend on them
+                    newAchievements += ExtendedRuntime.Achievements.Evaluate(true);       // endgame/collections may have unlocked chains that depend on them
+                    if (newAchievements > 0) InfinityForge.Audio.AudioService.Instance?.Play(InfinityForge.Audio.SoundId.Achievement);
                 }
             }
         }
@@ -156,10 +157,11 @@ namespace InfinityForge.Extended
         private void HandleSwitchKey(bool paused)
         {
             switchCooldown -= Time.unscaledDeltaTime;
-            Keyboard kb = Keyboard.current; if (kb == null || equipment == null || player == null) return;
+            Keyboard kb = Keyboard.current; if (kb == null || equipment == null || player == null || InfinityForge.Core.KeyBindings.Capturing) return;
             if (ChallengeRuntime.BlocksSecondary && equipment.Slots.SecondaryActive) { equipment.Slots.SetSecondaryActive(false); }
             if (paused || !player.InputEnabled || InfinityForge.UI.UiTextFocus.Active || switchCooldown > 0f || ChallengeRuntime.BlocksSecondary) return;
-            Key key = ExtendedPrefs.SwitchKey;
+            InfinityForge.Core.KeyBindings.Define("weapon_switch", "Switch primary / secondary weapon", "Combat", Key.Q);
+            Key key = InfinityForge.Core.KeyBindings.Get("weapon_switch", ExtendedPrefs.SwitchKey);
             if (key != Key.None && kb[key].wasPressedThisFrame) { Switch(); }
         }
 
@@ -213,7 +215,7 @@ namespace InfinityForge.Extended
                     WeaponStats s = weapons.EffectiveStats;
                     double dmg = s.Damage * s.ShotsPerSecond * PetConfig.StrikerInterval * striker;       // a fraction of the player's own effective damage over the interval
                     double applied = near.Health.TakeDamage(dmg * ExtendedRuntime.EnemyDamageScale(near.Health), false);
-                    if (applied > 0d) director.RecordDamageDealt(near, applied);
+                    if (applied > 0d) { director.RecordDamageDealt(near, applied); InfinityForge.Audio.AudioService.Instance?.Play(InfinityForge.Audio.SoundId.PetAbility, 0.8f); }
                 }
             }
         }
@@ -279,6 +281,13 @@ namespace InfinityForge.Extended
             f.InstanceId = inst.id; f.Index = index; f.target = player.transform; f.controller = player; f.phase = index * 1.7f;
             float scale = 0.55f + 0.07f * (int)def.rarity + (def.shape == 5 ? 0.35f : 0f);
             Color c = def.color; Color accent = Color.Lerp(c, Color.white, 0.45f);
+            GameObject model = ItemModels.Pet(def.shape, root.transform, c, scale * 1.15f);       // generated low-poly pet (Item_Pet_<shape>), when present
+            if (model != null)
+            {
+                if ((int)def.rarity >= 3) Part(root, PrimitiveType.Cube, new Vector3(0, 1.45f * scale + 0.1f, 0), new Vector3(0.14f, 0.14f, 0.14f), ExtendedUi.RarityColor(def.rarity), baseMaterial, new Vector3(45, 45, 0));
+                root.transform.position = player.transform.position;
+                return f;
+            }
             switch (def.shape)
             {
                 case 1: Part(root, PrimitiveType.Capsule, new Vector3(0, 0.45f, 0), new Vector3(0.45f, 0.45f, 0.9f) * scale, c, baseMaterial, new Vector3(90, 0, 0)); Part(root, PrimitiveType.Sphere, new Vector3(0, 0.55f, 0.55f * scale), Vector3.one * 0.38f * scale, accent, baseMaterial); Part(root, PrimitiveType.Cube, new Vector3(0, 0.55f, -0.6f * scale), new Vector3(0.12f, 0.12f, 0.5f) * scale, accent, baseMaterial); break;
@@ -329,17 +338,18 @@ namespace InfinityForge.Extended
             if (root == null || root.Q("ex-hud") != null) return;
             var hud = new VisualElement { name = "ex-hud" }; hud.pickingMode = PickingMode.Ignore;
             hud.style.position = Position.Absolute; hud.style.left = 0; hud.style.right = 0; hud.style.top = 0; hud.style.bottom = 0;
+            VisualElement stack = root.Q("hud-bl-stack");   // Phase 11: weapon lines and effects live in the same column as the weapon card
 
             var weapon = new VisualElement { name = "ex-weapon" }; weapon.AddToClassList("ex-weapon"); weapon.pickingMode = PickingMode.Ignore;
             var wPrimary = new Label(); wPrimary.AddToClassList("ex-weapon__line"); var wSecondary = new Label(); wSecondary.AddToClassList("ex-weapon__line");
-            weapon.Add(wPrimary); weapon.Add(wSecondary); hud.Add(weapon);
+            weapon.Add(wPrimary); weapon.Add(wSecondary); if (stack != null) stack.Insert(0, weapon); else hud.Add(weapon);
 
             var challenge = new VisualElement { name = "ex-challenge" }; challenge.AddToClassList("ex-challenge"); challenge.pickingMode = PickingMode.Ignore;
             var cTitle = new Label(); cTitle.AddToClassList("ex-challenge__title"); var cLine = new Label(); cLine.AddToClassList("ex-challenge__line"); var cBar = new VisualElement(); cBar.AddToClassList("ex-challenge__bar"); var cFill = new VisualElement(); cFill.AddToClassList("ex-challenge__fill"); cBar.Add(cFill);
             challenge.Add(cTitle); challenge.Add(cLine); challenge.Add(cBar); hud.Add(challenge);
 
             // active consumable effects (icon + remaining time); rebuilt only when the set of effects changes
-            var effects = new VisualElement { name = "uc-effects" }; effects.AddToClassList("uc-effects"); effects.pickingMode = PickingMode.Ignore; hud.Add(effects);
+            var effects = new VisualElement { name = "uc-effects" }; effects.AddToClassList("uc-effects"); effects.pickingMode = PickingMode.Ignore; if (stack != null) stack.Insert(0, effects); else hud.Add(effects);
             var effectTimes = new List<Label>(); string effectKey = null;
             // optional tracked achievements (max 3), set from the Achievements page
             var tracker = new VisualElement { name = "uc-tracker" }; tracker.AddToClassList("uc-tracker"); tracker.pickingMode = PickingMode.Ignore; hud.Add(tracker);
@@ -350,7 +360,8 @@ namespace InfinityForge.Extended
             {
                 PlayerEquipment eq = ExtendedRuntime.Equipment;
                 bool has = eq != null && eq.Slots != null && eq.Slots.SecondaryWeapon != null;
-                weapon.style.display = has ? DisplayStyle.Flex : DisplayStyle.None;
+                var hudPrefs = InfinityForge.UI.UiPreferencesStore.Current;
+                weapon.style.display = has && hudPrefs.hudWeaponLines ? DisplayStyle.Flex : DisplayStyle.None;
                 if (has)
                 {
                     bool sec = eq.Slots.SecondaryActive; string key = ExtendedPrefs.SwitchKey.ToString();
@@ -384,7 +395,7 @@ namespace InfinityForge.Extended
                     }
                 }
                 for (int i = 0; i < act.Count && i < effectTimes.Count; i++) { string t = InfinityForge.UI.UiFormat.Duration(Math.Max(0d, act[i].remaining)); if (effectTimes[i].text != t) effectTimes[i].text = t; }
-                effects.style.display = act.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                effects.style.display = act.Count > 0 && hudPrefs.hudEffects ? DisplayStyle.Flex : DisplayStyle.None;
 
                 // ---- tracked achievements
                 var ids = ExtendedPrefs.Tracked; var ac = ExtendedRuntime.Achievements; string tk = string.Join(",", ids);
@@ -396,7 +407,7 @@ namespace InfinityForge.Extended
                     if (cur == null) { trackLines[i * 2].text = ch[0].name + " (complete)"; trackLines[i * 2 + 1].text = ""; continue; }
                     anyTracked = true; trackLines[i * 2].text = cur.name; trackLines[i * 2 + 1].text = InfinityForge.UI.UiFormat.Number(Math.Min(ac.ProgressOf(cur), cur.target)) + " / " + InfinityForge.UI.UiFormat.Number(cur.target);
                 }
-                tracker.EnableInClassList("uc-tracker--visible", ids.Count > 0 && anyTracked);
+                tracker.EnableInClassList("uc-tracker--visible", ids.Count > 0 && anyTracked && hudPrefs.hudTracker);
             }).Every(250);
         }
         private static string WeaponName(PlayerEquipment eq, WeaponInstance w)

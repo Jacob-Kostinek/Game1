@@ -105,6 +105,8 @@ namespace InfinityForge.UI
                 {
                     var c = (UiCards.ItemCard)el; var ps = ExtendedRuntime.Pets; bool disc2 = ps.IsDiscovered(d.id); PetInstance inst = null; foreach (PetInstance p in ps.Pets) if (p.speciesId == d.id) { inst = p; break; }
                     Color rc = Rc(d.rarity); UiCards.SetBorder(c, disc2 ? rc : UiCards.LockedBorder); c.ShowIcon(disc2 ? "pet" : "lock", disc2 ? d.color : new Color(0.66f, 0.71f, 0.79f));
+                    c.Art.style.backgroundImage = StyleKeyword.None;
+                    if (disc2) { Texture2D art = ItemPreviewService.Thumbnail("Item_Pet_" + Mathf.Clamp(d.shape, 0, 6), d.color); if (art != null) { c.Art.style.backgroundImage = new StyleBackground(art); c.ArtIcon.style.display = DisplayStyle.None; } }
                     c.Title.text = disc2 ? d.name : "Undiscovered"; c.SetRarity((int)d.rarity, rc);
                     c.Line1.text = inst != null ? "Lv. " + inst.level + (ps.IsActive(inst.id) ? " \u00B7 Active" : "") : disc2 ? "Not owned" : "???"; c.Line2.text = disc2 ? PetBonusText(d, 1d) : "???";
                     UiCards.SetClass(c, "uc-card--selected", petSel == d.id);

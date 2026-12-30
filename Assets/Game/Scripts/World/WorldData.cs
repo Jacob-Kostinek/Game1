@@ -191,25 +191,7 @@ namespace InfinityForge.World
             built = true;
             dimensionsStore = new List<DimensionData>(); arenasStore = new List<ArenaData>(); arenaByIdStore = new Dictionary<string, ArenaData>(); dimByIdStore = new Dictionary<string, DimensionData>();
             BuildGrasslands();
-            string[][] future =
-            {
-                new[] { "wasteland", "Wasteland", "A scorched, broken world of rusted ruins.", "70,52,38" },
-                new[] { "forgotten_sands", "Forgotten Sands", "Endless dunes hiding buried temples.", "216,178,96" },
-                new[] { "frozen_realm", "Frozen Realm", "A frozen world of ice and howling wind.", "130,190,235" },
-                new[] { "inferno", "Inferno", "Rivers of fire and burning stone.", "230,90,40" },
-                new[] { "cyberworld", "Cyberworld", "A neon grid of machines and light.", "60,220,230" },
-                new[] { "void", "Void", "Fractured islands drifting in the dark.", "120,70,190" },
-                new[] { "celestial_realm", "Celestial Realm", "Golden halls above the clouds.", "250,220,120" },
-            };
-            for (int i = 0; i < future.Length; i++)
-            {
-                string[] c = future[i]; string[] rgb = c[3].Split(',');
-                var d = new DimensionData { id = c[0], name = c[1], description = c[2], playable = false,
-                    color = new Color(int.Parse(rgb[0]) / 255f, int.Parse(rgb[1]) / 255f, int.Parse(rgb[2]) / 255f),
-                    lockedText = "Gameplay for this dimension is not available yet." };
-                if (i == 0) d.requirements.Add(new Requirement(ReqKind.BossDefeated, "heart_of_the_wild", 1));
-                dimensions.Add(d); dimById[d.id] = d;
-            }
+            WorldExpansion.Build();
         }
 
         private static void BuildGrasslands()

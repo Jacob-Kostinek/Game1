@@ -54,6 +54,7 @@ namespace InfinityForge.UI
             target.RegisterCallback<PointerMoveEvent>(evt => { if (IsShown) Place(evt.position); });
             target.RegisterCallback<PointerLeaveEvent>(_ => Hide());
             target.RegisterCallback<PointerDownEvent>(_ => Hide());
+            target.RegisterCallback<WheelEvent>(_ => Hide());                                       // scrolling moves the content under a still pointer
         }
 
         private bool IsShown => tooltip.style.display == DisplayStyle.Flex;
@@ -94,7 +95,15 @@ namespace InfinityForge.UI
             if (!float.IsNaN(width) && !float.IsNaN(parentWidth) && left + width > parentWidth - 8f)
                 left = Mathf.Max(8f, parentWidth - width - 8f);
             if (!float.IsNaN(height) && !float.IsNaN(parentHeight) && top + height > parentHeight - 8f)
-                top = Mathf.Max(8f, local.y - height - 14f);
+            {
+                top = local.y - height - 14f;                                   // flip above the pointer
+                if (top < 8f)                                                    // too tall for either side: sit beside the pointer, clamped on screen, never over it
+                {
+                    top = Mathf.Clamp(local.y - height * 0.5f, 8f, Mathf.Max(8f, parentHeight - height - 8f));
+                    float leftSide = local.x - width - 18f;
+                    if (!float.IsNaN(width) && left < local.x + 18f + 0.5f && leftSide >= 8f && left + width > local.x - 4f) left = leftSide;
+                }
+            }
 
             tooltip.style.left = left;
             tooltip.style.top = top;

@@ -30,6 +30,7 @@ namespace InfinityForge.Benchmarks
         public int seed = 1234;
         public float lootDropsPerSecond;     // V6-V8: extra guaranteed loot drops around the player (the loot visuals and pickups cost)
         public MapBenchMode map = MapBenchMode.Default;   // V6-V8 revision: Off / Compact / Expanded forces the minimap state for the run (in memory, never saved)
+        public string dimensionId;            // Phase 11: applies this dimension's atmosphere (fog, ambient, background) and ambient particles for the run; null = Grasslands as before
         public float spawnEffectsPerSecond;  // V6-V8 revision: enemy spawn emergence bursts per second (dust and grass blades), to measure the effect budget
         public bool spreadAcrossArena;       // V6-V8 revision: enemies start spread over the whole arena instead of in a ring around the player
         public int rangeLanes;               // V6-V8: > 0 also draws a full test Range View facility with this many lanes, robots and targets
@@ -123,6 +124,16 @@ namespace InfinityForge.Benchmarks
             spawnFx.spawnEffectsPerSecond = 12f;
             env.scenarios.Add(spawnFx);
             list.Add(env);
+
+            // Phase 11: what each dimension's atmosphere (fog, ambient light, background) and ambient particle style cost. The scenario still uses the benchmark's own Grasslands enemies,
+            // so this isolates presentation cost; enemy-model cost per dimension and boss encounters are NOT covered here (see Docs/PHASE11_PERFORMANCE.md).
+            var dims = new BenchmarkSuite { name = "Dimensions", description = "CombatDense under each dimension's atmosphere and ambient particles (presentation cost only)." };
+            foreach (string dimId in new[] { "wasteland", "forgotten_sands", "frozen_realm", "inferno", "cyberworld", "void", "celestial_realm" })
+            {
+                BenchmarkScenario ds = CombatDense().Clone("Dim_" + dimId, "CombatDense with the " + dimId + " atmosphere and ambient particles.");
+                ds.dimensionId = dimId; dims.scenarios.Add(ds);
+            }
+            list.Add(dims);
 
             var soak10 = new BenchmarkSuite { name = "Soak10min", description = "10 minutes of steady dense combat; reports 30 s windows to expose memory growth and slowdown." };
             soak10.scenarios.Add(new BenchmarkScenario { name = "Soak10min", kind = ScenarioKind.Soak, enemies = 60, shotsPerSecond = 12f, durationSeconds = 600f, warmupSeconds = 5f, description = "Extended session: 60 enemies, 12 shots/s for 10 minutes." });

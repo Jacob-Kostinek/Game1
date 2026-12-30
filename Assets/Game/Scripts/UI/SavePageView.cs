@@ -206,9 +206,11 @@ namespace InfinityForge.UI
                 : "No successful save yet";
             versionValue.text = controller.LastSaveVersion > 0 ? $"Version {controller.LastSaveVersion}" : "-";
 
-            autosaveValue.text = controller.SavingBlocked
-                ? "Off"
-                : $"Every {UiFormat.Number(controller.AutosaveIntervalSeconds)} seconds";
+            autosaveValue.text = controller.PausedByDevTools
+                ? "Paused this session (developer tools in use, your save file is untouched)"
+                : controller.SavingBlocked
+                    ? "Off: saving is blocked, see the message below"
+                    : $"Every {UiFormat.Number(controller.AutosaveIntervalSeconds)} seconds";
 
 #if UNITY_EDITOR || DEBUG
             pathValue.text = controller.SaveFilePath ?? "-";

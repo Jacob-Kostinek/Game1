@@ -36,13 +36,23 @@ namespace InfinityForge.UI
             // ---- left panel: dimension, arena list
             var side = new VisualElement(); side.AddToClassList("wp-side");
             side.Add(UiKit.MakeLabel("DIMENSION", "wp-side__label"));
-            WorldCatalog.TryDimension(WorldCatalog.GrasslandsId, out DimensionData dim);
+            WorldCatalog.TryArena(selectedArena, out ArenaData selArena);
+            string dimId = selArena != null ? selArena.dimensionId : WorldCatalog.GrasslandsId;
+            WorldCatalog.TryDimension(dimId, out DimensionData dim);
+            var chips = new VisualElement(); chips.style.flexDirection = FlexDirection.Row; chips.style.flexWrap = UnityEngine.UIElements.Wrap.Wrap; chips.style.flexShrink = 0f; chips.style.marginBottom = 4f;
+            foreach (DimensionData dd in WorldCatalog.Dimensions)
+            {
+                string did = dd.id; bool entered = DimensionEntered(dd);
+                Button chip = UiKit.MakeButton(dd.name, () => { List<ArenaData> list = WorldCatalog.ArenasOf(did); if (list.Count > 0) { selectedArena = list[0].id; Build(); } }, did == dimId ? ButtonKind.Primary : ButtonKind.Ghost);
+                chip.style.marginRight = 3f; chip.style.marginBottom = 3f; chip.style.opacity = entered ? 1f : 0.55f; chips.Add(chip);
+            }
+            side.Add(chips);
             var dimRow = new VisualElement(); dimRow.AddToClassList("wp-dim");
             dimRow.Add(UiKit.MakeLabel(dim != null ? dim.name : "Grasslands", "wp-dim__name"));
-            dimRow.Add(UiKit.MakeLabel(WorldRuntime.UnlockedArenaCount(WorldCatalog.GrasslandsId) + "/" + WorldCatalog.ArenasOf(WorldCatalog.GrasslandsId).Count + " arenas", "wp-dim__count"));
+            dimRow.Add(UiKit.MakeLabel(WorldRuntime.UnlockedArenaCount(dimId) + "/" + WorldCatalog.ArenasOf(dimId).Count + " arenas", "wp-dim__count"));
             side.Add(dimRow);
             side.Add(UiKit.MakeLabel("ARENAS", "wp-side__label"));
-            foreach (ArenaData a in WorldCatalog.ArenasOf(WorldCatalog.GrasslandsId)) side.Add(BuildArenaRow(a));
+            foreach (ArenaData a in WorldCatalog.ArenasOf(dimId)) side.Add(BuildArenaRow(a));
             split.Add(side);
 
             // ---- right panel
@@ -58,7 +68,7 @@ namespace InfinityForge.UI
             var row = new VisualElement(); row.AddToClassList("wp-arena");
             if (a.id == selectedArena) row.AddToClassList("wp-arena--selected");
             if (!unlocked) row.AddToClassList("wp-arena--locked");
-            row.Add(UiKit.MakeLabel((a.index + 1).ToString(), "wp-arena__idx"));
+            row.Add(UiKit.MakeLabel((WorldCatalog.ArenasOf(a.dimensionId).IndexOf(a) + 1).ToString(), "wp-arena__idx"));
             row.Add(UiKit.MakeLabel(a.name, "wp-arena__name"));
             bool bossDone = a.bossId != null && WorldRuntime.IsBossDefeated(a.bossId);
             if (bossDone) row.Add(UiKit.MakeLabel("Boss \u2713", "wp-arena__boss"));
@@ -85,6 +95,9 @@ namespace InfinityForge.UI
         {
             bool unlocked = WorldRuntime.IsUnlocked(a.id), current = a.id == WorldRuntime.CurrentArenaId;
             string id = a.id;
+
+            // ---- landscape strip: the dimension's theme, varied per arena (procedural illustration, not painted art)
+            if (WorldCatalog.TryDimension(a.dimensionId, out DimensionData artDim)) main.Add(new DimensionArt(artDim, 64f, a.index));
 
             // ---- header: name, state, the one action
             var head = new VisualElement(); head.AddToClassList("wp-head");
@@ -443,7 +456,8 @@ namespace InfinityForge.UI
             for (int i = 0; i < heads.Length; i++) { Label h = UiKit.MakeLabel(heads[i], "pg-cell"); if (i == 0) h.AddToClassList("pg-cell--name"); head.Add(h); }
             body.Add(head);
 
-            foreach (ArenaData a in WorldCatalog.ArenasOf(WorldCatalog.GrasslandsId))
+            WorldCatalog.TryArena(selectedArena, out ArenaData cmpSel);
+            foreach (ArenaData a in WorldCatalog.ArenasOf(cmpSel != null ? cmpSel.dimensionId : WorldCatalog.GrasslandsId))
             {
                 bool unlocked = WorldRuntime.IsUnlocked(a.id);
                 SavedArenaStats s = WorldRuntime.Progress(a.id).stats;

@@ -160,6 +160,7 @@ namespace InfinityForge.Industry
             GameObject go;
             if (pool.Count > 0) { go = pool.Pop(); go.SetActive(true); }
             else { go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "MaterialPile"; Collider col = go.GetComponent<Collider>(); if (col != null) Destroy(col); go.transform.SetParent(transform, false); }
+            go.GetComponent<MeshFilter>().sharedMesh = MaterialPileMeshes.For(InfinityForge.UI.MaterialIconCatalog.KindOf(p.id));
             MaterialDef d = MaterialCatalog.Get(p.id); Color c = d != null ? d.color : Color.white;
             go.GetComponent<Renderer>().sharedMaterial = MaterialFor(c);
             go.transform.position = p.pos + Vector3.up * 0.45f; p.go = go;
@@ -203,6 +204,7 @@ namespace InfinityForge.Industry
             double added = IndustryRuntime.Materials.Add(p.id, p.amount, MaterialSource.Drop);
             if (added <= 0d) return;
             pendingToast.TryGetValue(p.id, out double v); pendingToast[p.id] = v + added;
+            InfinityForge.Audio.AudioService.Instance?.Play(InfinityForge.Audio.SoundId.MaterialPickup);
             if (!IndustryRuntime.SuppressStatistics)
             {
                 IndustryRuntime.AddCount(automated ? "auto_collected" : "manual_collected", added);

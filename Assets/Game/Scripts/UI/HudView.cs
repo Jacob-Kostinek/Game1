@@ -146,11 +146,34 @@ namespace InfinityForge.UI
                 shownCollapsed = collapsed;
                 hudRoot.EnableInClassList("hud-root--collapsed", collapsed);
             }
+            ApplySafeInset();
 
             bool hide = navigation != null && navigation.State.CurrentPageStopsCombat;
             if (hide == hudHidden) return;
             hudHidden = hide;
             hudRoot.style.display = hide ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
+        private VisualElement sidebarRef, stackRef, topLeftRef; private float shownInset = -1f;
+
+        /// <summary>
+        /// Phase 11: the left edge of the corner groups comes from the sidebar's MEASURED right edge (plus a margin), not from hard-coded pixel offsets, so it is correct at
+        /// every scale, density and sidebar state. The class based offsets remain only as the fallback until the sidebar has been laid out.
+        /// </summary>
+        private void ApplySafeInset()
+        {
+            if (hudRoot == null || hudRoot.panel == null) return;
+            if (sidebarRef == null) sidebarRef = hudRoot.panel.visualTree.Q("sidebar");
+            if (stackRef == null) stackRef = hudRoot.Q("hud-bl-stack");
+            if (topLeftRef == null) topLeftRef = hudRoot.Q("hud-top-left");
+            if (sidebarRef == null) return;
+            Rect b = sidebarRef.worldBound;
+            if (float.IsNaN(b.xMax) || b.width <= 1f) return;
+            float inset = Mathf.Max(0f, b.xMax - hudRoot.worldBound.xMin) + 16f;
+            if (Mathf.Abs(inset - shownInset) < 0.5f) return;
+            shownInset = inset;
+            if (stackRef != null) stackRef.style.left = inset;
+            if (topLeftRef != null) topLeftRef.style.left = inset;
         }
 
         private void UpdateHealth()

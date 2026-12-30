@@ -51,9 +51,10 @@ namespace InfinityForge.UI
 
             var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.AddToClassList("ind-list"); scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden; left.Add(scroll);
             matScrollHost = scroll; matContainer = scroll.contentContainer;
-            if (MatGrid) { matContainer.AddToClassList("ind-grid"); matContainer.RegisterCallback<GeometryChangedEvent>(e => LayoutGrid()); }
+            if (MatGrid) { matContainer.AddToClassList("ind-grid"); matContainer.RegisterCallback<GeometryChangedEvent>(e => LayoutGrid()); scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(e => LayoutGrid()); }
             foreach (MaterialDef d in MaterialCatalog.All) CreateMatEntry(d);
             ApplyMatFilter();
+            if (MatGrid) scroll.schedule.Execute(LayoutGrid).ExecuteLater(30);          // first layout pass: the viewport width is not known yet when the tiles are created
 
             matDetailHost = right; BuildMaterialDetail(matSelected);
         }
@@ -67,6 +68,7 @@ namespace InfinityForge.UI
 
         private void LayoutGrid()
         {
+            if (!MatGrid || matScrollHost == null) return;
             float w = matScrollHost.contentViewport.layout.width; if (float.IsNaN(w) || w < 50f) return;
             int cols = Mathf.Clamp(Mathf.FloorToInt(w / 140f), 2, 5); float tile = Mathf.Floor(w / cols) - 8f;
             foreach (var kv in matEntries) if (kv.Value.el.style.width.value.value != tile) kv.Value.el.style.width = tile;

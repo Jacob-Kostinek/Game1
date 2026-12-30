@@ -58,4 +58,4 @@ MonoBehaviour:
   damageGrowthPerItemLevel: 1.1
   fireRateGrowthPerItemLevel: 1.01
   fireRateRollStrength: 0.25
-  maxItemLevel: 100
+  maxItemLevel: 270

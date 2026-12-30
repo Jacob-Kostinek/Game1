@@ -62,6 +62,18 @@ namespace InfinityForge.Saving
 
         /// <summary>True when saving is switched off (newer save version, missing config, or after a dev delete).</summary>
         public bool SavingBlocked => savingBlocked;
+        /// <summary>True when saving was switched off on purpose by a developer tool or test scene this session (never true in a release build). Your save file on disk is untouched.</summary>
+        public bool PausedByDevTools
+        {
+            get
+            {
+#if UNITY_EDITOR || DEBUG
+                return devSessionLock;
+#else
+                return false;
+#endif
+            }
+        }
         public string SavingBlockedReason => blockedReason;
 
         public float AutosaveIntervalSeconds => config != null ? config.autosaveIntervalSeconds : 0f;

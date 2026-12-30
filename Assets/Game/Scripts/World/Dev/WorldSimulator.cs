@@ -194,7 +194,7 @@ namespace InfinityForge.World
 
         public static string WriteReports()
         {
-            string report = BuildReport();
+            string report = BuildReport() + WorldProgressionReport.Build() + ProgressionModel.BuildReport();
             try
             {
                 string dir = Path.Combine(Application.persistentDataPath, "ProgressionReports");

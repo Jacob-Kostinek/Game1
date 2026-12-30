@@ -77,3 +77,6 @@ No numbers were measured for Phase 7. Added runtime work: a cached stat lookup p
 ---
 ## Phase 8 considerations (NOT MEASURED)
 No numbers measured. Design: one director Update for all enemies; flow field recomputed at most 5 Hz on a 2 m grid; separation staggered every third frame with zero allocation; pooled projectiles (150) and telegraphs (64); gradual spawning (4 per frame). Enemies are Instantiate/Destroy (not pooled). Technical population limit 400 is unverified; 500/1,000 are experimental. Measure with the population override at 10/25/50/100/250/350.
+
+## Phase 11 (NOT MEASURED)
+No measurements taken. Larger arenas (108-146 m half-size) and populations up to 400 are untested; benchmarks for the eight dimensions are still to be extended and run by the owner.

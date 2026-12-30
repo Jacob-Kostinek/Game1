@@ -87,6 +87,21 @@ namespace InfinityForge.Industry
             Add("corrupted_crystal", "Corrupted Crystal", MaterialCategory.Boss, 6, "Dropped by the Corrupted Guardian.", "Boss: Corrupted Guardian", 0.6f, 0.3f, 0.7f);
             Add("colossus_core", "Colossus Core", MaterialCategory.Boss, 7, "Dropped by the Grand Colossus.", "Boss: Grand Colossus", 0.85f, 0.75f, 0.4f);
             Add("heart_of_the_wild", "Heart of the Wild", MaterialCategory.Boss, 8, "Dropped by the Heart of the Wild.", "Boss: Heart of the Wild", 0.4f, 1f, 0.5f);
+            // Phase 11: per-dimension raw drops and the refined material made from them in the Refinery
+            int dt = 9;
+            foreach (string[] m in InfinityForge.World.WorldExpansion.DimMaterials)
+            {
+                Color dc = InfinityForge.World.WorldCatalog.TryDimension(m[0], out InfinityForge.World.DimensionData dd) ? dd.color : Color.white;
+                string dn = dd != null ? dd.name : m[0];
+                Add(m[1], m[2], MaterialCategory.Raw, dt, "Dropped by enemies in " + dn + ".", "Enemy drops in " + dn, dc.r, dc.g, dc.b);
+                Add(m[3], m[4], MaterialCategory.Raw, dt, "Dropped by tougher enemies in " + dn + ".", "Enemy drops in " + dn, dc.r * 0.8f, dc.g * 0.8f, dc.b * 0.8f);
+                Add(m[5], m[6], MaterialCategory.Refined, dt + 1, "Refined from " + m[2] + " and " + m[4] + ". Forged into fragments.", "Manufacturing (Refinery)", Mathf.Min(1f, dc.r * 1.2f), Mathf.Min(1f, dc.g * 1.2f), Mathf.Min(1f, dc.b * 1.2f));
+                listStore[listStore.Count - 1].dimensionId = m[0]; listStore[listStore.Count - 2].dimensionId = m[0]; listStore[listStore.Count - 3].dimensionId = m[0];
+                dt += 2;
+            }
+            // Phase 11: one exclusive trophy material per new boss (see WorldExpansion.Trophies)
+            foreach (InfinityForge.World.WorldExpansion.Trophy t in InfinityForge.World.WorldExpansion.Trophies())
+                Add(t.materialId, t.name, MaterialCategory.Boss, t.tier, "Dropped only by " + t.bossName + ".", "Boss: " + t.bossName, t.color.r, t.color.g, t.color.b);
         }
 
         private static void Add(string id, string name, MaterialCategory cat, int tier, string desc, string sources, float r, float g, float b)

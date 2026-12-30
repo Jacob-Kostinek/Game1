@@ -160,6 +160,9 @@ namespace InfinityForge.Industry
             M("asm_adv_weapon", "Advanced Weapon Components", "Assembler", 40d, new[] { C("weapon_components", 2), C("refined_crystal", 1), C("precision_components", 1) }, new[] { C("advanced_weapon_components", 1) }, new Req(ReqKind.Research, "ct_advanced_weapon_assembly"));
             M("ref_essence", "Refined Essence", "Refinery", 10d, new[] { C("monster_essence", 3), C("coal", 1) }, new[] { C("refined_essence", 1) }, new Req(ReqKind.Research, "ie_essence_refining"));
             M("ref_crystal", "Refined Crystal", "Refinery", 15d, new[] { C("arcane_crystal", 3), C("coal", 1) }, new[] { C("refined_crystal", 1) }, new Req(ReqKind.Research, "ie_crystal_refining"));
+            // Phase 11: per-dimension refining (no research gate: the raw materials only exist once you have reached the dimension)
+            foreach (string[] dm in InfinityForge.World.WorldExpansion.DimMaterials)
+                M("ref_" + dm[5], "Refined " + dm[6], "Refinery", 20d, new[] { C(dm[1], 3), C(dm[3], 1), C("coal", 1) }, new[] { C(dm[5], 1) });
             M("proc_research_basic", "Research Data", "ResearchProcessor", 12d, new[] { C("electrical_components", 1), C("copper_wire", 1) }, new[] { C("research_data", 2) });
             M("proc_research_adv", "Research Data (advanced)", "ResearchProcessor", 20d, new[] { C("circuit_boards", 1), C("refined_essence", 1) }, new[] { C("research_data", 8) }, new Req(ReqKind.Research, "at_advanced_data_processing"));
 
@@ -172,6 +175,25 @@ namespace InfinityForge.Industry
                 r.requirements.Add(new Req(ReqKind.Blueprint, "bp_fragment_conversion"));
                 if (i >= 3) r.requirements.Add(new Req(ReqKind.Skill, "crafting", 10 * (i - 2)));
                 Add(r);
+            }
+
+            // ---- Phase 11 dimension forging: refined dimension materials become fragments of a high rarity (one direction only, so it cannot be looped) ----
+            foreach (string[] dm in InfinityForge.World.WorldExpansion.DimMaterials)
+            {
+                int fr = int.Parse(dm[7]);
+                var fg = new RecipeDef { id = "forge_" + dm[5], name = dm[6] + " (forge fragments)", category = "Fragments", kind = RecipeKind.Manual,
+                    description = "Forge " + dm[6] + " into " + MaterialCatalog.NameOf(MaterialCatalog.FragmentIds[fr]) + "s.", inputs = new[] { C(dm[5], 4) }, outputs = new[] { C(MaterialCatalog.FragmentIds[fr], 3) }, money = Math.Round(50d * Math.Pow(3.5, fr)) };
+                fg.requirements.Add(new Req(ReqKind.Blueprint, "bp_fragment_conversion"));
+                Add(fg);
+            }
+
+            // ---- Phase 11 trophies: exclusive boss materials can be broken down into fragments of a high rarity (one direction only) ----
+            foreach (InfinityForge.World.WorldExpansion.Trophy t in InfinityForge.World.WorldExpansion.Trophies())
+            {
+                int tr = Math.Min(5, 2 + (t.tier - 9) / 8);   // Rare .. Legendary: trophies are a boost, never a shortcut to Mythic/Divine
+                var tf = new RecipeDef { id = "trophy_break_" + t.materialId, name = t.name + " (break down)", category = "Fragments", kind = RecipeKind.Manual,
+                    description = "Break a boss trophy down into fragments.", inputs = new[] { C(t.materialId, 1) }, outputs = new[] { C(MaterialCatalog.FragmentIds[tr], 6) }, money = 0d };
+                Add(tf);
             }
 
             // ---- weapon crafting: Pistol / SMG / Assault Rifle x 7 rarities. Deterministic requirements; the damage and fire rate rolls are still random. ----
@@ -280,6 +302,15 @@ namespace InfinityForge.Industry
             R("monster_essence", 1, 99, 0.06, 0.35, 0.60, 1.00, 1, 2);
             R("arcane_crystal", 2, 99, 0.00, 0.25, 0.50, 1.00, 1, 1);
             R("arcane_crystal", 4, 99, 0.02, 0.25, 0.50, 1.00, 1, 2);
+            // Phase 11: per-dimension resources. Arena index ranges come from the world catalog (a dimension's arenas plus the next nine, so they stay useful one step later).
+            foreach (string[] m in InfinityForge.World.WorldExpansion.DimMaterials)
+            {
+                var arenas = InfinityForge.World.WorldCatalog.ArenasOf(m[0]);
+                if (arenas.Count == 0) continue;
+                int first = arenas[0].index, last = arenas[arenas.Count - 1].index + 9;
+                R(m[1], first, last, 0.06, 0.22, 0.35, 0.60, 1, 2, 0.05);
+                R(m[3], first + 1, last, 0.02, 0.15, 0.30, 0.60, 1, 1, 0.05);
+            }
         }
 
         public static double Chance(DropRule r, InfinityForge.World.Classification c)
@@ -308,7 +339,15 @@ namespace InfinityForge.Industry
                 case "corrupted_guardian": material = "corrupted_crystal"; return true;
                 case "grand_colossus": material = "colossus_core"; return true;
                 case "heart_of_the_wild": material = "heart_of_the_wild"; first = 3d; repeat = 1d; return true;
-                default: material = null; return false;
+                default:
+                    if (InfinityForge.World.WorldExpansion.TryTrophy(bossId, out InfinityForge.World.WorldExpansion.Trophy t))
+                    {
+                        material = t.materialId;
+                        bool ruler = InfinityForge.World.BossCatalog.TryGet(bossId, out InfinityForge.World.BossData bd) && bd.dimensionBoss;
+                        if (ruler) { first = 3d; repeat = 1d; }
+                        return true;
+                    }
+                    material = null; return false;
             }
         }
     }

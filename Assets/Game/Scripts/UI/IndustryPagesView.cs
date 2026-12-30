@@ -64,6 +64,7 @@ namespace InfinityForge.UI
         private void OnPageClosed(PageDefinition page)
         {
             if (page.id != openPage) return;
+            SaveScroll();
             openPage = null; content = null; pageRoot = null; pageLive.Clear(); detailLive.Clear(); listLive.Clear(); IndustryRuntime.Changed -= MarkEvent; UnsubscribeExtended();
             OnPageClosedPage();
         }
@@ -82,9 +83,50 @@ namespace InfinityForge.UI
         }
 
         /// <summary>Rebuilds the whole page (structure only). Called on open, on a changed signature, and by structural user actions (tab switch, unlock, add machine ...).</summary>
+        // Scroll offsets survive structural rebuilds and page navigation: remembered per page and per ScrollView (by order), restored once the new content has been laid out.
+        private readonly Dictionary<string, float> scrollMemory = new Dictionary<string, float>();
+
+        private void SaveScroll()
+        {
+            if (pageRoot == null || openPage == null) return;
+            int i = 0;
+            foreach (ScrollView sv in pageRoot.Query<ScrollView>().ToList()) { scrollMemory[openPage + ":" + i] = sv.scrollOffset.y; i++; }
+        }
+
+        private void ForgetScroll()
+        {
+            if (openPage == null) return;
+            for (int i = 0; i < 12; i++) scrollMemory.Remove(openPage + ":" + i);
+        }
+
+        private void RestoreScroll()
+        {
+            if (pageRoot == null || openPage == null) return;
+            int i = 0;
+            foreach (ScrollView sv in pageRoot.Query<ScrollView>().ToList())
+            {
+                if (scrollMemory.TryGetValue(openPage + ":" + i, out float y) && y > 0.5f)
+                {
+                    ScrollView target = sv; float want = y; int tries = 0;
+                    EventCallback<GeometryChangedEvent> cb = null;
+                    cb = e =>
+                    {
+                        // the content may still be growing (filters, lazy layout): keep trying for a few layout passes
+                        float max = Mathf.Max(0f, target.contentContainer.layout.height - target.contentViewport.layout.height);
+                        if (max <= 0.5f && tries++ < 6) return;
+                        target.scrollOffset = new Vector2(0f, Mathf.Min(want, max));
+                        if (max >= want - 0.5f || tries++ >= 6) target.contentContainer.UnregisterCallback(cb);
+                    };
+                    target.contentContainer.RegisterCallback(cb);
+                }
+                i++;
+            }
+        }
+
         private void Build()
         {
             if (content == null) return;
+            SaveScroll();
             pageLive.Clear(); detailLive.Clear(); listLive.Clear(); content.Clear(); content.style.flexGrow = 1f;
             pageRoot = new VisualElement(); pageRoot.AddToClassList("ind-root"); content.Add(pageRoot);
             switch (openPage)
@@ -107,6 +149,7 @@ namespace InfinityForge.UI
                 default: BuildAutomation(pageRoot); break;
             }
             lastSignature = Signature();
+            RestoreScroll();
         }
 
         /// <summary>Hash of what decides the SHAPE of the open page (not any quantity). A different value triggers one rebuild.</summary>
@@ -301,7 +344,7 @@ namespace InfinityForge.UI
         {
             var tabs = new UiTabs(); tabs.AddToClassList("wp-tabs");
             for (int i = 0; i + 1 < idAndName.Length; i += 2) tabs.Add(idAndName[i], idAndName[i + 1]);
-            tabs.Select(current, false); tabs.Changed += id => { set(id); Rebuild(); };
+            tabs.Select(current, false); tabs.Changed += id => { set(id); ForgetScroll(); Rebuild(); };
             parent.Add(tabs); return tabs;
         }
 

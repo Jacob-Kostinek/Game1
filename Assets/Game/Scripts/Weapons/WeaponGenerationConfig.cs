@@ -43,7 +43,7 @@ namespace InfinityForge.Weapons
         [Tooltip("How strongly the rarity roll affects fire rate compared with damage. 1 = same as damage, 0.25 = a quarter as strongly, 0 = none.")]
         public double fireRateRollStrength = 0.25d;
 
-        [Min(1)] public int maxItemLevel = 100;
+        [Min(1)] public int maxItemLevel = 270;
 
         public static List<RarityTier> DefaultTiers() => new List<RarityTier>
         {

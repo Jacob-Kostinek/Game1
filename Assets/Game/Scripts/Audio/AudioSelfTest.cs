@@ -28,6 +28,9 @@ namespace InfinityForge.Audio
             float[] hum = ProceduralAudio.FacilityAmbience();
             ok &= Check(sb, "grasslands loop is seamless and finite", Seamless(grass, 0.08f));
             ok &= Check(sb, "facility loop is seamless and finite", Seamless(hum, 0.08f));
+            bool dimLoops = true;
+            for (int v = 0; v < 7; v++) if (!Seamless(ProceduralAudio.DimensionAmbience(v), 0.08f)) dimLoops = false;
+            ok &= Check(sb, "all seven dimension ambience loops are seamless and finite", dimLoops);
 
             // limiter: rapid fire cannot pile up
             var limiter = new AudioLimiter((int)SoundId.Count);

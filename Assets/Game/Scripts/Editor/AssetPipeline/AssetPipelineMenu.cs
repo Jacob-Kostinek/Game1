@@ -28,6 +28,9 @@ namespace InfinityForge.EditorTools.AssetPipeline
         [MenuItem(Root + "3e Generate weapons (Pistol, SMG, Assault Rifle)", false, 44)] private static void GenWpn() { AssetPipelineActions.GenerateKit("", false, false, "wpn_kit"); }
         [MenuItem(Root + "3f Generate Grasslands kit (trees, rocks, ruins, landmarks...)", false, 45)] private static void GenGras() { AssetPipelineActions.GenerateKit("", false, false, "gras_kit"); }
         [MenuItem(Root + "3g Generate facility, robot and targets", false, 46)] private static void GenFac() { AssetPipelineActions.GenerateKit("", false, false, "fac_kit"); }
+        [MenuItem(Root + "3i Generate dimension enemies (Phase 11: 7 dimensions x 6 archetypes)", false, 48)] private static void GenDimChr() { AssetPipelineActions.GenerateKit("", false, false, "chr_dims_kit"); }
+        [MenuItem(Root + "3j Generate item models (Phase 11: ores, materials, trophies, pets, equipment)", false, 49)] private static void GenItems() { AssetPipelineActions.GenerateKit("", false, false, "items_kit"); }
+        [MenuItem(Root + "3h Generate dimension kits (Phase 11: 7 dimensions x 46 pieces)", false, 47)] private static void GenDims() { AssetPipelineActions.GenerateKit("", false, false, "dims_kit"); }
         [MenuItem(Root + "3b Re-export hand-edited .blend files (keeps your edits)", false, 41)] private static void ReExport() { AssetPipelineActions.GenerateKit("", false, true); }
         [MenuItem(Root + "3c Force regenerate whole kit (backs up edited .blend files)", false, 42)]
         private static void Force()
@@ -83,6 +86,10 @@ namespace InfinityForge.EditorTools.AssetPipeline
                 if (GUILayout.Button("3f Generate Grasslands kit")) AssetPipelineActions.GenerateKit("", false, false, "gras_kit");
             using (new EditorGUI.DisabledScope(!passed))
                 if (GUILayout.Button("3g Generate facility, robot and targets")) AssetPipelineActions.GenerateKit("", false, false, "fac_kit");
+            using (new EditorGUI.DisabledScope(!passed))
+                if (GUILayout.Button("3i Generate dimension enemies (Phase 11)")) AssetPipelineActions.GenerateKit("", false, false, "chr_dims_kit");
+                if (GUILayout.Button("3j Generate item models (Phase 11)")) AssetPipelineActions.GenerateKit("", false, false, "items_kit");
+                if (GUILayout.Button("3h Generate dimension kits (Phase 11)")) AssetPipelineActions.GenerateKit("", false, false, "dims_kit");
             if (GUILayout.Button("4  Build missing prefabs + validate")) AssetPipelineActions.BuildPrefabsAndValidate();
             if (GUILayout.Button("5  Validate all generated assets")) AssetPipelineActions.ValidateAll();
             if (GUILayout.Button("Rebuild selected prefab(s) (destructive)")) AssetPipelineActions.RebuildSelectedPrefabs();

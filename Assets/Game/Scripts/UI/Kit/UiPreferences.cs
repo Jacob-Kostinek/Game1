@@ -24,9 +24,12 @@ namespace InfinityForge.UI
         /// <summary>UI overhaul: achievement ids pinned to the combat HUD (max 3). Older files without this field load as an empty list.</summary>
         public System.Collections.Generic.List<string> trackedAchievements = new System.Collections.Generic.List<string>();
 
+        /// <summary>Phase 11: optional combat HUD pieces. Missing in older files, so they default to shown.</summary>
+        public bool hudWeaponLines = true, hudEffects = true, hudTracker = true;
+
         public UiDensity Density { get { return (UiDensity)Mathf.Clamp(density, 0, 2); } }
 
-        public void ResetToDefaults() { scalePercent = DefaultScalePercent; density = (int)DefaultDensity; }
+        public void ResetToDefaults() { scalePercent = DefaultScalePercent; density = (int)DefaultDensity; hudWeaponLines = hudEffects = hudTracker = true; }
 
         /// <summary>Snaps the scale to the nearest allowed option and the density into range, so a hand-edited file can never break the layout.</summary>
         public void Clamp()
@@ -37,7 +40,7 @@ namespace InfinityForge.UI
             density = Mathf.Clamp(density, 0, 2);
         }
 
-        public UiPreferences Clone() { return new UiPreferences { version = version, scalePercent = scalePercent, density = density, trackedAchievements = new System.Collections.Generic.List<string>(trackedAchievements ?? new System.Collections.Generic.List<string>()) }; }
+        public UiPreferences Clone() { return new UiPreferences { version = version, scalePercent = scalePercent, density = density, hudWeaponLines = hudWeaponLines, hudEffects = hudEffects, hudTracker = hudTracker, trackedAchievements = new System.Collections.Generic.List<string>(trackedAchievements ?? new System.Collections.Generic.List<string>()) }; }
 
         /// <summary>The CSS class that selects a density (see the Density section at the end of Theme.uss).</summary>
         public static string DensityClass(UiDensity d)

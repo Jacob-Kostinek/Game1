@@ -36,6 +36,9 @@ namespace InfinityForge.UI
 
         // ---------------------------------------------------------------- shape lookup
 
+        /// <summary>Shape family of a material (also used by the world pile meshes).</summary>
+        public static string KindOf(string id) { return Kind(id); }
+
         private static string Kind(string id)
         {
             switch (id)
@@ -62,6 +65,13 @@ namespace InfinityForge.UI
                 case "research_data": return "data";
                 case "swarmer_core": case "broodmother_essence": case "sentinel_fragment": case "behemoth_core":
                 case "ancient_essence": case "corrupted_crystal": case "colossus_core": case "heart_of_the_wild": return "boss";
+            }
+            if (id != null && id.StartsWith("trophy_")) return "boss";
+            foreach (string[] m in InfinityForge.World.WorldExpansion.DimMaterials)
+            {
+                if (id == m[1]) return "ore";
+                if (id == m[3]) return "crystal";
+                if (id == m[5]) return "ingot";
             }
             return id != null && id.StartsWith("fragment_") ? "fragment" : "crate";
         }

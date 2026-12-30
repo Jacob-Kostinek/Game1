@@ -19,7 +19,32 @@ namespace InfinityForge.World
         public Material telegraphMaterial;
         public Material projectileMaterial;
 
+        public List<GameObject> dimensionCharacterPrefabs = new List<GameObject>();   // Chr_<Key>_<Species> (Phase 11), looked up by name
+
         private Dictionary<string, GameObject> kit;
+        private Dictionary<string, GameObject> dimChars;
+
+        /// <summary>The dimension-specific model of a species, or the Grasslands model when that variant has not been generated yet.</summary>
+        /// <summary>The unique model of a boss (new dimensions), or null when it is not generated or the boss is a Grasslands boss.</summary>
+        public GameObject BossCharacter(string bossId)
+        {
+            string n = WorldExpansion.BossModelName(bossId);
+            if (n == null) return null;
+            Character(null, SpeciesId.Swarmer);                      // builds the lookup
+            return dimChars.TryGetValue(n, out GameObject go) ? go : null;
+        }
+
+        public GameObject Character(string dimensionId, SpeciesId s)
+        {
+            if (dimChars == null)
+            {
+                dimChars = new Dictionary<string, GameObject>();
+                for (int i = 0; i < dimensionCharacterPrefabs.Count; i++) if (dimensionCharacterPrefabs[i] != null) dimChars[dimensionCharacterPrefabs[i].name] = dimensionCharacterPrefabs[i];
+            }
+            string key = WorldExpansion.ModelKey(dimensionId);
+            if (key != null && dimChars.TryGetValue("Chr_" + key + "_" + s, out GameObject go)) return go;
+            return Character(s);
+        }
 
         public GameObject Kit(string id)
         {

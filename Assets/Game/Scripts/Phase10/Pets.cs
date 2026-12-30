@@ -66,6 +66,14 @@ namespace InfinityForge.Extended
             list.Add(d); byId[id] = d;
         }
 
+        private static void DimPet(string id, string name, Rarity r, PetSource src, string dimensionId, string from, double chance, StatId st, BonusKind k, double v, PetAbility ab, string desc, float cr, float cg, float cb, int shape, int unused = 0)
+        {
+            var arenas = InfinityForge.World.WorldCatalog.ArenasOf(dimensionId);
+            int arena = arenas.Count > 0 ? arenas[0].index : 8;
+            if (src == PetSource.BossDrop && InfinityForge.World.BossCatalog.TryGet(from, out InfinityForge.World.BossData bd) && InfinityForge.World.WorldCatalog.TryArena(bd.arenaId, out InfinityForge.World.ArenaData ba)) arena = ba.index;
+            P(id, name, r, src, arena, from, chance, st, k, v, ab, desc, cr, cg, cb, shape);
+        }
+
         private static void Ensure()
         {
             if (list != null) return;
@@ -100,6 +108,21 @@ namespace InfinityForge.Extended
             P("corrupted_phoenix", "Corrupted Phoenix", D, bs, 5, "corrupted_guardian", 0.03, StatId.WeaponDamage, BonusKind.Additive, 0.040, PetAbility.Striker, "Reborn from the corrupted forest.", .75f, .20f, .75f, 6);
             P("colossus_titan", "Colossus Titan", D, bs, 6, "grand_colossus", 0.03, StatId.MaxHealth, BonusKind.Additive, 0.060, PetAbility.Striker, "Miniature of the grand colossus.", .85f, .85f, .90f, 5);
             P("wild_heart_spirit", "Spirit of the Wild", D, bs, 7, "heart_of_the_wild", 0.03, StatId.CritChance, BonusKind.Points, 0.020, PetAbility.Fortune, "The heart of the wild, tamed.", .30f, .95f, .55f, 6);
+            // ---- Phase 11: one species-drop pet and one ruler pet per new dimension (arena index = the dimension's first arena) ----
+            DimPet("scrap_pup", "Scrap Pup", E, dr, "wasteland", "Brute", 1d / 2200d, StatId.MaterialCollection, BonusKind.Additive, 0.03, PetAbility.Collector, "Built from scrap, loyal anyway.", .62f, .46f, .30f, 3);
+            DimPet("tyrant_cog", "Tyrant Cog", M, bs, "wasteland", "scrap_tyrant", 0.04, StatId.MaxHealth, BonusKind.Additive, 0.07, PetAbility.Striker, "A living gear from the Scrap Tyrant.", .70f, .55f, .30f, 4, 5);
+            DimPet("dune_scarab", "Dune Scarab", E, dr, "forgotten_sands", "Skitter", 1d / 2400d, StatId.CombatMoney, BonusKind.Additive, 0.04, PetAbility.Fortune, "Collects coins like crumbs.", .85f, .72f, .35f, 1);
+            DimPet("sovereign_sphinx", "Sandstorm Sprite", M, bs, "forgotten_sands", "sandstorm_sovereign", 0.04, StatId.CritChance, BonusKind.Points, 0.025, PetAbility.Striker, "A small whirl of golden sand.", .90f, .78f, .40f, 4, 5);
+            DimPet("frost_fox", "Frost Fox", L, dr, "frozen_realm", "Spitter", 1d / 2600d, StatId.Defense, BonusKind.Flat, 25, PetAbility.Striker, "Leaves tiny paw prints of ice.", .70f, .88f, .98f, 1);
+            DimPet("winter_heart", "Heart of Winter", D, bs, "frozen_realm", "eternal_winter", 0.03, StatId.MaxHealth, BonusKind.Additive, 0.08, PetAbility.Collector, "A drifting crystal of the Eternal Winter.", .60f, .85f, 1f, 4, 6);
+            DimPet("cinder_imp", "Cinder Imp", L, dr, "inferno", "Elder", 1d / 2800d, StatId.WeaponDamage, BonusKind.Additive, 0.03, PetAbility.Striker, "Mischievous and warm.", .98f, .45f, .15f, 0);
+            DimPet("ember_lord_spark", "Spark of Embers", D, bs, "inferno", "lord_of_embers", 0.03, StatId.CritDamage, BonusKind.Flat, 0.12, PetAbility.Fortune, "A living ember of the Lord of Embers.", 1f, .55f, .15f, 6, 7);
+            DimPet("byte_hound", "Byte Hound", L, dr, "cyberworld", "Swarmer", 1d / 3000d, StatId.AutomationProduction, BonusKind.Additive, 0.04, PetAbility.Collector, "Sniffs out loose data.", .25f, .85f, .90f, 3);
+            DimPet("architect_node", "Architect Node", D, bs, "cyberworld", "core_architect", 0.03, StatId.ResearchSpeed, BonusKind.Additive, 0.08, PetAbility.Fortune, "A floating node of the Core Architect.", .30f, .95f, 1f, 4, 8);
+            DimPet("void_wisp", "Void Wisp", L, dr, "void", "Skitter", 1d / 3200d, StatId.CritChance, BonusKind.Points, 0.03, PetAbility.Striker, "A shy flicker between worlds.", .60f, .40f, .85f, 4);
+            DimPet("voidmaw_pup", "Voidmaw Pup", D, bs, "void", "voidmaw", 0.03, StatId.WeaponDamage, BonusKind.Additive, 0.06, PetAbility.Striker, "Tiny maw, endless appetite.", .45f, .25f, .75f, 6, 9);
+            DimPet("halo_lamb", "Halo Lamb", L, dr, "celestial_realm", "Elder", 1d / 3500d, StatId.CharacterXp, BonusKind.Additive, 0.05, PetAbility.Fortune, "Soft light follows it everywhere.", .98f, .92f, .65f, 2);
+            DimPet("apex_seraphim", "Apex Seraph", D, bs, "celestial_realm", "apex_of_the_heavens", 0.03, StatId.RarityWeighting, BonusKind.Flat, 0.03, PetAbility.Fortune, "A radiant fragment of the Apex.", 1f, .90f, .50f, 6, 10);
             P("trophy_hound", "Trophy Hound", L, PetSource.Reward, 0, null, 0, StatId.CombatMoney, BonusKind.Additive, 0.025, PetAbility.Scavenger, "Reward: complete the Slayer achievement chain.", .95f, .80f, .20f, 3, "achievement:slay_1m");
             P("collector_cat", "Collector Cat", E, PetSource.Reward, 0, null, 0, StatId.EquipmentDropChance, BonusKind.Additive, 0.040, PetAbility.Collector, "Reward: reach 50% overall collection progress.", .90f, .60f, .85f, 1, "collection:50");
             P("challenge_wolf", "Challenge Wolf", E, PetSource.Reward, 0, null, 0, StatId.AttackSpeed, BonusKind.Additive, 0.015, PetAbility.Striker, "Reward: clear the Veteran tier of any challenge category.", .45f, .55f, .90f, 3, "challenge:veteran");

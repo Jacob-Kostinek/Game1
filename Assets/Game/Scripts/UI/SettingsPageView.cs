@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using InfinityForge.Audio;
+using InfinityForge.Core;
 using InfinityForge.Maps;
 using InfinityForge.Presentation;
 using UnityEngine;
@@ -21,7 +22,7 @@ namespace InfinityForge.UI
     /// </summary>
     [RequireComponent(typeof(PageHost))]
     [RequireComponent(typeof(NavigationController))]
-    public class SettingsPageView : MonoBehaviour
+    public partial class SettingsPageView : MonoBehaviour
     {
         [Tooltip("The id of this page in the Navigation Config.")]
         [SerializeField] private string pageId = "settings";
@@ -45,6 +46,7 @@ namespace InfinityForge.UI
         private void OnDisable()
         {
             host.PageOpened -= OnPageOpened;
+            KeyBindings.Capturing = false;      // never leave the keyboard captured if the page goes away mid-rebind
             FlushSave();
             FlushAudioSave();
             FlushMapSave();
@@ -131,6 +133,7 @@ namespace InfinityForge.UI
             var reset = new Button(() => { UiPreferencesStore.ResetToDefaults(); BuildInterfaceSection(); }) { text = "Reset interface settings to defaults (100%, Compact)" };
             reset.AddToClassList("settings-reset");
             ui.Add(reset);
+            BuildHudOptions(ui);
             ui.Add(SettingsRow.CreateNote("Interface settings are stored in their own file and never touch your character save."));
         }
 
@@ -144,7 +147,7 @@ namespace InfinityForge.UI
 
             bodies["graphics"].Add(SettingsSection.Create("Graphics", out VisualElement graphics));
             AddPercent(graphics, "Particle density", "How many particles effects use. Lower this if the game runs slowly in big fights.", () => Prefs.particleDensity, v => Prefs.particleDensity = v);
-            graphics.Add(SettingsRow.CreateNote("Interface scale and density are in the Interface tab. Resolution and window mode will appear here later."));
+            BuildGraphicsSection(graphics);
 
             bodies["effects"].Add(SettingsSection.Create("Visual Effects", out VisualElement fx));
             AddPercent(fx, "Muzzle flash intensity", "Brightness and size of the flash at the gun.", () => Prefs.muzzleFlashIntensity, v => Prefs.muzzleFlashIntensity = v);
@@ -158,7 +161,7 @@ namespace InfinityForge.UI
             var modes = new List<string> { "All damage numbers", "Combined damage numbers", "Critical hits only", "Minimal damage numbers", "Disabled" };
             var dropdown = new DropdownField(modes, (int)Prefs.damageNumberMode);
             dropdown.RegisterValueChangedCallback(_ => { Prefs.damageNumberMode = (DamageNumberMode)dropdown.index; Changed(); });
-            combat.Add(SettingsRow.Create("Damage numbers", "All: every hit. Combined: rapid hits on one enemy are added together. Critical only: the game has no critical hits yet, so nothing shows. Minimal: a few small numbers.", dropdown));
+            combat.Add(SettingsRow.Create("Damage numbers", "All: every hit. Combined: rapid hits on one enemy are added together. Critical only: just the hits that were real critical hits. Minimal: a few small numbers.", dropdown));
             AddPercent(combat, "Damage number size", "Text size (50% to 200%).", () => Prefs.damageNumberSize, v => Prefs.damageNumberSize = v, 0.5f, 2f);
             AddPercent(combat, "Damage number opacity", "20% to 100%.", () => Prefs.damageNumberOpacity, v => Prefs.damageNumberOpacity = v, 0.2f, 1f);
             AddPercent(combat, "Screen shake intensity", "Small camera shake from shooting and big events. 0 turns it off.", () => Prefs.screenShake, v => Prefs.screenShake = v);
@@ -310,30 +313,6 @@ namespace InfinityForge.UI
             VisualPreferencesStore.Save();
         }
 
-        private void RebuildControls()
-        {
-            controlsBody.Clear();
-
-            controlsBody.Add(SettingsRow.CreateInfo("Move", "W A S D or arrow keys"));
-            controlsBody.Add(SettingsRow.CreateInfo("Fire weapon", "Hold left mouse button"));
-            controlsBody.Add(SettingsRow.CreateInfo("Collapse or expand the menu", "Tab"));
-            controlsBody.Add(SettingsRow.CreateInfo("Close the open page", "Escape"));
-            controlsBody.Add(SettingsRow.CreateInfo("Open or close the arena map", "M"));
-
-            if (navigation.Config != null)
-            {
-                foreach (PageDefinition page in navigation.Config.EffectivePages)
-                {
-                    if (page.shortcut == Key.None && page.alternateShortcut == Key.None) continue;
-
-                    string keys = page.alternateShortcut != Key.None && page.shortcut != Key.None
-                        ? $"{page.shortcut} or {page.alternateShortcut}"
-                        : (page.shortcut != Key.None ? page.shortcut : page.alternateShortcut).ToString();
-                    controlsBody.Add(SettingsRow.CreateInfo($"Open {page.displayName}", keys));
-                }
-            }
-
-            controlsBody.Add(SettingsRow.CreateNote("Changing these keys will be possible in a later update."));
-        }
+        private void RebuildControls() { BuildControlsRebinding(); }
     }
 }

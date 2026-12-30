@@ -2436,3 +2436,6 @@ Implemented per `PHASE7_PROGRESSION.md` (not yet compiled or run). Upgrade feel 
 
 ## Phase 8 world (implemented, unverified)
 Eight dimensions (Grasslands playable), eight Grasslands arenas with fixed enemy stats, six enemy species, elite/rare/miniboss classes, per-arena population/respawn/reward upgrades, Arena Mastery to 120, one boss per arena. Full numbers: PHASE8_WORLD.md.
+
+## Phase 11 world
+Eight dimensions in sequence (Grasslands 8 arenas, Wasteland 6, Forgotten Sands 7, Frozen Realm 8, Inferno 9, Cyberworld 10, Void 11, Celestial Realm 12), each ending in a ruler boss that opens the next. No prestige or reset. See `PHASE11_WORLD_EXPANSION.md`.

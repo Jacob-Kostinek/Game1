@@ -169,3 +169,30 @@ Arena anchors (HP/damage/money) are in PHASE8_WORLD.md section 2. Upgrade costs,
 
 ## Phase 10 provisional balance
 All values are provisional and unverified; see `PHASE10_EXTENDED.md` sections 2, 3, 7, 8 for formulas and the tunable constants. Worked example (calculated estimate only): Legendary chestplate, ilvl 60, +10: Flat line 100 -> 2962.5; Additive line 0.02 -> +23.8%.
+
+## Phase 11 arena numbers (PROVISIONAL, NOT PLAYTESTED)
+Enemy health ratio per arena = max(1.3, 1.1^(item level step) x 1.07); damage, money and XP use exponents 0.8 / 0.92 / 0.92; unlock cost = money per kill x 100,000. Tables: `PHASE11_WORLD_EXPANSION.md` section 5 and the in-game report. Design target hours per dimension are targets, not measurements. Rarity probabilities unchanged.
+
+## Phase 11 progression model and the 270 item-level cap (block 3)
+
+**Problem found by reading the formulas.** Weapon damage grows x1.10 per item level (item level 270 is about 1.3e11 times item level 1) and enemy health in the 63 new arenas tracks that. Armour health and defence grew only +5 % per item level, linearly (x14.5 at item level 270). Enemy damage at the old exponent 0.8 reached 53 billion per hit in the last arena. No combination of armour, attributes and talents can survive that, so survivability and offence were not coherent. Damage reduction is also capped at 80 %, so defence cannot close the gap (it saturates near 400 defence); only health can.
+
+**Changes (all values in code constants, tunable):**
+| Setting | Before | After | Where |
+|---|---|---|---|
+| Flat gear stats (health, defence) per item level | +5 % linear at every level | unchanged up to item level 100; x1.045 per item level above 100 | `GearConfig.FlatGeometricFrom/Growth`, `GearMath.Level` |
+| Percentage-style gear lines | sqrt-damped linear | unchanged (now explicitly `GearMath.LinearLevel`) | `GearMath.Value` |
+| Enemy damage exponent in new arenas | 0.8 (then 0.25 in block 2) | 0.30 | `WorldExpansion.DamageExponent` |
+
+Existing items (item level at most 100 before this phase) are not changed at all: their values are identical, so saves and current progression are preserved. Only new items above item level 100 benefit.
+
+**Before / after examples (celestial_realm_12, item level 270):**
+* Enemy damage per hit: 53.3 billion (exponent 0.8) -> 553 thousand (0.25) -> 1.57 million (0.30).
+* Chestplate health, Epic, mid roll, no enhancement: 70 x 14.5 x 3.4 = 3.4 thousand (linear) -> 70 x 5.95 x 1.045^170 x 3.4 = about 2.5 million (geometric).
+* Hits survived with a complete same-rarity armour set (armour health only, all 80 % damage reduction, no attributes, talents or percentage bonuses): Rare 11, Epic 17, Mythic 37 at the last arena; at the first new arena (wasteland_1, item level 103) Rare 3, Epic 5, Mythic 11. A new arena therefore feels dangerous on arrival with gear from the previous dimension, becomes comfortable with gear from its own drops, and an Epic set at the last arena is about as dangerous as an Epic set was at the first. These numbers come from a Python check of the formulas, not from play.
+
+**Intended feel.** The numbers say: arrive underpowered (3 to 5 hits), farm better gear and enhancement in the same or earlier arenas, become safe (10+ hits) and eventually overpower older arenas. Difficulty is meant to come increasingly from composition, population, attack patterns and bosses rather than from health pools; see the boss mechanics in `PHASE11_WORLD_EXPANSION.md`.
+
+**Simulator.** `ProgressionModel` (World/Dev) runs five strategies (Balanced, Combat, Economy, Automation, Survival) for 1,000 hours with seeded luck, reporting level, arena, weapon and armour item level and rarity, enhancement, DPS, effective health and income at 15 min, 30 min, 1, 5, 10, 25, 50, 100, 250, 500, 750 and 1,000 h, plus automatic findings (level cap reached, all arenas unlocked, no survivable arena, stagnation, overflow). It is appended to the existing balancing report (Dev menu / `WorldSimulator.WriteReports`). It is NOT run yet: results must be produced in the Editor and read critically. Assumptions are listed at the top of its report and in its source.
+
+**Known gaps in the model.** Crafting, salvaging, mining and manufacturing are not simulated item by item (passive income is a fraction of active income); pets are a flat damage ramp; arena prerequisites other than level and unlock cost are ignored; offline progress is not modelled (it is capped by existing offline rules). Treat all outputs as estimates.

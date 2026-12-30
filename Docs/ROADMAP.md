@@ -85,3 +85,6 @@ Basic inventory, a few weapons, loot drops, one automated robot, passive income,
 - Phase 10 — Extended progression, equipment, pets, collections, achievements, endgame: IMPLEMENTED (uncompiled, untested). Phase 11 not started.
 
 - UI/UX overhaul: implemented, awaiting compile/review (`UI_OVERHAUL.md`). Phase 11 not started.
+
+## Phase 11 - World expansion (code written, not verified)
+Done in code: 8 dimensions playable, 71 arenas, 29 bosses, graphics/controls settings, HUD fix. Still open before Phase 12: playtest balance, enemy/boss/item/pet models, page restyles, audio, benchmarks, navigation fix. See `PHASE11_WORLD_EXPANSION.md`.

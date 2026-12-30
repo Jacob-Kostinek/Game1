@@ -4,6 +4,7 @@ using InfinityForge.Player;
 using InfinityForge.Presentation;
 using InfinityForge.Progression;
 using InfinityForge.Weapons;
+using InfinityForge.World;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -69,7 +70,12 @@ namespace InfinityForge.Audio
             }
             grassSource = MakeLoopSource("AmbienceGrasslands");
             facilitySource = MakeLoopSource("AmbienceFacility");
+            dimensionSource = MakeLoopSource("AmbienceDimension");
         }
+
+        private AudioSource dimensionSource;
+        private int dimensionVariant = -1;
+        private float dimensionWeight;
 
         private AudioSource MakeLoopSource(string name)
         {
@@ -243,9 +249,50 @@ namespace InfinityForge.Audio
             grassWeight = Mathf.MoveTowards(grassWeight, grassGoal, dt * 0.8f);
             facilityWeight = Mathf.MoveTowards(facilityWeight, facilityGoal, dt * 0.8f);
 
+            // dimensions beyond the Grasslands: one procedural loop per dimension, cross-faded when the variant changes
+            int variant = -1;
+            ArenaData arena = WorldRuntime.CurrentArena;
+            if (arena != null && arena.dimensionId != null && arena.dimensionId != "grasslands" && !AudioContext.RangeViewOpen)
+            {
+                IReadOnlyList<DimensionData> dims = WorldCatalog.Dimensions;
+                int n = 0;
+                for (int i = 0; i < dims.Count; i++)
+                {
+                    if (dims[i].id == "grasslands") continue;
+                    if (dims[i].id == arena.dimensionId) { variant = n; break; }
+                    n++;
+                }
+            }
+            if (variant >= 0 && idName == "grasslands") grassWeight = Mathf.MoveTowards(grassWeight, 0f, dt * 2f);
+            float dimGoal = variant >= 0 ? 1f : 0f;
+            if (variant >= 0 && variant != dimensionVariant)
+            {
+                if (dimensionWeight > 0.05f) dimGoal = 0f;                    // fade out the old loop, then swap
+                else { dimensionVariant = variant; dimensionSource.clip = null; }
+            }
+            dimensionWeight = Mathf.MoveTowards(dimensionWeight, dimGoal, dt * 0.8f);
             AudioPreferences prefs = AudioPreferencesStore.Current;
+            ApplyDimensionLoop(prefs);
             ApplyLoop(grassSource, grassWeight, prefs, true);
             ApplyLoop(facilitySource, facilityWeight, prefs, false);
+        }
+
+        private void ApplyDimensionLoop(AudioPreferences prefs)
+        {
+            float volume = SoundTable.AmbienceVolume(prefs, dimensionWeight) * 0.8f;
+            dimensionSource.volume = volume;
+            if (volume > 0.002f && dimensionVariant >= 0)
+            {
+                if (dimensionSource.clip == null)
+                {
+                    float[] data = ProceduralAudio.DimensionAmbience(dimensionVariant);
+                    AudioClip clip = AudioClip.Create("IF_AmbienceDimension" + dimensionVariant, data.Length, 1, ProceduralAudio.SampleRate, false);
+                    clip.SetData(data, 0);
+                    dimensionSource.clip = clip;
+                }
+                if (!dimensionSource.isPlaying) dimensionSource.Play();
+            }
+            else if (dimensionSource.isPlaying) dimensionSource.Pause();
         }
 
         private void ApplyLoop(AudioSource source, float weight, AudioPreferences prefs, bool grass)

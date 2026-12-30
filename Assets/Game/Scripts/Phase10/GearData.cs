@@ -44,6 +44,9 @@ namespace InfinityForge.Extended
         public static readonly double[] RarityMultiplier = { 1d, 1.5d, 2.3d, 3.4d, 5.0d, 7.5d, 11d };
         public static readonly int[] LineCount = { 2, 2, 3, 3, 4, 4, 5 };           // primary + random pool lines
         public const double LevelGrowth = 0.05d;                                     // +5 % per item level above 1
+        /// <summary>Phase 11: FLAT gear stats (health, defence) keep growing linearly up to this item level (existing items are unchanged) and then geometrically.
+        /// Weapons grow 10 % per item level, so without this armour health could not follow enemy damage in the 270-item-level world.</summary>
+        public const int FlatGeometricFrom = 100; public const double FlatGeometricGrowth = 1.045d;
         public const double RollMin = 0.8d, RollMax = 1.2d;                          // roll quality 0..1 maps to x0.8 .. x1.2
         public const int EnhancementCap = 15; public const double EnhancementPerRank = 0.05d;
         public static readonly double[] SellBase = { 8d, 24d, 80d, 400d, 4000d, 40000d, 800000d };
@@ -71,14 +74,21 @@ namespace InfinityForge.Extended
     public static class GearMath
     {
         public static double Rarity(InfinityForge.Weapons.Rarity r) { return GearConfig.RarityMultiplier[Math.Max(0, Math.Min(6, (int)r))]; }
-        public static double Level(int itemLevel) { return 1d + GearConfig.LevelGrowth * Math.Max(0, itemLevel - 1); }
+        /// <summary>Linear level factor (+5 % per item level). Used for percentage-style lines and by Level() below the geometric threshold.</summary>
+        public static double LinearLevel(int itemLevel) { return 1d + GearConfig.LevelGrowth * Math.Max(0, itemLevel - 1); }
+        /// <summary>Level factor of FLAT lines: linear up to FlatGeometricFrom, then x1.045 per item level (item levels 1..100 are exactly as before).</summary>
+        public static double Level(int itemLevel)
+        {
+            if (itemLevel <= GearConfig.FlatGeometricFrom) return LinearLevel(itemLevel);
+            return LinearLevel(GearConfig.FlatGeometricFrom) * Math.Pow(GearConfig.FlatGeometricGrowth, itemLevel - GearConfig.FlatGeometricFrom);
+        }
         public static double Roll(double q) { return GearConfig.RollMin + (GearConfig.RollMax - GearConfig.RollMin) * Math.Max(0d, Math.Min(1d, q)); }
         public static double Enhance(int rank) { return 1d + GearConfig.EnhancementPerRank * Math.Max(0, Math.Min(GearConfig.EnhancementCap, rank)); }
 
         /// <summary>Final value of a line. Percent-style kinds (Additive, Points) scale less with level so they cannot run away: level growth is square-rooted for them.</summary>
         public static double Value(GearLine l, InfinityForge.Weapons.Rarity rarity, int itemLevel, double roll, int rank)
         {
-            double lvl = l.kind == BonusKind.Flat ? Level(itemLevel) : 1d + (Level(itemLevel) - 1d) * 0.5d;
+            double lvl = l.kind == BonusKind.Flat ? Level(itemLevel) : 1d + (LinearLevel(itemLevel) - 1d) * 0.5d;
             double rar = l.kind == BonusKind.Flat ? Rarity(rarity) : 1d + (Rarity(rarity) - 1d) * 0.55d;
             return l.baseValue * lvl * rar * Roll(roll) * Enhance(rank);
         }
@@ -183,6 +193,29 @@ namespace InfinityForge.Extended
                 B(2, "Maximum health +8%", S(StatId.MaxHealth, BonusKind.Additive, 0.08)), B(3, "Defense rating +30", S(StatId.Defense, BonusKind.Flat, 30)),
                 B(5, "Critical chance +8 points, weapon damage +8%, maximum health +10%", S(StatId.CritChance, BonusKind.Points, 0.08), S(StatId.WeaponDamage, BonusKind.Additive, 0.08), S(StatId.MaxHealth, BonusKind.Additive, 0.10)));
 
+            // ---- Phase 11 dimension sets: each drops from the first arena of its dimension onwards (the standard armour and all accessories still drop everywhere) ----
+            DimSet("scrap_wanderer", "Scrap Wanderer", "Patched-together armour from the wastes.", .62f, .45f, .30f, "wasteland",
+                B(2, "Defense rating +60", S(StatId.Defense, BonusKind.Flat, 60)), B(3, "Material collection +12%", S(StatId.MaterialCollection, BonusKind.Additive, 0.12)),
+                B(5, "Maximum health +12%, health regeneration +3/s", S(StatId.MaxHealth, BonusKind.Additive, 0.12), S(StatId.HealthRegen, BonusKind.Flat, 3d)));
+            DimSet("dune_strider", "Dune Strider", "Light wrappings for crossing the dunes.", .85f, .70f, .38f, "forgotten_sands",
+                B(2, "Movement speed +8%", S(StatId.MoveSpeed, BonusKind.Additive, 0.08)), B(3, "Combat money +10%", S(StatId.CombatMoney, BonusKind.Additive, 0.10)),
+                B(5, "Critical damage +0.5, movement speed +8%", S(StatId.CritDamage, BonusKind.Flat, 0.5), S(StatId.MoveSpeed, BonusKind.Additive, 0.08)));
+            DimSet("frostguard", "Frostguard", "Thick plates rimed with ice.", .55f, .78f, .92f, "frozen_realm",
+                B(2, "Defense rating +90", S(StatId.Defense, BonusKind.Flat, 90)), B(3, "Maximum health +12%", S(StatId.MaxHealth, BonusKind.Additive, 0.12)),
+                B(5, "Defense rating +120, health regeneration +3/s", S(StatId.Defense, BonusKind.Flat, 120), S(StatId.HealthRegen, BonusKind.Flat, 3d)));
+            DimSet("emberforged", "Emberforged", "Armour quenched in lava.", .95f, .42f, .18f, "inferno",
+                B(2, "Weapon damage +8%", S(StatId.WeaponDamage, BonusKind.Additive, 0.08)), B(3, "Attack speed +10%", S(StatId.AttackSpeed, BonusKind.Additive, 0.10)),
+                B(5, "Critical damage +0.6, weapon damage +12%", S(StatId.CritDamage, BonusKind.Flat, 0.6), S(StatId.WeaponDamage, BonusKind.Additive, 0.12)));
+            DimSet("circuit_runner", "Circuit Runner", "Conductive plating that speeds up your facilities.", .25f, .85f, .90f, "cyberworld",
+                B(2, "Automation production +10%", S(StatId.AutomationProduction, BonusKind.Additive, 0.10)), B(3, "Research speed +10%", S(StatId.ResearchSpeed, BonusKind.Additive, 0.10)),
+                B(5, "Manufacturing speed +15%, mining production +15%", S(StatId.ManufacturingSpeed, BonusKind.Additive, 0.15), S(StatId.MiningProduction, BonusKind.Additive, 0.15)));
+            DimSet("voidwalker", "Voidwalker", "Dark plates that bend the light.", .55f, .35f, .80f, "void",
+                B(2, "Critical chance +6 points", S(StatId.CritChance, BonusKind.Points, 0.06)), B(3, "Critical damage +0.3", S(StatId.CritDamage, BonusKind.Flat, 0.3)),
+                B(5, "Critical chance +10 points, weapon damage +10%, movement speed +6%", S(StatId.CritChance, BonusKind.Points, 0.10), S(StatId.WeaponDamage, BonusKind.Additive, 0.10), S(StatId.MoveSpeed, BonusKind.Additive, 0.06)));
+            DimSet("radiant_regalia", "Radiant Regalia", "Gilded armour of the highest realm.", .98f, .88f, .50f, "celestial_realm",
+                B(2, "Rarity weighting +0.06", S(StatId.RarityWeighting, BonusKind.Flat, 0.06)), B(3, "Equipment drop chance +20%", S(StatId.EquipmentDropChance, BonusKind.Additive, 0.20)),
+                B(5, "Character XP +15%, skill XP +15%, combat money +12%", S(StatId.CharacterXp, BonusKind.Additive, 0.15), S(StatId.SkillXp, BonusKind.Additive, 0.15), S(StatId.CombatMoney, BonusKind.Additive, 0.12)));
+
             // ---- set armour: 5 pieces per set ----
             foreach (GearSetDef set in sets)
                 foreach (GearType t in new[] { GearType.Helmet, GearType.Chestplate, GearType.Gloves, GearType.Leggings, GearType.Boots })
@@ -220,6 +253,11 @@ namespace InfinityForge.Extended
             s.bonuses.AddRange(bonuses); sets.Add(s); setById[id] = s;
         }
         private static void Add(GearDef d) { d.primary = Primary(d.type); d.pool = PoolOf(d.type); list.Add(d); byId[d.id] = d; }
+        private static void DimSet(string id, string name, string desc, float r, float g, float b, string dimensionId, params SetBonusDef[] bonuses)
+        {
+            int first = InfinityForge.World.WorldCatalog.ArenasOf(dimensionId).Count > 0 ? InfinityForge.World.WorldCatalog.ArenasOf(dimensionId)[0].index : 8;
+            Set(id, name, desc, r, g, b, first, 99, bonuses);
+        }
         private static void Acc(string id, string name, GearType t, string desc, GearLine[] primary, GearLine[] tradeoff, int minArena, int maxArena)
         {
             var d = new GearDef { id = id, name = name, type = t, description = desc, primary = primary, tradeoff = tradeoff, pool = PoolOf(t), minArena = minArena, maxArena = maxArena, visual = "accessory" };

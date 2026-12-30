@@ -135,7 +135,7 @@ namespace InfinityForge.Extended
             if (ps.Activate(ps.Pets[0].id, out _)) return "double activation must fail";
             if (ps.TryEnhance(ps.Pets[0].id, out _) == false && ps.Essence >= PetConfig.EnhanceEssence(1)) return "enhance should work with enough essence";
             if (PetConfig.SlotUnlockLevel.Length != 4 || PetConfig.SlotUnlockLevel[0] != 1) return "slot table";
-            if (PetCatalog.All.Count < 25 || PetCatalog.All.Count > 35) return "roster size " + PetCatalog.All.Count + " outside 25-35";
+            if (PetCatalog.All.Count < 25 || PetCatalog.All.Count > 60) return "roster size " + PetCatalog.All.Count + " outside 25-60";
             var ids = new HashSet<string>(); foreach (PetDef d in PetCatalog.All) if (!ids.Add(d.id)) return "duplicate pet id " + d.id;
             return null;
         }
@@ -167,7 +167,7 @@ namespace InfinityForge.Extended
         private static string AchievementTest()
         {
             var ac = ExtendedRuntime.Achievements; var ids = new HashSet<string>();
-            if (ac.All.Count < 200 || ac.All.Count > 300) return "count " + ac.All.Count + " outside 200-300";
+            if (ac.All.Count < 200 || ac.All.Count > 700) return "count " + ac.All.Count + " outside 200-700";   // per-arena chains grow with the world (71 arenas)
             foreach (AchievementDef a in ac.All) { if (!ids.Add(a.id)) return "duplicate id " + a.id; try { ExtendedRuntime.Metric(a.metric); } catch (Exception e) { return a.id + " metric " + a.metric + ": " + e.Message; } }
             foreach (var kv in ac.Chains) for (int i = 1; i < kv.Value.Count; i++) if (kv.Value[i].target <= kv.Value[i - 1].target) return kv.Key + " targets not increasing";
             return null;

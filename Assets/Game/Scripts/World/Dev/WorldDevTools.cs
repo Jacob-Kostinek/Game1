@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 #if UNITY_EDITOR || DEBUG
 using System.IO;
 using System.Text;
@@ -71,12 +72,20 @@ namespace InfinityForge.World
             GUILayout.EndArea();
         }
 
+        private int devDimension;
+
         private void ArenasTab()
         {
             ArenaDirector d = ArenaDirector.Instance;
             GUILayout.Label("Current: " + WorldRuntime.CurrentArena.name);
-            if (GUILayout.Button("Unlock all Grasslands arenas")) { Block("unlock all"); foreach (ArenaData a in WorldCatalog.ArenasOf(WorldCatalog.GrasslandsId)) WorldRuntime.Progress(a.id).unlocked = true; WorldRuntime.RaiseChanged(); }
-            foreach (ArenaData a in WorldCatalog.ArenasOf(WorldCatalog.GrasslandsId))
+            var dimNames = new List<string>(); foreach (DimensionData dd in WorldCatalog.Dimensions) dimNames.Add(dd.name);
+            devDimension = Mathf.Clamp(GUILayout.SelectionGrid(devDimension, dimNames.ToArray(), 4), 0, dimNames.Count - 1);
+            string devDimId = WorldCatalog.Dimensions[devDimension].id;
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Unlock all arenas in this dimension")) { Block("unlock dimension"); foreach (ArenaData a in WorldCatalog.ArenasOf(devDimId)) WorldRuntime.Progress(a.id).unlocked = true; WorldRuntime.RaiseChanged(); }
+            if (GUILayout.Button("Unlock every arena (all dimensions)")) { Block("unlock everything"); foreach (ArenaData a in WorldCatalog.Arenas) WorldRuntime.Progress(a.id).unlocked = true; WorldRuntime.RaiseChanged(); }
+            GUILayout.EndHorizontal();
+            foreach (ArenaData a in WorldCatalog.ArenasOf(devDimId))
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Label((a.index + 1) + ". " + a.name + (WorldRuntime.IsUnlocked(a.id) ? "" : " (locked)"), GUILayout.Width(230));

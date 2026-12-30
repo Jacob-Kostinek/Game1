@@ -25,11 +25,13 @@
             <ui:Label name="income-text" class="text text--income" text="" />
         </ui:VisualElement>
 
-        <!-- bottom left: equipped weapon -->
-        <ui:VisualElement name="hud-weapon" class="hud-bottom-left">
-            <ui:VisualElement>
-                <ui:Label name="weapon-text" class="hud-weapon__name" text="" />
-                <ui:Label name="weapon-stats" class="hud-weapon__stats" text="" />
+        <!-- bottom left: one column (effects, weapon switch lines, weapon card). Its left edge follows the real sidebar width (HudView). -->
+        <ui:VisualElement name="hud-bl-stack" class="hud-bl-stack">
+            <ui:VisualElement name="hud-weapon" class="hud-bottom-left">
+                <ui:VisualElement>
+                    <ui:Label name="weapon-text" class="hud-weapon__name" text="" />
+                    <ui:Label name="weapon-stats" class="hud-weapon__stats" text="" />
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 

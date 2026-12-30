@@ -39,6 +39,18 @@ namespace InfinityForge.EditorTools.AssetPipeline
                     break;
                 }
                 default:
+                    if (side.name.StartsWith("Chr_") && side.name.Split('_').Length == 3)
+                    {
+                        // Phase 11 dimension variant Chr_<Key>_<Species>: same rig as the Grasslands creature of that species
+                        string sp = side.name.Substring(side.name.LastIndexOf('_') + 1);
+                        float dk = sp == "Skitter" ? 0.62f : sp == "Brute" ? 1.35f : sp == "Spitter" ? 0.95f : sp == "Elder" ? 1.25f : sp == "Colossus" ? 2.2f : 1f;
+                        float dswing = sp == "Skitter" ? 42f : sp == "Brute" || sp == "Colossus" ? 24f : 32f;
+                        Build(root, visual, body: "Body", head: "Head", tail: "Tail",
+                            bobbing: new[] { "Body", "Head", "Tail" },
+                            limbs: new[] { L("LegFR", 0f, dswing), L("LegBL", 0f, dswing), L("LegFL", 180f, dswing), L("LegBR", 180f, dswing) },
+                            stride: 1.3f * dk, refSpeed: 3f, bob: 0.05f * dk, lean: sp == "Colossus" ? 4f : 8f, jitter: 0.03f);
+                        break;
+                    }
                     Debug.LogWarning("[AssetPipeline] No rig layout defined for " + side.name + " (tag 'procedural-animation'); add one in CharacterRigBuilder.");
                     break;
             }

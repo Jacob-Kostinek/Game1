@@ -58,11 +58,9 @@ namespace InfinityForge.Player
             AimPoint = transform.position + transform.forward * 5f; // sensible value before the first aim update
 
             moveAction = new InputAction("Move", InputActionType.Value);
-            moveAction.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w")
-                .With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a")
-                .With("Right", "<Keyboard>/d");
+            // Phase 11: the WASD set comes from KeyBindings (rebindable). The arrow keys stay as a fixed second set.
+            KeyBindings.Define("move_up", "Move up", "Movement", Key.W); KeyBindings.Define("move_down", "Move down", "Movement", Key.S);
+            KeyBindings.Define("move_left", "Move left", "Movement", Key.A); KeyBindings.Define("move_right", "Move right", "Movement", Key.D);
             moveAction.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/upArrow")
                 .With("Down", "<Keyboard>/downArrow")
@@ -93,7 +91,9 @@ namespace InfinityForge.Player
 
         private void Move()
         {
-            Vector2 input = moveAction.ReadValue<Vector2>();
+            Vector2 input = moveAction.ReadValue<Vector2>() + KeyBindings.ReadMove();
+            if (KeyBindings.Capturing) input = Vector2.zero;
+            if (input.sqrMagnitude > 1f) input.Normalize();
             if (input.sqrMagnitude < 0.0001f && InfinityForge.Industry.AutomationAim.TryGetMove(out Vector2 automatic)) input = automatic;   // Phase 9: automatic movement only fills in when no manual input is held
             Vector3 velocity = MovementMath.HorizontalVelocity(input, config.moveSpeed * (float)InfinityForge.Progression.ProgressionRuntime.Stats.Get(InfinityForge.Progression.StatId.MoveSpeed));
 

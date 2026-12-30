@@ -2,7 +2,12 @@ using System.Collections.Generic;
 
 namespace InfinityForge.World
 {
-    public enum BossMove { Slam = 0, Fan, Charge, Summon, Nova, Shockwaves }
+    public enum BossMove
+    {
+        Slam = 0, Fan, Charge, Summon, Nova, Shockwaves,
+        // Phase 11 (appended): ground-targeted fall zones, rotating projectile stream, aimed bursts, four-way lines, a leap onto the player, and a defensive barrier
+        Meteors, Spiral, Barrage, Cross, Leap, Barrier
+    }
 
     /// <summary>One phase of a boss: it starts when health falls to <see cref="enterAtFraction"/> and cycles through its moves.</summary>
     public sealed class BossPhase
@@ -27,6 +32,8 @@ namespace InfinityForge.World
         public int summonCap = 6;                          // simultaneous summoned adds
         public float shieldSeconds = 1.5f, shieldDamageScale = 0.15f;
         public float vulnerableSeconds = 2.5f, vulnerableDamageScale = 1.5f;   // after a heavy move
+        public double enrageAtFraction = 0d;               // Phase 11: below this health fraction the boss is enraged (faster, harder hitting, shorter pauses). 0 = never.
+        public float enrageSpeedScale = 1.3f, enrageIntervalScale = 0.65f; public double enrageDamageScale = 1.25d;
         public double firstClearMoneyMultiplier = 800, repeatMoneyMultiplier = 120, firstClearXpMultiplier = 800, repeatXpMultiplier = 120;
         public int firstClearDrops = 3, repeatDrops = 1;
         public double firstClearRarityBonus = 1.0, repeatRarityBonus = 0.4;
@@ -96,11 +103,12 @@ namespace InfinityForge.World
                 mechanics = "Huge slams, travelling shockwaves and rings. It summons Brutes in the last phase. Always leave room to move.",
                 phases = { P(1.0, 3.2f, false, SpeciesId.Brute, 0, BossMove.Slam, BossMove.Shockwaves), P(0.66, 2.8f, true, SpeciesId.Brute, 2, BossMove.Slam, BossMove.Shockwaves, BossMove.Nova), P(0.33, 2.4f, true, SpeciesId.Brute, 3, BossMove.Slam, BossMove.Shockwaves, BossMove.Nova, BossMove.Summon) } });
             // 8. dimension boss
-            Add(new BossData { id = "heart_of_the_wild", name = "Heart of the Wild", arenaId = "heart_of_grasslands", dimensionBoss = true, model = SpeciesId.Colossus, scale = 3.2f, hpMultiplier = 900, damageMultiplier = 3.5, speed = 2.0f, summonCap = 10,
+            Add(new BossData { id = "heart_of_the_wild", name = "Heart of the Wild", enrageAtFraction = 0.15, arenaId = "heart_of_grasslands", dimensionBoss = true, model = SpeciesId.Colossus, scale = 3.2f, hpMultiplier = 900, damageMultiplier = 3.5, speed = 2.0f, summonCap = 10,
                 firstClearMoneyMultiplier = 2500, firstClearXpMultiplier = 2500, repeatMoneyMultiplier = 250, repeatXpMultiplier = 250, firstClearDrops = 5, repeatDrops = 2, firstClearRarityBonus = 2.0, repeatRarityBonus = 0.8,
                 masteryXpFirst = 5000, masteryXpRepeat = 600, bossHuntingXpFirst = 2000, bossHuntingXpRepeat = 250,
                 mechanics = "The ruler of Grasslands. Four phases using every move you have met: slams, charges, projectile fans, rings, shockwaves and mixed summons. Defeating it completes Grasslands.",
                 phases = { P(1.0, 3.0f, false, SpeciesId.Swarmer, 0, BossMove.Slam, BossMove.Fan), P(0.75, 2.8f, true, SpeciesId.Brute, 2, BossMove.Charge, BossMove.Slam, BossMove.Summon), P(0.5, 2.4f, true, SpeciesId.Elder, 1, BossMove.Fan, BossMove.Nova, BossMove.Shockwaves, BossMove.Summon), P(0.25, 2.0f, true, SpeciesId.Colossus, 1, BossMove.Slam, BossMove.Charge, BossMove.Fan, BossMove.Nova, BossMove.Shockwaves, BossMove.Summon) } });
+            AddExpansionBosses();
         }
     }
 }

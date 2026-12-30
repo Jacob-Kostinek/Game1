@@ -2358,3 +2358,38 @@
 .nav-category { margin-top: 6px; border-top-width: 1px; border-top-color: rgba(84, 98, 120, 0.35); padding-top: 4px; }
 .uc-card--selected { border-width: 2px; }
 .uc-row { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 6px; }
+
+/* ---- Phase 11: HUD safe area. The bottom-left column is ONE flex column positioned from the measured sidebar edge (HudView sets `left`), so nothing in it can be
+   hidden behind the sidebar and the pieces can never overlap each other. The old fixed-offset rules above are only the fallback before the first layout. ---- */
+.hud-bl-stack { position: absolute; left: 292px; bottom: 20px; flex-direction: column; align-items: flex-start; max-width: 460px; }
+.hud-root--collapsed .hud-bl-stack { left: 92px; }
+.hud-bl-stack > .hud-bottom-left { position: relative; left: 0; bottom: 0; }
+.hud-root--collapsed .hud-bl-stack > .hud-bottom-left { left: 0; }
+.hud-bl-stack > .ex-weapon, .hud-bl-stack > .uc-effects { position: relative; left: 0; bottom: 0; margin-bottom: 6px; }
+.hud-bl-stack > .uc-effects { flex-wrap: wrap; }
+
+/* ======================================================================================================================================
+ * PHASE 11 - management UI hardening (appended; later rules win). Pure containment rules: nothing here changes what a page shows.
+ *   - tiles grow with their content instead of centring (and overflowing) in a fixed height: icon, name and quantity can never overlap;
+ *   - every text line inside a row, node or card is a single clipped line (ellipsis) that cannot push into its neighbour;
+ *   - bar labels sit ABOVE the bar, left text shrinks first, right-hand number never shrinks (it is the number the player looks for);
+ *   - talent / chain nodes clip their children.
+ * ====================================================================================================================================== */
+.ind-tile { height: auto; min-height: 104px; justify-content: flex-start; padding: 6px 4px; overflow: hidden; }
+.ind-tile > * { flex-shrink: 0; }
+.ind-tile__name { margin-top: 3px; padding: 0 2px; }
+.ind-tile__qty { margin-top: 1px; padding-bottom: 1px; }
+.ind-row > * { flex-shrink: 0; }
+.ind-row .ind-stack, .ind-row .ind-row__name { flex-shrink: 1; min-width: 0; overflow: hidden; }
+.ind-row__right { overflow: visible; margin-left: 10px; }
+.ind-stack > .ind-l1, .ind-stack > .ind-l2 { max-width: 100%; }
+.ind-barrow__label { align-items: flex-end; }
+.ind-barrow__label > Label:first-child { flex-grow: 1; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 12px; }
+.ind-barrow__label > Label:last-child { flex-shrink: 0; white-space: nowrap; color: var(--color-text); }
+.ind-node { overflow: hidden; }
+.ind-node .ind-stack { flex-shrink: 1; min-width: 0; overflow: hidden; margin-left: 8px; }
+.ind-node .ind-l1 { white-space: normal; max-height: 46px; }
+.ind-node .ind-l2 { font-size: 13px; }
+.talent-node { overflow: hidden; }
+.talent-node__rank { white-space: nowrap; -unity-text-align: middle-center; }
+.bar-label { white-space: nowrap; overflow: visible; }

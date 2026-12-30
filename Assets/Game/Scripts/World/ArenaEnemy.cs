@@ -82,7 +82,7 @@ namespace InfinityForge.World
             Health.Health.Damaged += OnDamaged;
             transform.localScale = Vector3.one * scale;
 
-            SwapModel(species);
+            SwapModel(species, arena, boss);
             if (Species.id == SpeciesId.Elder && boss == null) BuildAuraRing();
             if (cls != Classification.Normal && !summon) { controller.ReplaceMarker(Class.marker, MapMarkerStyle.ColorOf(Class.marker)); BuildIndicators(); }
             attackCooldown = Random.value * Species.attackInterval;
@@ -91,10 +91,11 @@ namespace InfinityForge.World
 
         private static SpeciesDef Species_Get(SpeciesId id) { return World.Species.Get(id); }
 
-        private void SwapModel(SpeciesId species)
+        private void SwapModel(SpeciesId species, ArenaData arena, BossData boss)
         {
             Phase8Registry reg = WorldAssets.Registry;
-            GameObject prefab = reg != null ? reg.Character(species) : null;
+            GameObject prefab = reg != null && boss != null ? reg.BossCharacter(boss.id) : null;
+            if (prefab == null && reg != null) prefab = reg.Character(arena != null ? arena.dimensionId : null, species);
             if (prefab == null) return;                              // no registry: keep the base model (documented fallback)
             var animators = GetComponentsInChildren<ProceduralCharacterAnimator>(true);
             for (int i = 0; i < animators.Length; i++) if (animators[i] != null) Destroy(animators[i].gameObject);
@@ -278,8 +279,18 @@ namespace InfinityForge.World
             ApplyMove(pos, move, speed, dt, d, direct);
         }
 
+        // Phase 11 anti-stuck: when an enemy that wants to move makes almost no progress for a short time (a corner, a rock edge, a crowd against a wall), it follows the
+        // shared flow field for a second even with line of sight, and is pushed out when it ends up inside a blocked cell. Costs one comparison per move.
+        private float stuckTime, flowUntil;
+        private Vector2 lastStuckPos;
+
         private Vector2 Approach(Vector2 direct, ArenaDirector d, Vector3 pos)
         {
+            if (d.Nav != null && Time.time < flowUntil)
+            {
+                Vector2 f = d.Nav.Direction(pos.x, pos.z);
+                if (f.sqrMagnitude > 0.01f) return f;
+            }
             if (hasLos || d.Nav == null) return direct;
             Vector2 flow = d.Nav.Direction(pos.x, pos.z);
             return flow.sqrMagnitude > 0.01f ? flow : direct;
@@ -331,9 +342,23 @@ namespace InfinityForge.World
                 np = new Vector3(nx, pos.y, nz);
                 np = d.ClampToArena(np);
                 transform.position = np;
+                TrackProgress(pos, np, speed * dt, dt, d);
             }
             Vector2 look = move.sqrMagnitude > 0.01f && phase == Phase.Move ? move : facing;
             if (look.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(new Vector3(look.x, 0f, look.y), Vector3.up), Mathf.Clamp01(dt * 10f));
+        }
+
+        private void TrackProgress(Vector3 from, Vector3 to, float wanted, float dt, ArenaDirector d)
+        {
+            if (d.Nav == null || wanted <= 0.0001f) return;
+            float moved = new Vector2(to.x - from.x, to.z - from.z).magnitude;
+            if (moved < wanted * 0.25f) stuckTime += dt; else stuckTime = Mathf.Max(0f, stuckTime - dt * 2f);
+            if (stuckTime > 0.5f) { flowUntil = Time.time + 1.2f; stuckTime = 0f; }
+            if (d.Nav.IsBlocked(to.x, to.z))
+            {
+                int c = d.Nav.NearestWalkable(to.x, to.z);
+                if (c >= 0) { Vector2 p = d.Nav.Centre(c); Vector3 np2 = new Vector3(Mathf.Lerp(to.x, p.x, 0.35f), to.y, Mathf.Lerp(to.z, p.y, 0.35f)); transform.position = np2; }
+            }
         }
 
         private void TintBuff(bool on)

@@ -292,3 +292,6 @@ See UI_DENSITY.md. `UiPreferencesStore` (own file) -> `UiLayout` (density class 
 
 ## UI overhaul
 `UI/Kit/UiCards.cs` holds shared cards/bars/grid; pages in `IndustryPagesView.*.cs` use it. `ExtendedHud` renders active effects and tracked achievements. Tracking is stored in `UiPreferences.trackedAchievements`.
+
+## Phase 11 additions
+`World/WorldExpansion.cs` (data tables, kit remap, bosses), `World/DimensionAtmosphere.cs`, `Core/KeyBindings.cs`, `Core/GraphicsPreferences.cs` (+ `GraphicsApplier`), `UI/WorldPagesView.Dimensions.cs`, `UI/SettingsPageView.Phase11.cs`, `World/Dev/Phase11SelfTest.cs`, `World/Dev/WorldProgressionReport.cs`, `SourceAssets/Blender/lib/kit_dims.py`. HUD: `hud-bl-stack` column + `HudView.ApplySafeInset()`.

@@ -33,6 +33,12 @@ namespace InfinityForge.EditorTools
             reg.characterPrefabs = new GameObject[6];
             string[] names = { "Swarmer", "Skitter", "Spitter", "Brute", "Elder", "Colossus" };
             for (int i = 0; i < 6; i++) reg.characterPrefabs[i] = AssetDatabase.LoadAssetAtPath<GameObject>(CharFolder + "/Chr_" + names[i] + ".prefab");
+            reg.dimensionCharacterPrefabs = new List<GameObject>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab Chr_", new[] { CharFolder }))
+            {
+                var cg = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (cg != null && cg.name.Split('_').Length == 3) reg.dimensionCharacterPrefabs.Add(cg);
+            }
             var enemy = AssetDatabase.LoadAssetAtPath<GameObject>(EnemyPrefabPath);
             reg.enemyPrefab = enemy != null ? enemy.GetComponent<EnemyController>() : null;
             reg.telegraphMaterial = EnsureMaterial("Phase8_Telegraph", new Color(1f, 0.25f, 0.15f, 0.45f), true);

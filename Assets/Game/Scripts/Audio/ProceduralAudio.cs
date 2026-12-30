@@ -42,6 +42,13 @@ namespace InfinityForge.Audio
                 case SoundId.ResearchDone: return Normalize(Notes(new[] { 440f, 554f, 659f, 880f }, 0.1f, 0.02f, 5f, 0.4f), 0.85f);
                 case SoundId.Salvage: return Normalize(Burst(0.18f, 8, false, 0.3f, 22f, 0.4f, 900f, 300f, 14f, 14f, 0.6f), 0.7f);
                 case SoundId.FacilityUpgrade: return Normalize(Notes(new[] { 330f, 392f, 494f }, 0.09f, 0.01f, 7f, 0.3f), 0.8f);
+                case SoundId.BossEnrage: return Normalize(Burst(0.6f, 21, false, 0.25f, 6f, 0.6f, 110f, 55f, 3f, 5f, 1.0f), 0.95f);
+                case SoundId.BossBarrier: return Normalize(Notes(new[] { 330f, 495f, 660f }, 0.12f, 0.0f, 5f, 0.6f), 0.8f);
+                case SoundId.BossLeap: return Normalize(Burst(0.4f, 22, true, 0.3f, 9f, 0.5f, 420f, 90f, 7f, 9f, 0.7f), 0.85f);
+                case SoundId.BossBarrage: return Normalize(Burst(0.18f, 23, true, 0.6f, 25f, 0.7f, 520f, 160f, 30f, 25f, 0.6f), 0.8f);
+                case SoundId.Achievement: return Normalize(Notes(new[] { 659f, 784f, 988f, 1319f, 1568f }, 0.11f, 0.02f, 4.5f, 0.5f), 0.9f);
+                case SoundId.PetAbility: return Normalize(Notes(new[] { 988f, 1318f }, 0.05f, 0.0f, 16f, 0.2f), 0.6f);
+                case SoundId.MaterialPickup: return Normalize(Burst(0.09f, 24, true, 0.5f, 40f, 0.5f, 700f, 450f, 20f, 40f, 0.5f), 0.7f);
                 default: return new float[1];
             }
         }
@@ -67,6 +74,44 @@ namespace InfinityForge.Audio
             AddChirp(raw, 4.4f, 2300f, 3100f); AddChirp(raw, 4.55f, 2500f, 3300f);
             AddChirp(raw, 6.2f, 3100f, 4100f); AddChirp(raw, 6.3f, 3300f, 4200f); AddChirp(raw, 6.42f, 2900f, 3800f); AddChirp(raw, 6.54f, 3100f, 3900f);
             return Normalize(MakeLoop(raw, fade), 0.5f);
+        }
+
+        /// <summary>
+        /// A seamless 8-second ambience for a dimension. Every variant mixes a filtered-noise bed with a slow drone; the parameters are what differ
+        /// (variant 0 Wasteland wind, 1 Sands, 2 Frozen, 3 Inferno rumble, 4 Cyber hum, 5 Void drone, 6 Celestial shimmer).
+        /// </summary>
+        public static float[] DimensionAmbience(int variant)
+        {
+            variant = ((variant % 7) + 7) % 7;
+            float[] lpA = { 0.03f, 0.05f, 0.08f, 0.012f, 0.1f, 0.006f, 0.15f };
+            float[] drone = { 70f, 90f, 110f, 45f, 120f, 38f, 330f };
+            float[] droneGain = { 0.05f, 0.03f, 0.04f, 0.14f, 0.12f, 0.16f, 0.07f };
+            float[] bed = { 4.5f, 3.2f, 2.4f, 7f, 1.6f, 5.5f, 1.2f };
+            const float seconds = 8f, fadeSeconds = 0.8f;
+            int loop = (int)(seconds * SampleRate), fade = (int)(fadeSeconds * SampleRate);
+            var raw = new float[loop + fade];
+            var rng = new System.Random(9200 + variant);
+            float lp1 = 0f, lp2 = 0f;
+            for (int i = 0; i < raw.Length; i++)
+            {
+                float t = i / (float)SampleRate;
+                float n = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp1 += (n - lp1) * lpA[variant];
+                lp2 += (lp1 - lp2) * 0.1f;
+                float swell = 0.6f + 0.4f * Mathf.Sin(TwoPi * t / 5.3f + variant) * Mathf.Sin(TwoPi * t / 8f + 0.4f);
+                raw[i] = lp2 * bed[variant] * Mathf.Abs(swell);
+            }
+            float[] data = MakeLoop(raw, fade);
+            for (int i = 0; i < loop; i++)
+            {
+                float t = i / (float)SampleRate;
+                // whole number of cycles in the 8 s loop keeps the drone seamless
+                float f = Mathf.Round(drone[variant] * seconds) / seconds;
+                data[i] += droneGain[variant] * (Mathf.Sin(TwoPi * f * t) + 0.5f * Mathf.Sin(TwoPi * f * 2f * t));
+                if (variant == 6) data[i] += 0.03f * Mathf.Sin(TwoPi * Mathf.Round(990f * seconds) / seconds * t) * (0.5f + 0.5f * Mathf.Sin(TwoPi * t / 4f));
+                if (variant == 4) data[i] += 0.03f * Mathf.Sin(TwoPi * 2f * t) * Mathf.Sin(TwoPi * 480f * t);
+            }
+            return Normalize(data, 0.5f);
         }
 
         /// <summary>The industrial hum of the Shooting Range (6 seconds, exactly periodic hum plus a soft machine pulse every 2 seconds).</summary>

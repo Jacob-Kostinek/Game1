@@ -70,3 +70,6 @@ Implemented in one pass; nothing compiled or run. Next for you: open Unity, past
 
 ## UI/UX overhaul (code complete, awaiting your compile and review)
 Written in one pass; nothing compiled or run. Next for you: compile, paste Console errors, Ctrl+F8, checklist in `UI_OVERHAUL.md`. No gameplay or Steam-prep work started.
+
+## Phase 11 (code written, awaiting your compile and review)
+Nothing compiled or run. Next for you: compile, paste errors, generate the dimension kits (menu 3h), rebuild the world registry, Ctrl+F8, checklist in `PHASE11_WORLD_EXPANSION.md` section 12. Phase 12 not started. Large gaps (models, page restyles, balance playtest) are listed in section 13 of that document.

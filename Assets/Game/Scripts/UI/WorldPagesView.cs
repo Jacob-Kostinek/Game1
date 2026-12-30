@@ -147,42 +147,6 @@ namespace InfinityForge.UI
 
         private static string Pct(double fraction) { return (fraction * 100d).ToString("0.##", Inv) + "%"; }
 
-        // ------------------------------------------------------------------ Dimensions page
-
-        private void BuildDimensions(VisualElement root)
-        {
-            root.Add(Wrap("Each dimension is a themed set of arenas with its own enemies, rewards and a final boss. Only Grasslands is playable in this version.", "text", "text--small", "text--muted", "wp-intro-line"));
-            var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.AddToClassList("pg-scroll"); root.Add(scroll); activeScroll = scroll;
-            VisualElement body = scroll.contentContainer; body.AddToClassList("pg-body"); body.AddToClassList("wp-cols");
-            foreach (DimensionData d in WorldCatalog.Dimensions)
-            {
-                VisualElement card = Card(d.name); card.AddToClassList("wp-col");
-                var accent = new VisualElement(); accent.style.height = 4f; accent.style.backgroundColor = d.color; accent.style.marginBottom = 6f; accent.style.flexShrink = 0f; card.Add(accent);
-                card.Add(Wrap(d.description, "text", "text--small", "text--muted"));
-                bool playable = d.playable;
-                card.Add(Row("Status", playable ? (WorldRuntime.IsDimensionCompleted(d.id) ? "Completed" : "In progress") : "Locked"));
-                if (playable)
-                {
-                    long kills = 0; double money = 0d;
-                    foreach (ArenaData a in WorldCatalog.ArenasOf(d.id)) { ArenaProgress p = WorldRuntime.Progress(a.id); kills += WorldRuntime.TotalKills(a.id); money += p.stats.money; }
-                    card.Add(Row("Arenas unlocked", WorldRuntime.UnlockedArenaCount(d.id) + " / " + d.arenaIds.Count));
-                    card.Add(Row("Bosses defeated", WorldRuntime.DefeatedBossCount(d.id) + " / " + d.arenaIds.Count));
-                    card.Add(Row("Dimension boss", d.bossId != null && BossCatalog.TryGet(d.bossId, out BossData b) ? b.name + (WorldRuntime.IsBossDefeated(d.bossId) ? " (defeated)" : " (not defeated)") : "-"));
-                    card.Add(Row("Lifetime kills", N(kills)));
-                    card.Add(Row("Lifetime combat money", N(money)));
-                    string dimId = d.id;
-                    var open = UiKit.MakeButton("Open arenas", () => OpenPage("arenas"), ButtonKind.Primary); open.style.marginTop = 6f; open.style.alignSelf = Align.FlexStart; card.Add(open);
-                }
-                else
-                {
-                    card.Add(Wrap(string.IsNullOrEmpty(d.lockedText) ? "This dimension arrives in a later update." : d.lockedText, "text", "text--small"));
-                    if (d.requirements.Count > 0) { card.Add(UiKit.MakeLabel("Requirements", "text", "text--small", "text--muted")); foreach (Requirement r in d.requirements) card.Add(RequirementRow(WorldRuntime.Evaluate(r))); }
-                    Label note = Wrap("Not playable yet. Nothing can be bought or entered here in this version.", "text", "text--small", "text--muted"); card.Add(note);
-                }
-                body.Add(card);
-            }
-        }
-
         // ------------------------------------------------------------------ Bosses page
 
         private void BuildBosses(VisualElement root)

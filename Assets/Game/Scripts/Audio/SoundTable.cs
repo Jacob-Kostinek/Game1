@@ -13,6 +13,8 @@ namespace InfinityForge.Audio
         EnemyShoot, EnemySlam, BossRoar, BossPhase, WorldUnlock,
         // Phase 9
         Craft, Enhance, ResearchDone, Salvage, FacilityUpgrade,
+        // Phase 11
+        BossEnrage, BossBarrier, BossLeap, BossBarrage, Achievement, PetAbility, MaterialPickup,
         Count
     }
 
@@ -50,6 +52,13 @@ namespace InfinityForge.Audio
                 case SoundId.ResearchDone: bus = AudioBus.Interface; volume = 0.6f; maxVoices = 1; minInterval = 1f; pitchJitter = 0f; break;
                 case SoundId.Salvage: bus = AudioBus.Interface; volume = 0.5f; maxVoices = 2; minInterval = 0.2f; pitchJitter = 0.05f; break;
                 case SoundId.FacilityUpgrade: bus = AudioBus.Interface; volume = 0.55f; maxVoices = 1; minInterval = 0.4f; pitchJitter = 0.02f; break;
+                case SoundId.BossEnrage: volume = 0.7f; maxVoices = 1; minInterval = 2f; pitchJitter = 0f; break;
+                case SoundId.BossBarrier: volume = 0.55f; maxVoices = 1; minInterval = 1f; pitchJitter = 0f; break;
+                case SoundId.BossLeap: volume = 0.55f; maxVoices = 1; minInterval = 0.8f; pitchJitter = 0.04f; break;
+                case SoundId.BossBarrage: volume = 0.45f; maxVoices = 2; minInterval = 0.25f; pitchJitter = 0.06f; break;
+                case SoundId.Achievement: bus = AudioBus.Interface; volume = 0.6f; maxVoices = 1; minInterval = 1.2f; pitchJitter = 0f; break;
+                case SoundId.PetAbility: bus = AudioBus.Interface; volume = 0.3f; maxVoices = 2; minInterval = 0.4f; pitchJitter = 0.08f; break;
+                case SoundId.MaterialPickup: bus = AudioBus.Interface; volume = 0.35f; maxVoices = 2; minInterval = 0.12f; pitchJitter = 0.08f; break;
                 case SoundId.WorldUnlock: bus = AudioBus.Interface; volume = 0.6f; maxVoices = 1; minInterval = 1f; pitchJitter = 0f; break;
             }
         }

@@ -269,17 +269,19 @@ namespace InfinityForge.Maps
         private void HandleInput()
         {
             Keyboard kb = Keyboard.current;
-            if (kb == null) return;
+            if (kb == null || InfinityForge.Core.KeyBindings.Capturing) return;
+            InfinityForge.Core.KeyBindings.Define("map_toggle", "Open or close the arena map", "Interface", Key.M);
+            Key mapKey = InfinityForge.Core.KeyBindings.Get("map_toggle", Key.M);
 
             if (expanded)
             {
-                if (CombatPause.IsPaused || kb.escapeKey.wasPressedThisFrame || kb.mKey.wasPressedThisFrame) SetExpanded(false);
+                if (CombatPause.IsPaused || kb.escapeKey.wasPressedThisFrame || kb[mapKey].wasPressedThisFrame) SetExpanded(false);
                 else if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) ZoomExpanded(1.35f);
                 else if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) ZoomExpanded(1f / 1.35f);
                 return;
             }
 
-            if (kb.mKey.wasPressedThisFrame && !UiTextFocus.Active && !CombatPause.IsPaused && Application.isFocused) SetExpanded(true);
+            if (kb[mapKey].wasPressedThisFrame && !UiTextFocus.Active && !CombatPause.IsPaused && Application.isFocused) SetExpanded(true);
         }
 
         /// <summary>Opens or closes the expanded map. Public so the benchmark and tests can drive it.</summary>

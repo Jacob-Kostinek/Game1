@@ -36,7 +36,8 @@ namespace InfinityForge.World
                 // ---- catalog ----
                 True("8 dimensions", WorldCatalog.Dimensions.Count == 8);
                 int inGrass = 0; foreach (ArenaData ga in WorldCatalog.ArenasOf(WorldCatalog.GrasslandsId)) inGrass++;
-                True("8 grasslands arenas", inGrass == 8 && WorldCatalog.Arenas.Count == 8);
+                True("8 grasslands arenas preserved", inGrass == 8);
+                True("Phase 11: 71 arenas in total", WorldCatalog.Arenas.Count == 8 + WorldExpansion.NewArenaCount && WorldExpansion.NewArenaCount == 63);
                 var ids = new HashSet<string>(); bool unique = true;
                 foreach (ArenaData a in WorldCatalog.Arenas) unique &= ids.Add(a.id);
                 True("arena ids unique", unique);
@@ -47,12 +48,20 @@ namespace InfinityForge.World
                 bool grows = true;
                 for (int i = 1; i < 8; i++) grows &= WorldCatalog.Arena(i).enemyHealth > WorldCatalog.Arena(i - 1).enemyHealth && WorldCatalog.Arena(i).moneyPerKill > WorldCatalog.Arena(i - 1).moneyPerKill && WorldCatalog.Arena(i).unlockCost > WorldCatalog.Arena(i - 1).unlockCost;
                 True("arena stats and costs increase", grows);
-                True("Wasteland is locked and not playable", WorldCatalog.TryDimension("wasteland", out DimensionData w) && !w.playable);
+                True("Wasteland is playable and gated by the Heart of the Wild", WorldCatalog.TryDimension("wasteland", out DimensionData w) && w.playable && w.requirements.Count == 1 && w.requirements[0].target == "heart_of_the_wild");
+                int[] perDim = { 8, 6, 7, 8, 9, 10, 11, 12 }; bool counts8 = true;
+                for (int i = 0; i < 8; i++) counts8 &= WorldCatalog.ArenasOf(WorldCatalog.Dimensions[i].id).Count == perDim[i];
+                True("arena count per dimension 8/6/7/8/9/10/11/12", counts8);
+                bool chain = true, rising = true, dimBoss = true;
+                for (int i = 8; i < WorldCatalog.Arenas.Count; i++) { ArenaData a = WorldCatalog.Arena(i), pa = WorldCatalog.Arena(i - 1); rising &= a.enemyHealth > pa.enemyHealth && a.moneyPerKill > pa.moneyPerKill && a.unlockCost > pa.unlockCost; chain &= a.requirements.Count >= 2; }
+                foreach (DimensionData dd in WorldCatalog.Dimensions) dimBoss &= dd.bossId != null && BossCatalog.TryGet(dd.bossId, out BossData bb) && bb.dimensionBoss;
+                True("expansion arenas rise in difficulty and have requirements", rising && chain);
+                True("every dimension has a dimension boss", dimBoss);
                 True("Greenfields unlocked by default", WorldRuntime.IsUnlocked("greenfields"));
                 int[] start = { 10, 15, 20, 25, 30, 35, 40, 50 }, max = { 100, 125, 150, 175, 200, 250, 300, 350 };
                 for (int i = 0; i < 8; i++) { ArenaData a = WorldCatalog.Arena(i); True("population targets arena " + (i + 1), a.startPopulation == start[i] && a.maxPopulation == max[i]); }
                 for (int i = 0; i < 8; i++) { double s = 0d; foreach (double wgt in WorldCatalog.Arena(i).speciesWeights) s += wgt; True("species weights positive arena " + (i + 1), s > 0d); }
-                True("8 bosses with arenas", BossCatalog.All.Count == 8 && BossCatalog.TryForArena("heart_of_grasslands", out BossData hb) && hb.dimensionBoss);
+                True("29 bosses with arenas", BossCatalog.All.Count == 8 + WorldExpansion.NewBossCount && BossCatalog.TryForArena("heart_of_grasslands", out BossData hb) && hb.dimensionBoss);
                 bool phasesOk = true;
                 foreach (BossData b in BossCatalog.All) { double last = 2d; foreach (BossPhase p in b.phases) { phasesOk &= p.enterAtFraction < last + 1e-9 && p.moves != null && p.moves.Length > 0; last = p.enterAtFraction; } phasesOk &= b.phases[0].enterAtFraction >= 1d; }
                 True("boss phases descend and have moves", phasesOk);

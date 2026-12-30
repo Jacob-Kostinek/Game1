@@ -53,6 +53,15 @@ namespace InfinityForge.UI
         {
             if (config == null) Debug.LogError("NavigationController: no NavigationConfig assigned.", this);
             State.Changed += ApplyCombatBehavior;
+            DefineKeyBindings();
+        }
+
+        /// <summary>Phase 11: registers every page shortcut and the fixed sidebar keys so the Controls tab can list, rebind and conflict-check them.</summary>
+        private void DefineKeyBindings()
+        {
+            if (config == null) return;
+            foreach (PageDefinition page in config.EffectivePages)
+                if (page.shortcut != Key.None) InfinityForge.Core.KeyBindings.Define("page_" + page.id, "Open " + page.displayName, "Pages", page.shortcut);
         }
 
         private void OnDestroy() => State.Changed -= ApplyCombatBehavior;
@@ -63,6 +72,7 @@ namespace InfinityForge.UI
         {
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || config == null) return;
+            if (InfinityForge.Core.KeyBindings.Capturing) return;      // Phase 11: the Controls tab is waiting for a key; no shortcut may fire
 
             if (keyboard.escapeKey.wasPressedThisFrame) HandleEscape();
             if (UiTextFocus.Active) return; // typing in a search box: letters and Tab are text, not shortcuts
@@ -79,7 +89,8 @@ namespace InfinityForge.UI
 
             foreach (PageDefinition page in config.EffectivePages)
             {
-                bool pressed = (page.shortcut != Key.None && keyboard[page.shortcut].wasPressedThisFrame)
+                Key primary = InfinityForge.Core.KeyBindings.Get("page_" + page.id, page.shortcut);      // Phase 11: rebindable primary shortcut
+                bool pressed = (primary != Key.None && keyboard[primary].wasPressedThisFrame)
                                || (page.alternateShortcut != Key.None && keyboard[page.alternateShortcut].wasPressedThisFrame);
                 if (pressed) TryOpen(page);
             }

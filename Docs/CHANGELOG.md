@@ -452,3 +452,18 @@ See `PHASE9_1_UI.md`. Build-once pages with live bindings (fixes the Materials s
 
 ## UI/UX overhaul (written, not compiled)
 New `UiCards` component library; rebuilt Equipment, Pets, Shop, Collections, Achievements (tracking), Challenges (survival 0 s display fixed), Milestones (renamed from Endgame, title picker), Statistics overview, Bestiary detail; HUD effects strip and achievement tracker; nav accent/Pets badge; `UiOverhaulSelfTest`. See `UI_OVERHAUL.md`.
+
+## Phase 11 (written, not compiled or run)
+- World: 7 new playable dimensions, 63 arenas (71 total), 21 bosses (29 total), dimension atmosphere, `WorldExpansion.cs`, Dimensions page redesign, dimension-aware Arenas page. Item-level cap 100 -> 270.
+- HUD bottom-left clipping fixed at layout level; optional HUD components; graphics settings; key rebinding; statistics labels.
+- Blender: `kit_dims.py` (322 dimension pieces, dry-run verified), generated `DimensionMaterials.cs`, menu 3h.
+- Tests: `Phase11SelfTest`, updated `WorldSelfTest`, progression report. Details and gaps: `PHASE11_WORLD_EXPANSION.md`.
+
+### Phase 11 block 3 (written, not compiled or run)
+- Bosses: 6 new reusable moves, enrage, barrier + vulnerability window, per-boss move lists for the 21 new bosses, self-test.
+- Audio: 7 new sound effects, 7 per-dimension ambience loops; ambient particle styles per dimension.
+- Items: Blender item kit (54 models), Unity material/menu 3j, ItemModels + ItemPreviewService, pet models in the arena and pet portraits.
+- UI: scroll-position memory, Materials grid layout fix, tile/row/bar/node containment CSS, tooltip placement, procedural dimension landscapes.
+- Balance: geometric gear growth above item level 100, damage exponent 0.30, ProgressionModel simulator.
+- Tools: benchmark suite "Dimensions", UiLayoutAudit (Ctrl+F10), recipe-cycle exploit test.
+- Fix: boss completion text no longer says Wasteland is not playable.

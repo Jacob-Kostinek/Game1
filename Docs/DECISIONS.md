@@ -451,3 +451,9 @@ The director approved Phase 7 qualitatively ("Phase 7 looks good"). No itemised 
 - "Endgame" is renamed "Milestones" in the UI only; page id `endgame` and save data unchanged.
 - Achievement tracking is a UI preference (`ui_preferences.json`), max 3, not part of the game save.
 - Shared virtualized `CardGrid<T>` for all collection-style pages; no external assets.
+
+## Phase 11 decisions
+- Grasslands keeps its 8 arenas; the spec's 5 was a target and nothing is deleted (total 71 arenas).
+- Expansion enemy health follows weapon damage growth per item level (x1.07 margin); item-level cap raised to 270.
+- New dimensions reuse Grasslands piece geometry re-coloured per dimension (original, procedural); bespoke models are future work.
+- Key bindings, graphics and HUD options live in separate settings files, never the character save; no save version bump.
