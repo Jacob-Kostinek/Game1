@@ -73,7 +73,9 @@ namespace InfinityForge.UI
         private VisualElement pageRoot;
         private const float NarrowWidth = 1000f;
         private StatBarView qualityBar;
-        private StatRow damageRow, fireRateRow, dpsRow, bulletSpeedRow, rangeRow;
+        private StatRow damageRow, fireRateRow, dpsRow, effectiveRow, expectedRow, bulletSpeedRow, rangeRow;
+        private ScrollView detailsScroll;
+        private const float PreviewMinHeight = 110f, PreviewMaxHeight = 380f;
         private Button equipButton, lockButton, sellButton;
         private readonly Dictionary<InventorySortKey, Label> sortChips = new Dictionary<InventorySortKey, Label>();
 
@@ -188,6 +190,15 @@ namespace InfinityForge.UI
             damageRow = FindRow(root, "row-damage");
             fireRateRow = FindRow(root, "row-fire-rate");
             dpsRow = FindRow(root, "row-dps");
+            effectiveRow = FindRow(root, "row-effective-dps");
+            expectedRow = FindRow(root, "row-expected-dps");
+            detailsScroll = root.Q<ScrollView>("details-scroll");
+            if (detailsScroll != null)
+            {
+                // the preview takes whatever height the rest of the panel leaves (between a minimum and a maximum); the scroll view is only a fallback
+                detailsScroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => FitPreview());
+                detailsScroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => FitPreview());
+            }
             bulletSpeedRow = FindRow(root, "row-bullet-speed");
             rangeRow = FindRow(root, "row-range");
             equipButton = root.Q<Button>("equip-button");
@@ -235,6 +246,13 @@ namespace InfinityForge.UI
         {
             tooltips.Register(root.Q("quality-label"),
                 () => "How good this weapon's rolls are within its rarity: the average of its damage and fire rate rolls.");
+            tooltips.Register(root.Q("dps-banner"),
+                () => dpsBannerSub.text + (string.IsNullOrEmpty(dpsBannerTraining.text) ? string.Empty : "\n" + dpsBannerTraining.text) +
+                      "\nBase weapon stats. Your character training is applied on top and never changes the weapon.");
+            tooltips.Register(effectiveRow.Root,
+                () => "Effective DPS = base DPS with your character bonuses (attributes, talents, training) for this weapon's type, without critical hits.");
+            tooltips.Register(expectedRow.Root,
+                () => "Expected DPS = effective DPS averaged over many hits including your critical chance and critical damage.");
             tooltips.Register(dpsRow.Root,
                 () => "Base DPS = damage x fire rate of the weapon itself. Your bonuses and critical hits are shown separately below it.");
         }
@@ -583,6 +601,8 @@ namespace InfinityForge.UI
             sellButton.SetEnabled(!locked);
             sellButton.text = locked ? "Sell (Locked)" : confirming ? $"Confirm sale ({UiFormat.Number(value)})" : "Sell";
 
+            detailsScroll?.schedule.Execute(FitPreview).ExecuteLater(0);
+
             sellHint.text = locked ? "Unlock this weapon to sell it."
                 : confirming ? "Click again to confirm. Selecting another weapon cancels."
                 : needsConfirmation ? "This rarity needs a confirmation click to sell." : " ";
@@ -594,6 +614,39 @@ namespace InfinityForge.UI
         /// </summary>
         private void RefreshDpsBanner(WeaponInstance weapon, WeaponStats selected, bool hasEquipped, WeaponStats equipped)
         {
+            // The banner is one slim line (title + the base DPS difference). The longer explanation is a tooltip, and effective / expected DPS are
+            // real rows of the comparison table below, so nothing is shown twice.
+            int selectedCategory = TryDefinition(weapon, out WeaponDefinition selectedDefinition) ? (int)selectedDefinition.category : -1;
+            bool haveController = weaponController != null;
+            WeaponStats selectedEffective = haveController ? WeaponController.EffectiveFor(selected, selectedCategory) : default;
+            var engine = InfinityForge.Progression.ProgressionRuntime.Stats;
+            double selectedExpected = haveController
+                ? selectedEffective.Dps * InfinityForge.Progression.StatMath.ExpectedCritFactor(engine.Get(InfinityForge.Progression.StatId.CritChance, selectedCategory), engine.Get(InfinityForge.Progression.StatId.CritDamage, selectedCategory))
+                : 0d;
+
+            bool equippedEffectiveKnown = haveController && hasEquipped && weaponController.HasEquippedWeapon;
+            WeaponStats equippedEffective = default; double equippedExpected = 0d;
+            if (equippedEffectiveKnown)
+            {
+                int equippedCategory = weaponController.EquippedCategory;
+                equippedEffective = WeaponController.EffectiveFor(equipped, equippedCategory);
+                equippedExpected = equippedEffective.Dps * InfinityForge.Progression.StatMath.ExpectedCritFactor(engine.Get(InfinityForge.Progression.StatId.CritChance, equippedCategory), engine.Get(InfinityForge.Progression.StatId.CritDamage, equippedCategory));
+            }
+
+            if (haveController)
+            {
+                SetRow(effectiveRow, equippedEffectiveKnown, equippedEffective.Dps, selectedEffective.Dps, "");
+                SetRow(expectedRow, equippedEffectiveKnown, equippedExpected, selectedExpected, "");
+            }
+            else
+            {
+                effectiveRow.Equipped.text = "-"; effectiveRow.Selected.text = "-"; effectiveRow.Change.text = string.Empty;
+                expectedRow.Equipped.text = "-"; expectedRow.Selected.text = "-"; expectedRow.Change.text = string.Empty;
+            }
+
+            dpsBannerSub.style.display = DisplayStyle.None;
+            dpsBannerTraining.style.display = DisplayStyle.None;
+
             if (!hasEquipped)
             {
                 dpsBannerValue.text = $"{UiFormat.Number(selected.Dps)} DPS";
@@ -606,25 +659,10 @@ namespace InfinityForge.UI
             StatDelta delta = StatComparison.Compare(equipped.Dps, selected.Dps);
             StatComparison.Apply(dpsBannerValue, delta, " DPS");
             dpsBannerSub.text = $"Equipped {UiFormat.Number(equipped.Dps)}  ->  selected {UiFormat.Number(selected.Dps)}  (base DPS, before training)";
-
-            if (weaponController != null && weaponController.HasEquippedWeapon)
-            {
-                // Phase 7: one stat engine for both weapons. Each weapon gets the bonuses of ITS OWN type (weapon mastery, talents), so a pistol and a
-                // rifle are never compared with the wrong multiplier. "Expected" adds your critical chance and damage as an average over many hits.
-                int equippedCategory = weaponController.EquippedCategory;
-                int selectedCategory = TryDefinition(weapon, out WeaponDefinition selectedDefinition) ? (int)selectedDefinition.category : -1;
-                WeaponStats equippedEffective = WeaponController.EffectiveFor(equipped, equippedCategory);
-                WeaponStats selectedEffective = WeaponController.EffectiveFor(selected, selectedCategory);
-                var engine = InfinityForge.Progression.ProgressionRuntime.Stats;
-                double equippedExpected = equippedEffective.Dps * InfinityForge.Progression.StatMath.ExpectedCritFactor(engine.Get(InfinityForge.Progression.StatId.CritChance, equippedCategory), engine.Get(InfinityForge.Progression.StatId.CritDamage, equippedCategory));
-                double selectedExpected = selectedEffective.Dps * InfinityForge.Progression.StatMath.ExpectedCritFactor(engine.Get(InfinityForge.Progression.StatId.CritChance, selectedCategory), engine.Get(InfinityForge.Progression.StatId.CritDamage, selectedCategory));
-                dpsBannerTraining.text = $"With your bonuses (no crits): equipped {UiFormat.Number(equippedEffective.Dps)}  ->  selected {UiFormat.Number(selectedEffective.Dps)} DPS\n" +
-                                         $"Expected with crits: equipped {UiFormat.Number(equippedExpected)}  ->  selected {UiFormat.Number(selectedExpected)} DPS";
-            }
-            else
-            {
-                dpsBannerTraining.text = string.Empty;
-            }
+            dpsBannerTraining.text = equippedEffectiveKnown
+                ? $"With your bonuses (no crits): equipped {UiFormat.Number(equippedEffective.Dps)}  ->  selected {UiFormat.Number(selectedEffective.Dps)} DPS\n" +
+                  $"Expected with crits: equipped {UiFormat.Number(equippedExpected)}  ->  selected {UiFormat.Number(selectedExpected)} DPS"
+                : string.Empty;
         }
 
         private static void SetRow(StatRow row, bool hasEquipped, double equippedValue, double selectedValue, string suffix)
@@ -685,6 +723,19 @@ namespace InfinityForge.UI
             if (TryDefinition(weapon, out WeaponDefinition definition)) tex = Previews().GetThumbnail(definition, weapon.Rarity);
             if (tex != null) target.style.backgroundImage = new StyleBackground(tex);
             else target.style.backgroundImage = StyleKeyword.Null;
+        }
+
+        /// <summary>Sizes the 3D preview so the details panel needs no scrolling: viewport height minus everything else, clamped to a sensible range.</summary>
+        private void FitPreview()
+        {
+            if (detailsScroll == null || detailPreview == null || details == null || details.resolvedStyle.display == DisplayStyle.None) return;
+            float viewportH = detailsScroll.contentViewport.layout.height;
+            float contentH = detailsScroll.contentContainer.layout.height;
+            float previewH = detailPreview.resolvedStyle.display == DisplayStyle.None ? 0f : detailPreview.layout.height;
+            if (float.IsNaN(viewportH) || float.IsNaN(contentH) || viewportH < 1f || contentH < 1f || detailPreview.resolvedStyle.display == DisplayStyle.None) return;
+            float fixedH = contentH - previewH;
+            float target = Mathf.Clamp(viewportH - fixedH - 2f, PreviewMinHeight, PreviewMaxHeight);
+            if (Mathf.Abs(target - previewH) > 1.5f) detailPreview.style.height = target;
         }
 
         private void RenderDetailPreview(WeaponInstance weapon)

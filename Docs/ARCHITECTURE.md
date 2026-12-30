@@ -280,3 +280,9 @@ Data: `WeaponVisualCatalog` (entries per weapon id + 7 rarity profiles). Runtime
 ---
 ## Phase 7 architecture (progression)
 `ProgressionRuntime` (static hub) owns the `StatEngine`, `AttributeAllocation`, `SkillState`, `TalentState`, the XP curve and the balance. Providers (`IBonusProvider`) list bonuses into the engine; consumers (WeaponController, PlayerController, Damageable filter, EnemyController rewards, LootSpawner, trading, automation facility, UI previews) only READ the engine. `ProgressionBinder` (auto-created) binds the live Level/Training/Wallet, applies max health and regeneration, feeds skill XP and connects the Shooting Range. Combat events (`CombatEvents`) carry real hits and damage taken. Save format v4 adds a `progression` section (attributes by name, talent ranks by id, skills) plus migration from v3; `GameSaveController` captures and restores it, `SaveService` writes the pre-migration backup. UI: `ProgressionPagesView` (partial) builds the Character tabs, Skills and Talents pages. Dev tooling in `Progression/Dev/` is excluded from release builds.
+
+## Phase 8 architecture (world)
+See PHASE8_WORLD.md. `WorldCatalog`/`BossCatalog` (data) -> `WorldRuntime` (progress, unlocks, upgrades, mastery, stats; saved as `SaveData.world`) -> `ArenaDirector` (single Update driving `ArenaEnemy`/`BossController`, `NavGrid`, `CombatFx`; travel via `ArenaEnvironmentBuilder`). UI pages in `UI/WorldPagesView*`. Save version 5.
+
+## UI density architecture
+See UI_DENSITY.md. `UiPreferencesStore` (own file) -> `UiLayout` (density class on registered roots, PanelSettings reference resolution) driven by `UiLayoutRunner`; Theme.uss density blocks; reusable `UiUpgradeRow`.

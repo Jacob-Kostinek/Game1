@@ -20,6 +20,10 @@ namespace InfinityForge.Loot
 
         private InfinityForge.Maps.MapMarker mapMarker;
 
+        public WeaponInstance Weapon { get { return weapon; } }
+        private void OnEnable() { LootRegistry.Add(this); }
+        private void OnDisable() { LootRegistry.Remove(this); }
+
         /// <summary>Remembers the minimap marker so it is removed together with this pickup (display only).</summary>
         public void SetMapMarker(InfinityForge.Maps.MapMarker marker) { mapMarker = marker; }
 
@@ -59,6 +63,19 @@ namespace InfinityForge.Loot
             offset.y = 0f;
             if (offset.sqrMagnitude > radius * radius) return;
 
+            TryPickup();
+        }
+
+        /// <summary>Phase 9 (automatic collection): picks this item up now if the inventory has room. Same path as walking over it.</summary>
+        public bool ForceCollect()
+        {
+            if (weapon == null) return false;
+            if (playerInventory == null) { playerInventory = FindAnyObjectByType<PlayerInventory>(); if (playerInventory == null) return false; }
+            return TryPickup();
+        }
+
+        private bool TryPickup()
+        {
             if (playerInventory.Inventory.TryAdd(weapon))
             {
                 Debug.Log($"Picked up {label}");
@@ -67,6 +84,7 @@ namespace InfinityForge.Loot
                     PresentationEvents.RaiseLootCollected(new LootEvent { position = transform.position, rarity = visual.Rarity, color = visual.Color, label = label });
                 weapon = null;
                 Destroy(gameObject);
+                return true;
             }
             else if (Time.time >= nextFullNotice)
             {
@@ -75,6 +93,7 @@ namespace InfinityForge.Loot
                 LootVisual full = GetComponent<LootVisual>();
                 PresentationEvents.RaiseInventoryFull(new LootEvent { position = transform.position, rarity = full != null ? full.Rarity : default, color = full != null ? full.Color : Color.white, label = label });
             }
+            return false;
         }
     }
 }

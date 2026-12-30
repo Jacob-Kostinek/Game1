@@ -34,6 +34,11 @@ namespace InfinityForge.UI
                 case "shooting_range": case "range": return "c 12,12,9; ac 12,12,4; l 12,1 12,5; l 12,19 12,23; l 1,12 5,12; l 19,12 23,12";
                 case "mining": return "l 4,20 14,10; ap 9,5 17,4 20,9 16,9 12,7";
                 case "manufacturing": return "p 3,20 3,10 8,13 8,10 13,13 13,6 17,6 17,13 21,13 21,20; ac 17,17,1.5";
+                case "materials": return "p 4,8 12,4 20,8 20,16 12,20 4,16; ap 4,8 12,12 20,8; l 12,12 12,20";
+                case "magnet": return "p 5,4 9,4 9,12 15,12 15,4 19,4 19,14 12,21 5,14; ap 5,4 9,4 9,7 5,7; ap 15,4 19,4 19,7 15,7";
+                case "footsteps": return "ac 8,8,3; ac 16,15,3; l 8,12 8,19; l 16,3 16,10";
+                case "collect": return "p 4,11 20,11 18,21 6,21; l 12,2 12,9; ap 8,6 12,10 16,6";
+                case "automation": return "c 12,12,3; ac 12,12,8; l 12,1 12,4; l 12,20 12,23; l 1,12 4,12; l 20,12 23,12";
                 case "research": return "p 9,3 15,3 15,9 20,19 20,21 4,21 4,19 9,9; ap 8,15 16,15 18.5,19 5.5,19";
                 case "statistics": return "p 4,20 4,13 8,13 8,20; ap 10,20 10,6 14,6 14,20; p 16,20 16,10 20,10 20,20";
                 case "bestiary": return "p 2,12 7,7 17,7 22,12 17,17 7,17; ac 12,12,3";

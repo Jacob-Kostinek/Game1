@@ -11,6 +11,7 @@ namespace InfinityForge.UI
         public static void ApplyTheme(VisualElement documentRoot, StyleSheet theme)
         {
             documentRoot.AddToClassList(ThemeClass);
+            UiLayout.Register(documentRoot);
             if (theme != null && !documentRoot.styleSheets.Contains(theme)) documentRoot.styleSheets.Add(theme);
         }
 

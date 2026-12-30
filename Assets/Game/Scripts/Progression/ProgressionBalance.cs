@@ -89,6 +89,10 @@ namespace InfinityForge.Progression
         public double agilityXpPerMetre = 0.2d;
         public double recoveryXpPerMaxHealth = 100d;
         public double tradingXpPerSale = 10d;
+        [Tooltip("Phase 8: Arena Mastery skill XP per point of arena mastery XP earned.")]
+        public double arenaMasterySkillXpPerMasteryXp = 1d;
+        [Tooltip("Phase 8: Boss Hunting skill XP for a defeated miniboss (completed boss encounters grant their own amounts).")]
+        public double bossHuntingMinibossXp = 20d;
         [Tooltip("Extra Trading XP multiplier per rarity step of the sold item (1 + factor x rarity index).")]
         public double tradingRarityFactor = 0.5d;
         public double engineeringXpPerProductiveSecond = 0.2d;

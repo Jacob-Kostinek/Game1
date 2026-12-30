@@ -129,6 +129,8 @@ namespace InfinityForge.Progression
                 case StatId.RobotFireRate:
                 case StatId.TargetRewards:
                 case StatId.TrainingDiscount:
+                case StatId.CraftingEfficiency:
+                case StatId.EnhancementEfficiency:
                     return 0d;
                 default: return 1d;
             }

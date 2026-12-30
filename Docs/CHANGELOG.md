@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-29 - Phase 8 and UI refinements approved (qualitative); Phase 9 started
+- Director approval recorded. Tests, migration tests and benchmarks stay UNVERIFIED. Phase 9 entries follow once implemented.
+
+## 2026-12-29 - Adaptive layout pass (NOT compiled, run or looked at)
+- Character Attributes / Detailed Statistics, inventory weapon details and robot details now spread into spare height (capped); Attributes point summary reworked; robot production tiles added; large weapon preview 800 x 450 with sphere-based auto framing.
+- Talent tree rewritten for layout: contained node text, rank segments, MAJOR tag and cost line, computed node size and centred tree, boundary-anchored connectors, scroll fallback. No gameplay values changed. See Docs/UI_DENSITY.md sections 8 and 9.
+
+## 2026-12-29 - Global UI density and layout refinement (NOT compiled, run or looked at)
+- New interface preferences (scale 75-150 %, density Compact/Standard/Comfortable; defaults 100 % and Compact) in `ui_preferences.json`, applied live through `UiLayout`; Settings > Interface tab with reset.
+- Reusable compact upgrade row (`UiUpgradeRow`); Arenas page rebuilt as a split panel with summary tiles and all seven upgrades as compact rows; Dimensions and Bosses in two columns; duplicate capacity upgrade removed from the Population tab.
+- Slim dark scrollbars everywhere; density-driven compaction of buttons, tabs, cards, rows, bars, sidebar, settings and dialogs. No gameplay values changed. See Docs/UI_DENSITY.md, UI_DENSITY_TESTS.md.
+- Also this session: fixes to the Phase 8 enemy spawn flood (static initializer in a MonoBehaviour), arena list clipping, popup layout, "Open arenas" button, enemy health bar colour.
+
+## 2026-12-29 - Phase 8: dimensions, arenas, enemies, bosses, arena progression (NOT compiled, run or measured)
+- New `Scripts/World`: data-driven dimensions/arenas/bosses, `ArenaDirector`, species and classifications, special spawns, population and 7 upgrades, mastery, statistics, runtime themed environments, flow-field navigation, pooled projectiles/telegraphs, boss state machine, Ctrl+F4 dev panel, self-test, balancing simulator (`WorldSimulator`).
+- New pages: Dimensions, Arenas, Bosses. Skills Boss Hunting and Arena Mastery activated (14 active). Save version 5 with v4 migration. Five procedural sounds. Editor menu "Phase 8 > Create or Update World Registry".
+- Phase 7 approved qualitatively; tests/migration/performance remain unverified.
+
 ## 2026-12-29 - Visual Development Milestone closed (qualitative approval); Phase 7 started
 - V6-V8 revision approved by the director ("looks good"); roadmap, current task and decisions updated. Tests and performance numbers remain unverified. Phase 7 entry follows below once implemented.
 
@@ -419,4 +437,9 @@ Not in this task: advanced inventory filtering, bulk actions, weapon upgrades, n
 
 ---
 ## Phase 7 - Character progression and RPG systems (IMPLEMENTED, NOT compiled or run)
-See `PHASE7_PROGRESSION.md`. Added: stat engine, 12 attributes, level cap 120 with new XP curve, crits, defense, regeneration, rarity weighting, 12 active + 18 locked skills, 50 talents, respecs, Character tabs, Skills and Talents pages, point badges, unified weapon comparison, save v4 with backup and migration, automation integration, dev panel (Ctrl+F3), balancing report and arena simulator, regression test "Progression (Phase 7)". Unverified: everything runtime (see `PHASE7_TESTS.md`).
+See `PHASE7_PROGRESSION.md`. Added: stat engine, 12 attributes, level cap 120 with new XP curve, crits, defense, regeneration, rarity weighting, 12 active + 18 locked skills, 51 talents, respecs, Character tabs, Skills and Talents pages, point badges, unified weapon comparison, save v4 with backup and migration, automation integration, dev panel (Ctrl+F3), balancing report and arena simulator, regression test "Progression (Phase 7)". Unverified: everything runtime (see `PHASE7_TESTS.md`).
+
+- Phase 9 (uncompiled): industry pages (Materials, Salvaging, Crafting, Mining, Manufacturing, Research, Automation), offline Industry summary, Ctrl+F9 dev tools, IndustrySelfTest, balancing report, navigation entries.
+
+## Phase 9.1 - Industrial UI and Usability Refinement (IMPLEMENTED, NOT compiled or run)
+See `PHASE9_1_UI.md`. Build-once pages with live bindings (fixes the Materials scroll lag/jump), procedural material icon catalog, rewritten Materials/Crafting/Salvaging/Mining/Manufacturing/Research/Automation pages, locked-facility screens with procedural previews, production chain view, auto-collect wording fix, default bulk salvage rarity Common, Automatic Reload hidden, dev presets and two new self-tests.

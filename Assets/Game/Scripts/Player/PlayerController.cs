@@ -87,12 +87,14 @@ namespace InfinityForge.Player
 #if UNITY_EDITOR || DEBUG
             if (devAimOverride) { ApplyAim(devAimPoint); return; }
 #endif
+            if (InfinityForge.Industry.AutomationAim.TryGetAim(out Vector3 automaticAim)) { ApplyAim(automaticAim); return; }     // Phase 9: automatic targeting (manual mouse movement takes over)
             Aim();
         }
 
         private void Move()
         {
             Vector2 input = moveAction.ReadValue<Vector2>();
+            if (input.sqrMagnitude < 0.0001f && InfinityForge.Industry.AutomationAim.TryGetMove(out Vector2 automatic)) input = automatic;   // Phase 9: automatic movement only fills in when no manual input is held
             Vector3 velocity = MovementMath.HorizontalVelocity(input, config.moveSpeed * (float)InfinityForge.Progression.ProgressionRuntime.Stats.Get(InfinityForge.Progression.StatId.MoveSpeed));
 
             if (controller.isGrounded && verticalVelocity < 0f)

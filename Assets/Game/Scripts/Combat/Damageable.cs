@@ -22,6 +22,9 @@ namespace InfinityForge.Combat
         /// <summary>Optional incoming-damage rule (the player's damage reduction). Returns the damage that really counts. Null = none.</summary>
         public System.Func<double, double> IncomingFilter { get; set; }
 
+        /// <summary>Phase 8: multiplier on damage taken (boss vulnerability windows, shields, Boss Hunting). 1 = normal.</summary>
+        public double DamageTakenScale { get; set; } = 1d;
+
         /// <summary>Changes the maximum health without healing (character bonuses).</summary>
         public void SetMaxHealth(double newMax) { Health.SetMax(newMax); }
 
@@ -56,6 +59,7 @@ namespace InfinityForge.Combat
         {
             if (Health.IsDead) return 0d;
             if (IncomingFilter != null) amount = IncomingFilter(amount);
+            if (DamageTakenScale != 1d) amount *= DamageTakenScale;
             if (!(amount > 0d)) return 0d;
 
             double before = Health.Current;

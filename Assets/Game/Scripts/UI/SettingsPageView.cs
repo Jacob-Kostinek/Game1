@@ -80,6 +80,7 @@ namespace InfinityForge.UI
             list.Add(tabs);
             tabs.Changed += id => { foreach (var entry in bodies) entry.Value.style.display = entry.Key == id ? DisplayStyle.Flex : DisplayStyle.None; };
 
+            AddTab("interface", "Interface");
             AddTab("graphics", "Graphics");
             AddTab("effects", "Visual Effects");
             AddTab("combat", "Combat Presentation");
@@ -90,6 +91,7 @@ namespace InfinityForge.UI
             VisualElement controlsTab = AddTab("controls", "Controls");
             VisualElement saveTab = AddTab("save", "Save Management");
 
+            BuildInterfaceSection();
             BuildVisualSections();
             BuildAudioSection();
             BuildMapSection();
@@ -108,6 +110,30 @@ namespace InfinityForge.UI
             saveBody.Add(openSave);
         }
 
+        // ------------------------------------------------------------------ interface scale and density (UI density phase)
+
+        private void BuildInterfaceSection()
+        {
+            bodies["interface"].Clear();
+            bodies["interface"].Add(SettingsSection.Create("Interface", out VisualElement ui));
+            UiPreferences p = UiPreferencesStore.Current;
+
+            var scaleNames = new List<string>();
+            foreach (int option in UiPreferences.ScaleOptions) scaleNames.Add(option + "%");
+            var scale = new DropdownField(scaleNames, Mathf.Max(0, Array.IndexOf(UiPreferences.ScaleOptions, p.scalePercent)));
+            scale.RegisterValueChangedCallback(_ => UiPreferencesStore.Set(UiPreferences.ScaleOptions[Mathf.Clamp(scale.index, 0, UiPreferences.ScaleOptions.Length - 1)], UiPreferencesStore.Current.Density));
+            ui.Add(SettingsRow.Create("Interface scale", "The size of everything in the interface (menus, HUD and tooltips). 100% is the standard size. The change applies immediately.", scale));
+
+            var density = new DropdownField(new List<string> { "Compact", "Standard", "Comfortable" }, (int)p.Density);
+            density.RegisterValueChangedCallback(_ => UiPreferencesStore.Set(UiPreferencesStore.Current.scalePercent, (UiDensity)Mathf.Clamp(density.index, 0, 2)));
+            ui.Add(SettingsRow.Create("Interface density", "How much space pages use: Compact fits the most information, Comfortable has the most room. Density changes spacing and row heights, not only text size. The change applies immediately.", density));
+
+            var reset = new Button(() => { UiPreferencesStore.ResetToDefaults(); BuildInterfaceSection(); }) { text = "Reset interface settings to defaults (100%, Compact)" };
+            reset.AddToClassList("settings-reset");
+            ui.Add(reset);
+            ui.Add(SettingsRow.CreateNote("Interface settings are stored in their own file and never touch your character save."));
+        }
+
         // ------------------------------------------------------------------ visual and accessibility settings (V2.6)
 
         private static VisualPreferences Prefs { get { return VisualPreferencesStore.Current; } }
@@ -118,7 +144,7 @@ namespace InfinityForge.UI
 
             bodies["graphics"].Add(SettingsSection.Create("Graphics", out VisualElement graphics));
             AddPercent(graphics, "Particle density", "How many particles effects use. Lower this if the game runs slowly in big fights.", () => Prefs.particleDensity, v => Prefs.particleDensity = v);
-            graphics.Add(SettingsRow.CreateNote("Resolution, window mode and interface scale will appear here later."));
+            graphics.Add(SettingsRow.CreateNote("Interface scale and density are in the Interface tab. Resolution and window mode will appear here later."));
 
             bodies["effects"].Add(SettingsSection.Create("Visual Effects", out VisualElement fx));
             AddPercent(fx, "Muzzle flash intensity", "Brightness and size of the flash at the gun.", () => Prefs.muzzleFlashIntensity, v => Prefs.muzzleFlashIntensity = v);

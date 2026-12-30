@@ -40,6 +40,18 @@ namespace InfinityForge.Enemies
         /// <summary>Holds the enemy still for this many seconds (the spawn animation). Called by the spawner right after creating it.</summary>
         public void BeginSpawnDelay(float seconds) { activeAt = seconds > 0f ? Time.time + seconds : 0f; }
 
+        /// <summary>Phase 8: when true an ArenaEnemy component runs this enemy's movement, attacks and rewards; this class then only provides the body, health and marker.</summary>
+        public bool ExternalControl { get; set; }
+        public Damageable Damage { get { return selfHealth; } }
+        public void RaiseAttacked() { Attacked?.Invoke(); }
+
+        /// <summary>Phase 8: re-registers the minimap marker with another kind (elite, rare, boss ...). Display only.</summary>
+        public void ReplaceMarker(InfinityForge.Maps.MapMarkerKind kind, Color32 color)
+        {
+            InfinityForge.Maps.MapMarkerRegistry.Unregister(mapMarker);
+            mapMarker = InfinityForge.Maps.MapMarkerRegistry.Register(transform, kind, color, 0, GetComponent<Damageable>());
+        }
+
         /// <summary>Raised each time this enemy lands an attack (presentation hook, e.g. the Swarmer's lunge animation). No gameplay effect.</summary>
         public event System.Action Attacked;
 
@@ -98,6 +110,7 @@ namespace InfinityForge.Enemies
 
         private void OnDied()
         {
+            if (ExternalControl) return;   // Phase 8: ArenaEnemy pays the rewards
             // Phase 7: Fortune/talents scale combat money only, Intelligence/talents scale character XP only (never skill XP), Luck/talents act in the loot spawner.
             if (wallet != null) wallet.Wallet.Add(InfinityForge.Progression.ProgressionRuntime.CombatMoney(config.moneyReward));
             if (playerLevel != null && playerLevel.Level != null)
@@ -110,7 +123,7 @@ namespace InfinityForge.Enemies
 
         private void FixedUpdate()
         {
-            if (config == null || target == null || CombatPause.IsPaused) return;
+            if (ExternalControl || config == null || target == null || CombatPause.IsPaused) return;
             if (Time.time < activeAt) return;   // spawn animation still running: no movement, no attack
 
             float dt = Time.fixedDeltaTime;

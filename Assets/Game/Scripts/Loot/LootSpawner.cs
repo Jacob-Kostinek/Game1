@@ -66,6 +66,33 @@ namespace InfinityForge.Loot
             return weapon;
         }
 
+        /// <summary>
+        /// Phase 8 arena drop: the table decides WHICH weapon types, the arena decides the chance, the item-level range and an extra rarity bonus (bosses).
+        /// <paramref name="chanceMultiplier"/> multiplies the table's drop chance (class, arena upgrade, mastery); Phase 7 drop-chance bonuses still apply on top.
+        /// </summary>
+        public WeaponInstance TryDropArena(LootTableConfig table, Vector3 position, double chanceMultiplier, int itemLevelMin, int itemLevelMax, double extraRarityBonus, bool guaranteed)
+        {
+            if (generator == null || table == null) return null;
+            double chance = System.Math.Min(1d, table.equipmentDropChance * System.Math.Max(0d, chanceMultiplier));
+            if (!guaranteed && random.NextDouble() >= InfinityForge.Progression.ProgressionRuntime.DropChance(chance)) return null;
+            WeaponDefinition definition = table.PickDefinition(random);
+            if (definition == null) return null;
+            int lo = System.Math.Max(1, itemLevelMin), hi = System.Math.Max(lo, itemLevelMax);
+            int level = lo + (int)(random.NextDouble() * (hi - lo + 1));
+            if (level > hi) level = hi;
+            WeaponInstance weapon = generator.GenerateRandom(definition, level, InfinityForge.Progression.ProgressionRuntime.RarityBonus + System.Math.Max(0d, extraRarityBonus));
+            CreatePickup(weapon, definition, position);
+            return weapon;
+        }
+
+        /// <summary>Phase 8: puts a previously stashed item back on the ground (returning to an arena). The weapon object is the same one, so nothing is duplicated.</summary>
+        public bool RestorePickup(WeaponInstance weapon, Vector3 position)
+        {
+            if (weapon == null || catalog == null || !catalog.TryGetDefinition(weapon.DefinitionId, out WeaponDefinition definition)) return false;
+            CreatePickup(weapon, definition, position);
+            return true;
+        }
+
         // Sets the color per pickup without creating a new material for each one.
         private void ApplyColor(Renderer target, Color color)
         {

@@ -28,6 +28,15 @@ namespace InfinityForge.Enemies
         public int SpawnedInView { get; private set; }
         public int RelaxedSpawns { get; private set; }
 
+        /// <summary>Phase 8: when true the ArenaDirector owns population and respawns; this component then only provides placement (<see cref="TryPickSpawnPosition"/>).</summary>
+        public bool ManagedByDirector { get; set; }
+
+        public bool TryPickSpawnPosition(bool relaxed, out Vector3 position, out bool visible)
+        {
+            if (player == null) { PlayerController found = FindAnyObjectByType<PlayerController>(); if (found != null) player = found.transform; }
+            return TryPickPosition(relaxed, out position, out visible);
+        }
+
         private readonly List<float> pendingSpawnTimes = new List<float>();
         private Transform player;
         private Camera gameplayCamera;
@@ -52,6 +61,7 @@ namespace InfinityForge.Enemies
 
         private void Update()
         {
+            if (ManagedByDirector) return;
             // While arena combat is paused nothing spawns. Waiting spawns are pushed back by the paused time.
             if (CombatPause.IsPaused)
             {

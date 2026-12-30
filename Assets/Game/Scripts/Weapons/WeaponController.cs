@@ -77,7 +77,7 @@ namespace InfinityForge.Weapons
             }
 
             Mouse mouse = Mouse.current;
-            bool triggerHeld = player.InputEnabled && !UiPointer.IsOverUi && mouse != null && mouse.leftButton.isPressed;
+            bool triggerHeld = player.InputEnabled && ((!UiPointer.IsOverUi && mouse != null && mouse.leftButton.isPressed) || InfinityForge.Industry.AutomationAim.WantsFire);   // Phase 9: automatic firing is the same trigger
 #if UNITY_EDITOR || DEBUG
             if (devForceTrigger) triggerHeld = true;   // benchmark tool (V2.7): hold the trigger without the mouse; the normal fire-rate limiter still applies
 #endif

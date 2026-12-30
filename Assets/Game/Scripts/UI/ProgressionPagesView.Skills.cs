@@ -141,7 +141,7 @@ namespace InfinityForge.UI
             bar.Add(fill);
             bar.Add(UiKit.MakeLabel("", "bar__text"));
             main.Add(bar);
-            v.bar = new StatBarView(bar);
+            v.bar = new StatBarView(bar, top, 1);   // the XP text sits in the name / level row, right-aligned, instead of inside the bar
 
             v.bonus = UiKit.MakeLabel("", "skill-row__bonus");
             main.Add(v.bonus);
@@ -179,6 +179,7 @@ namespace InfinityForge.UI
 
         private static string CurrentBonusText(SkillDefinition d, int level)
         {
+            if (d.ContextBonusText != null) return "+" + (InfinityForge.World.ArenaRules.BossHuntingDamageBonus(level) * 100d).ToString("0.#") + "% damage against bosses and minibosses (never against normal enemies).";
             if (level <= 1 && SkillCatalog.MilestoneWeightAt(level) <= 0d) return "No bonus yet. " + NextLevelText(d, level);
             var parts = new List<string>();
             if (d.HasLevelBonus && level > 1) parts.Add(TalentCatalog.DescribeBonus(new BonusSpec(d.LevelBonus.stat, d.LevelBonus.kind, d.LevelBonus.value * (level - 1), d.LevelBonus.category)));
@@ -187,8 +188,15 @@ namespace InfinityForge.UI
             return string.Join("; ", parts);
         }
 
+        private static string MilestoneText(SkillDefinition d, double add)
+        {
+            if (d.ContextBonusText != null) return "+" + (add * 100d).ToString("0.#") + "% damage against bosses and minibosses";
+            return TalentCatalog.DescribeBonus(new BonusSpec(d.MilestoneBonus.stat, d.MilestoneBonus.kind, add, d.MilestoneBonus.category));
+        }
+
         private static string NextLevelText(SkillDefinition d, int level)
         {
+            if (d.ContextBonusText != null) return d.ContextBonusText;
             if (!d.HasLevelBonus) return "";
             return "Each level: " + TalentCatalog.DescribeBonus(d.LevelBonus) + ".";
         }
@@ -218,13 +226,13 @@ namespace InfinityForge.UI
             SkillState.Progress p = skills.Get(d.Id);
             if (p.lifetimeUnits > 0d) card.Add(UiKit.MakeLabel("Lifetime activity: " + N(p.lifetimeUnits), "text", "text--small"));
             card.Add(UiKit.MakeLabel("Current: " + CurrentBonusText(d, level), "text", "text--small"));
-            if (level < skills.Cap) card.Add(UiKit.MakeLabel("Next level: " + TalentCatalog.DescribeBonus(d.LevelBonus), "text", "text--small"));
+            if (level < skills.Cap && d.HasLevelBonus) card.Add(UiKit.MakeLabel("Next level: " + TalentCatalog.DescribeBonus(d.LevelBonus), "text", "text--small"));
             int next = SkillCatalog.NextMilestone(level);
             if (next > 0)
             {
                 int idx = Array.IndexOf(SkillCatalog.MilestoneLevels, next);
-                double add = d.MilestoneBonus.value * SkillCatalog.MilestoneWeights[idx];
-                card.Add(UiKit.MakeLabel("Next milestone (level " + next + "): " + TalentCatalog.DescribeBonus(new BonusSpec(d.MilestoneBonus.stat, d.MilestoneBonus.kind, add, d.MilestoneBonus.category)), "text", "text--small"));
+                double add = (d.HasMilestoneBonus ? d.MilestoneBonus.value : InfinityForge.World.WorldTuning.BossHuntingMilestoneUnit) * SkillCatalog.MilestoneWeights[idx];
+                card.Add(UiKit.MakeLabel("Next milestone (level " + next + "): " + MilestoneText(d, add), "text", "text--small"));
             }
             skillDetailHost.Add(card);
 
@@ -232,8 +240,8 @@ namespace InfinityForge.UI
             for (int i = 0; i < SkillCatalog.MilestoneLevels.Length; i++)
             {
                 int ml = SkillCatalog.MilestoneLevels[i];
-                double add = d.MilestoneBonus.value * SkillCatalog.MilestoneWeights[i];
-                string text = (level >= ml ? "\u2713 " : "   ") + "Level " + ml + ": " + TalentCatalog.DescribeBonus(new BonusSpec(d.MilestoneBonus.stat, d.MilestoneBonus.kind, add, d.MilestoneBonus.category));
+                double add = (d.HasMilestoneBonus ? d.MilestoneBonus.value : InfinityForge.World.WorldTuning.BossHuntingMilestoneUnit) * SkillCatalog.MilestoneWeights[i];
+                string text = (level >= ml ? "\u2713 " : "   ") + "Level " + ml + ": " + MilestoneText(d, add);
                 Label l = UiKit.MakeLabel(text, "milestone");
                 if (level >= ml) l.AddToClassList("milestone--done");
                 ms.Add(l);

@@ -1,4 +1,16 @@
-# UPDATE - Phase 7 implemented, awaiting your compile and review
+## Phase 9 status update
+Backend, UI pages, dev tools (Ctrl+F9), self-test and docs are WRITTEN. Not compiled, not run, not measured. Next: compile in Unity and paste the Console; see Docs/PHASE9_INDUSTRY.md and PHASE9_TESTS.md. Facility 3D visuals are not done.
+
+# UPDATE - Phase 9 in progress
+The director approved Phase 8 and the global UI refinements qualitatively (2026-12-29). Itemised regression tests, save-migration tests and performance benchmarks were not reported and remain UNVERIFIED; PERFORMANCE_BASELINE.md stays NOT MEASURED. Phase 9 (Crafting, Salvaging, Research and Industrial Automation) is being implemented in one pass: nothing is compiled, run or measured. See Docs/PHASE9_INDUSTRY.md.
+
+# UPDATE - Global UI density refinement implemented, awaiting compile and review
+Scale/density settings, compact upgrade rows, split-panel Arenas, slim scrollbars and global compaction are written but NOT compiled or looked at. Next: compile, set up nothing (no manual Unity setup), run `UI_DENSITY_TESTS.md`. Phase 8 review is still open; Phase 9 has not started.
+
+# UPDATE - Phase 8 implemented, awaiting your compile and review
+Phase 7 was approved qualitatively by the director (itemised tests, save migration tests and performance stay UNVERIFIED). Phase 8 (dimensions, arenas, enemies, bosses, arena progression) is fully written but NOT compiled, run or measured. Next: compile, run the menu Infinity Forge > Phase 8 > Create or Update World Registry, run `PHASE8_TESTS.md`, paste Console errors. Phase 9 does not start until Phase 8 is reviewed.
+
+# (superseded) Phase 7 implemented
 Phase 7 (character progression) is fully written but NOT compiled or run. Next: compile, fix errors, run `PHASE7_TESTS.md`, review balance. Phase 8 does not start until you approve Phase 7.
 
 # Current Task
@@ -49,3 +61,6 @@ Nothing in V2.3 has been compiled in Unity or run in Blender. Python tests (fake
 
 ## Unchanged
 Gameplay, economy, progression, saves, camera, weapons, enemy navigation (still straight-line, deferred).
+
+# UPDATE - Phase 9.1 implemented, awaiting your compile and review
+All of Phase 9.1 is WRITTEN but NOT compiled, run or measured. Next: compile, paste Console errors, run Ctrl+F8 and the 9.1 checklist in `PHASE9_TESTS.md`. Phase 10 has not started.

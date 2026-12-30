@@ -60,3 +60,12 @@ In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, 
 - Reports are written to `Application.persistentDataPath/ProgressionReports/` (outside Git).
 - F3 (plain) still adds XP; Ctrl+F3 no longer does.
 - Not implemented as separate buttons: loading prepared early/mid/late builds (use Grant level buttons plus the simulator's build list) and a save-migration file loader (use a copied v3 save and the `.premigration-v3` backup; see PHASE7_TESTS section G).
+
+---
+## Phase 8 dev tools (UNITY_EDITOR || DEBUG only)
+- **Ctrl+F4** opens the world panel (`World/Dev/WorldDevTools.cs`): Arenas (unlock/travel), Spawn (specials, minibosses, population override for benchmarks), Progress (mastery, boss defeats), Inspect, Reports (self-test, balancing report via `WorldSimulator`). Any change blocks saving for the session. F4 alone still gives a weapon (ignored when Ctrl is held).
+- Reports go to `persistentDataPath/ProgressionReports/` (outside Git). Calculated from assumptions, not measured.
+
+---
+## UI density self-test
+Ctrl+F8 (regression suite) now includes "UI layout (density)": preference clamping, scale maths, parsing and defaults (`UiLayoutSelfTest`). Written, not yet run.

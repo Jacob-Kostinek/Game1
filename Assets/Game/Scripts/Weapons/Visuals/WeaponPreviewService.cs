@@ -12,7 +12,7 @@ namespace InfinityForge.Weapons
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class WeaponPreviewService : MonoBehaviour
     {
-        public const int ThumbWidth = 192, ThumbHeight = 120, LargeWidth = 640, LargeHeight = 360;
+        public const int ThumbWidth = 192, ThumbHeight = 120, LargeWidth = 800, LargeHeight = 450;
         private const float StageHeight = 4000f;
 
         private static WeaponPreviewService instance;
@@ -152,11 +152,20 @@ namespace InfinityForge.Weapons
             t.position += stage.position - b.center;       // centre the model on the stage origin
             b.center = stage.position;
             // Frame by a shared minimum size so a pistol looks smaller than a rifle (each weapon is NOT stretched to fill the picture).
-            float radius = Mathf.Max(MinFrameRadius, b.extents.magnitude);
+            bool large = target == largeTarget;
+            float radius = Mathf.Max(large ? LargeMinFrameRadius : MinFrameRadius, b.extents.magnitude);
             float aspect = (float)target.width / target.height;
             float fov = cam.fieldOfView * Mathf.Deg2Rad;
             float fitV = radius / Mathf.Tan(fov * 0.5f);
             float dist = fitV * 0.62f / Mathf.Max(0.2f, entry.previewZoom) + radius;
+            if (large)
+            {
+                // Large preview: frame by the bounding sphere against the HORIZONTAL field of view (weapons are long and thin), so the model
+                // is as big as it can be at every turntable angle without being cut off and without being stretched. The camera only moves closer.
+                float halfH = Mathf.Atan(Mathf.Tan(fov * 0.5f) * aspect);
+                float fitH = radius / Mathf.Sin(halfH) * 1.1f / Mathf.Max(0.2f, entry.previewZoom);
+                dist = Mathf.Min(dist, Mathf.Max(fitH, radius * 1.6f));
+            }
             Quaternion look = Quaternion.Euler(pitch, -90f, 0f);       // looks along -X from the +X side so the muzzle (+Z) points to the right
             cam.transform.position = stage.position - look * Vector3.forward * dist;
             cam.transform.rotation = look;
@@ -168,7 +177,7 @@ namespace InfinityForge.Weapons
             return true;
         }
 
-        private const float MinFrameRadius = 0.62f;
+        private const float MinFrameRadius = 0.62f, LargeMinFrameRadius = 0.5f;
 
         /// <summary>Removes the staged model NOW. Destroy() is deferred to the end of the frame, so the old model would still be drawn
         /// on top of the next one when several thumbnails are rendered in the same frame (overlapping weapons, wrong decoration).</summary>

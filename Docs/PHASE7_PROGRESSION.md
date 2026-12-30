@@ -1,6 +1,6 @@
 # Phase 7 - Character Progression and RPG Systems
 
-STATUS: IMPLEMENTED, NOT YET COMPILED OR RUN. Written without access to Unity, so the Unity Editor is the first compile. Nothing in this document is a measured result. Every number marked "calculated" comes from the formulas below, not from play. See `PHASE7_TESTS.md` for what still has to be verified.
+STATUS: APPROVED QUALITATIVELY by the director (2026-12-29, "Phase 7 looks good"); compiled and visually tested by the director. Itemised tests, save-migration tests and performance numbers were NOT individually reported and stay UNVERIFIED. (Originally: IMPLEMENTED, NOT YET COMPILED OR RUN.) Written without access to Unity, so the Unity Editor is the first compile. Nothing in this document is a measured result. Every number marked "calculated" comes from the formulas below, not from play. See `PHASE7_TESTS.md` for what still has to be verified.
 
 Philosophy (permanent): start weak, grind for meaningful upgrades, become extremely powerful, meet harder arenas, return to older arenas when needed, never reset or invalidate earned progression. The grind comes from earning power, not from making power meaningless. There is no prestige, ascension, rebirth or mandatory reset anywhere.
 
@@ -71,7 +71,7 @@ Active: Combat, Slayer, Pistol Mastery, SMG Mastery, Assault Rifle Mastery, Endu
 - Skill bonuses never boost skill XP; only talents (Dedication, Mentor, Scholar ...) do.
 
 ## 7. Talents
-5 branches (Combat, Survival, Economy, Automation, Discovery) x 10 nodes = 50 nodes. Minor nodes cost 1 point per rank. Major nodes (tier 3-4) cost 2 per rank and get their own multiplier layer. Prerequisites are in the same branch and an earlier tier; required character level rises with the tier. Total cost of all ranks exceeds the 119 points, so choices matter. No talent grants auto-fire, auto-loot or auto-target. Branch contents:
+5 branches (Combat, Survival, Economy, Automation, Discovery) x 10 nodes (Combat has 11) = 51 nodes. Minor nodes cost 1 point per rank. Major nodes (tier 3-4) cost 2 per rank and get their own multiplier layer. Prerequisites are in the same branch and an earlier tier; required character level rises with the tier. Total cost of all ranks exceeds the 119 points, so choices matter. No talent grants auto-fire, auto-loot or auto-target. Branch contents:
 - Combat: Sharpened Rounds, Trigger Discipline, Keen Eye, Brutal Impact, Rapid Cycling, Pistol/SMG/Rifle Focus, Focused Fire, Overwhelming Force (major), Perfect Execution (major).
 - Survival: Toughness, Hardened Skin, Swift Feet, Second Wind, Iron Will, Fleet Footed, Regeneration Mastery, Bulwark, Juggernaut (major), Unbreakable (major).
 - Economy: Bounty Hunter, Haggler, Frugal Training, Scavenger Pay, Merchant, Bulk Discount, Pay Dirt, Master Trader, Golden Touch (major), Tycoon (major).

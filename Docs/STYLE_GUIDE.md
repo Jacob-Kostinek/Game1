@@ -160,3 +160,7 @@ P2 palette, Barlow fonts, duotone icons and the management-interface patterns ab
 
 ## 22. Minimap and arena map (2026-12-29)
 P2 theme panels and Barlow type; the compact map sits under the currency panel (right 24 px, top 104 px). Colours: enemies red, loot by rarity tier colour, landmarks gold diamonds, respawn teal ring, player light arrow with aim line. Future marker kinds already have colours and shapes (elite, rare, miniboss, boss, objective, portal, resource, interactive). Spawn effect: ground emergence with earthy dust and grass blades; other dimensions use `SpawnStyle` data.
+
+---
+## Density (UI density phase)
+The theme, palette, fonts and icons are unchanged. Spacing is governed by the density class on the document root (`density--compact` default, `--standard`, `--comfortable`); new components use the `wp-*` and `upg-*` classes. Prefer the shared classes over per-page spacing. Scale is separate (Settings > Interface).

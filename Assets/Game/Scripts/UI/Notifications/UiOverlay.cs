@@ -140,6 +140,7 @@ namespace InfinityForge.UI
 
             VisualElement root = document.rootVisualElement;
             root.AddToClassList(UiToolkitSetup.ThemeClass);
+            UiLayout.Register(root);
             for (int i = 0; i < themed.rootVisualElement.styleSheets.count; i++) root.styleSheets.Add(themed.rootVisualElement.styleSheets[i]);
             root.pickingMode = PickingMode.Ignore;
             root.style.position = Position.Absolute;

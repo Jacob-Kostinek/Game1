@@ -97,6 +97,9 @@ namespace InfinityForge.Maps
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode) { Unbind(); }
 
+        /// <summary>Phase 8: after an arena change the map data is rebuilt from the new environment (the next update binds again).</summary>
+        public void Rebind() { Unbind(); }
+
         private void Unbind()
         {
             if (compact != null && compact.parent != null) compact.RemoveFromHierarchy();

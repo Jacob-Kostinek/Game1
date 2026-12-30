@@ -9,6 +9,10 @@ namespace InfinityForge.Audio
         EnemyCritical, EnemyDeath, PlayerDamage,
         LootPickup, LootRare, LevelUp, InventoryFull,
         UiClick, UiHover,
+        // Phase 8
+        EnemyShoot, EnemySlam, BossRoar, BossPhase, WorldUnlock,
+        // Phase 9
+        Craft, Enhance, ResearchDone, Salvage, FacilityUpgrade,
         Count
     }
 
@@ -37,6 +41,16 @@ namespace InfinityForge.Audio
                 case SoundId.InventoryFull: bus = AudioBus.Interface; volume = 0.5f; maxVoices = 1; minInterval = 0.8f; pitchJitter = 0f; break;
                 case SoundId.UiClick: bus = AudioBus.Interface; volume = 0.5f; maxVoices = 3; minInterval = 0.03f; pitchJitter = 0.02f; break;
                 case SoundId.UiHover: bus = AudioBus.Interface; volume = 0.22f; maxVoices = 2; minInterval = 0.06f; pitchJitter = 0.03f; break;
+                case SoundId.EnemyShoot: volume = 0.35f; maxVoices = 3; minInterval = 0.12f; pitchJitter = 0.1f; break;
+                case SoundId.EnemySlam: volume = 0.55f; maxVoices = 2; minInterval = 0.2f; pitchJitter = 0.08f; break;
+                case SoundId.BossRoar: volume = 0.7f; maxVoices = 1; minInterval = 2f; pitchJitter = 0f; break;
+                case SoundId.BossPhase: volume = 0.6f; maxVoices = 1; minInterval = 1.5f; pitchJitter = 0f; break;
+                case SoundId.Craft: bus = AudioBus.Interface; volume = 0.55f; maxVoices = 2; minInterval = 0.15f; pitchJitter = 0.03f; break;
+                case SoundId.Enhance: bus = AudioBus.Interface; volume = 0.6f; maxVoices = 2; minInterval = 0.15f; pitchJitter = 0.03f; break;
+                case SoundId.ResearchDone: bus = AudioBus.Interface; volume = 0.6f; maxVoices = 1; minInterval = 1f; pitchJitter = 0f; break;
+                case SoundId.Salvage: bus = AudioBus.Interface; volume = 0.5f; maxVoices = 2; minInterval = 0.2f; pitchJitter = 0.05f; break;
+                case SoundId.FacilityUpgrade: bus = AudioBus.Interface; volume = 0.55f; maxVoices = 1; minInterval = 0.4f; pitchJitter = 0.02f; break;
+                case SoundId.WorldUnlock: bus = AudioBus.Interface; volume = 0.6f; maxVoices = 1; minInterval = 1f; pitchJitter = 0f; break;
             }
         }
 

@@ -104,7 +104,7 @@ namespace InfinityForge.UI
                         if (fresh.id == "save") own.displayName = fresh.displayName;
                         if (fresh.id == "inventory" || fresh.id == "character") own.category = fresh.category;
                         // Phase 7: Skills and Talents are real pages now. An older asset may still mark them Coming Soon; the page code builds their content.
-                        if (fresh.id == "skills" || fresh.id == "talents") { own.comingSoon = false; own.startsLocked = false; own.category = fresh.category; }
+                        if (fresh.id == "skills" || fresh.id == "talents" || fresh.id == "dimensions" || fresh.id == "arenas" || fresh.id == "bosses" || fresh.id == "materials" || fresh.id == "crafting" || fresh.id == "salvaging" || fresh.id == "mining" || fresh.id == "manufacturing" || fresh.id == "research" || fresh.id == "automation") { own.comingSoon = false; own.startsLocked = false; own.category = fresh.category; }
                         if (own.shortcut == Key.None && own.alternateShortcut == Key.None) { own.shortcut = fresh.shortcut; own.alternateShortcut = fresh.alternateShortcut; }
                     }
                     result.Add(page);
@@ -127,9 +127,10 @@ namespace InfinityForge.UI
         {
             // Gameplay
             new PageDefinition { id = "combat", displayName = "Combat", category = NavigationCategory.Gameplay, iconText = "combat", showsArena = true },
-            Soon("dimensions", "Dimensions", NavigationCategory.Gameplay, "Travel to new dimensions with their own enemies and rewards."),
-            Soon("arenas", "Arenas", NavigationCategory.Gameplay, "Choose and challenge different arenas."),
-            Soon("bosses", "Bosses", NavigationCategory.Gameplay, "Fight powerful bosses for rare rewards."),
+            // Phase 8: real pages (built by WorldPagesView)
+            new PageDefinition { id = "dimensions", displayName = "Dimensions", category = NavigationCategory.Gameplay, iconText = "dimensions" },
+            new PageDefinition { id = "arenas", displayName = "Arenas", category = NavigationCategory.Gameplay, iconText = "arenas" },
+            new PageDefinition { id = "bosses", displayName = "Bosses", category = NavigationCategory.Gameplay, iconText = "bosses" },
             // Character
             new PageDefinition { id = "character", displayName = "Character", category = NavigationCategory.Character, iconText = "character", shortcut = Key.C, alternateShortcut = Key.B },
             new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "inventory", shortcut = Key.I },
@@ -138,13 +139,15 @@ namespace InfinityForge.UI
             Soon("pets", "Pets", NavigationCategory.Character, "Collect companions that help you in combat."),
             // Economy
             Soon("shop", "Shop", NavigationCategory.Economy, "Buy supplies and equipment."),
-            Soon("crafting", "Crafting", NavigationCategory.Economy, "Craft and improve gear from materials."),
-            Soon("salvaging", "Salvaging", NavigationCategory.Economy, "Break down unwanted gear into materials."),
+            new PageDefinition { id = "materials", displayName = "Materials", category = NavigationCategory.Economy, iconText = "inventory" },
+            new PageDefinition { id = "crafting", displayName = "Crafting", category = NavigationCategory.Economy, iconText = "crafting" },
+            new PageDefinition { id = "salvaging", displayName = "Salvaging", category = NavigationCategory.Economy, iconText = "salvaging" },
             // Automation
             new PageDefinition { id = "shooting_range", displayName = "Shooting Range", category = NavigationCategory.Automation, iconText = "shooting_range", shortcut = Key.G },
-            Soon("mining", "Mining", NavigationCategory.Automation, "Automated mining that produces resources over time."),
-            Soon("manufacturing", "Manufacturing", NavigationCategory.Automation, "Turn resources into goods on automated production lines."),
-            Soon("research", "Research", NavigationCategory.Automation, "Spend resources on long-term research that improves production and automation."),
+            new PageDefinition { id = "mining", displayName = "Mining", category = NavigationCategory.Automation, iconText = "mining" },
+            new PageDefinition { id = "manufacturing", displayName = "Manufacturing", category = NavigationCategory.Automation, iconText = "manufacturing" },
+            new PageDefinition { id = "research", displayName = "Research", category = NavigationCategory.Automation, iconText = "research" },
+            new PageDefinition { id = "automation", displayName = "Automation", category = NavigationCategory.Automation, iconText = "automation" },
             // Progress
             Soon("statistics", "Statistics", NavigationCategory.Progress, "Lifetime statistics and records."),
             Soon("bestiary", "Bestiary", NavigationCategory.Progress, "A record of every enemy you have defeated."),

@@ -48,8 +48,8 @@ namespace InfinityForge.UI
 
             // Move the existing blocks into tab bodies (their element references stay valid, so the existing page code keeps working).
             left.RemoveFromHierarchy(); right.RemoveFromHierarchy(); page.RemoveFromHierarchy();
-            left.style.width = StyleKeyword.Auto; left.style.flexGrow = 1f; left.style.marginRight = 0f;
-            right.style.width = StyleKeyword.Auto; right.style.flexGrow = 1f;
+            left.style.width = StyleKeyword.Auto; left.style.flexGrow = 0f; left.style.flexShrink = 0f; left.style.flexBasis = StyleKeyword.Auto; left.style.marginRight = 0f;
+            right.style.width = StyleKeyword.Auto; right.style.flexGrow = 0f; right.style.flexShrink = 0f; right.style.flexBasis = StyleKeyword.Auto; // the page was a ROW (basis 0 = width); inside a column basis 0 would mean zero HEIGHT
 
             var root = new VisualElement(); root.AddToClassList("pg-root");
             banner = new VisualElement(); banner.AddToClassList("pg-banner");
@@ -71,7 +71,7 @@ namespace InfinityForge.UI
             var overview = new VisualElement(); overview.Add(left); charBodies["overview"] = overview;
             var attributes = BuildAttributesTab(); charBodies["attributes"] = attributes;
             var training = new VisualElement(); training.Add(right); charBodies["training"] = training;
-            statsHost = new VisualElement(); charBodies["stats"] = statsHost;
+            statsHost = new VisualElement(); statsHost.AddToClassList("pg-fill"); charBodies["stats"] = statsHost;
             foreach (var kv in charBodies) { body.Add(kv.Value); kv.Value.style.display = DisplayStyle.None; }
             charBodies["overview"].style.display = DisplayStyle.Flex;
 
@@ -106,13 +106,15 @@ namespace InfinityForge.UI
         private VisualElement BuildAttributesTab()
         {
             var root = new VisualElement();
+            root.AddToClassList("pg-fill");
 
             var head = UiKit.MakeCard("Attribute points");
             attrSummary = RichLabel("", "text");
-            head.Add(attrSummary);
-            head.Add(UiKit.MakeLabel("Choose points, then confirm. Pending points do nothing until you confirm, and you can remove them for free. " +
-                                     "Respec returns every confirmed point for money.", "text", "text--small", "text--muted"));
-            var row = new VisualElement(); row.AddToClassList("button-row");
+            var headLine = new VisualElement(); headLine.AddToClassList("pg-headline");
+            headLine.Add(attrSummary);
+            attrSummary.AddToClassList("pg-headline__text");
+            UiKit.Tip(attrSummary, () => "Choose points, then confirm. Pending points do nothing until you confirm, and you can remove them for free. Respec returns every confirmed point for money.");
+            var row = new VisualElement(); row.AddToClassList("button-row"); row.AddToClassList("pg-headline__buttons");
             confirmButton = UiKit.MakeButton("Confirm", () => { int n = ProgressionRuntime.Attributes.ConfirmPending(); if (n > 0) UiOverlay.Notify("attr-confirm", "Attributes updated", n + " point" + (n == 1 ? "" : "s") + " spent.", NotificationKind.Good, NotificationPriority.Normal, "check"); }, ButtonKind.Primary);
             cancelButton = UiKit.MakeButton("Cancel", () => ProgressionRuntime.Attributes.CancelPending());
             respecButton = UiKit.MakeButton("Respec", () =>
@@ -125,7 +127,9 @@ namespace InfinityForge.UI
                 });
             }, ButtonKind.Danger);
             row.Add(confirmButton); row.Add(cancelButton); row.Add(respecButton);
-            head.Add(row);
+            headLine.Add(row);
+            head.Add(headLine);
+            head.AddToClassList("pg-headcard");
             root.Add(head);
 
             var cols = new VisualElement(); cols.AddToClassList("pg-cols");
@@ -146,7 +150,7 @@ namespace InfinityForge.UI
         private VisualElement BuildAttributeRow(AttributeId id)
         {
             int idx = (int)id;
-            var wrap = new VisualElement();
+            var wrap = new VisualElement(); wrap.AddToClassList("pg-attr");
             var row = new VisualElement(); row.AddToClassList("pg-row");
             row.Add(UiKit.MakeLabel(id.ToString(), "pg-row__name"));
             var desc = UiKit.MakeLabel(AttributeAllocation.Describe(id, Bal), "pg-row__desc");
@@ -236,9 +240,11 @@ namespace InfinityForge.UI
             attrs.CollectPending(pendingBonuses);
             bool hasPending = attrs.TotalPending > 0;
 
-            attrSummary.text = "Available: <b>" + attrs.Unspent + "</b>    Allocated: " + attrs.TotalAllocated + "    Earned in total: " + attrs.Earned +
-                               (hasPending ? "    <color=#4ADE80>Pending: " + attrs.TotalPending + "</color>" : "") +
-                               "    (" + Bal.attributePointsPerLevel + " per level, up to level " + Bal.levelCap + ")";
+            attrSummary.text = "<size=22><b>" + attrs.Unspent + "</b></size> <color=#9FB0C6>available</color>      " +
+                               "<b>" + attrs.TotalAllocated + "</b> <color=#9FB0C6>allocated</color>      " +
+                               "<b>" + attrs.Earned + "</b> <color=#9FB0C6>earned in total</color>" +
+                               (hasPending ? "      <color=#4ADE80><b>" + attrs.TotalPending + "</b> pending</color>" : "") +
+                               "      <color=#9FB0C6>(" + Bal.attributePointsPerLevel + " per level, up to level " + Bal.levelCap + ")</color>";
             confirmButton.SetEnabled(hasPending);
             cancelButton.SetEnabled(hasPending);
             double cost = ProgressionRuntime.AttributeRespecCost;

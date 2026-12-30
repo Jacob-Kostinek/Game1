@@ -23,6 +23,7 @@ namespace InfinityForge.Progression
         public double Growth = 1.075d;   // XP per level grows by this factor each level
         public BonusSpec LevelBonus;     // value = per level; stat/kind/category as in BonusSpec
         public BonusSpec MilestoneBonus; // value = the unit; the total for a milestone = unit x weight (see SkillCatalog.MilestoneWeights)
+        public string ContextBonusText;  // Phase 8: bonuses that are not engine stats (shown in the UI instead of the per-level line)
         public bool HasLevelBonus;
         public bool HasMilestoneBonus;
 
@@ -63,7 +64,8 @@ namespace InfinityForge.Progression
         }
     }
 
-    /// <summary>All 30 planned skills (12 active, 18 locked) plus the milestone schedule.</summary>
+    /// <summary>All 30 planned skills (21 active, 9 locked; Boss Hunting and Arena Mastery activated in Phase 8, seven gathering and crafting skills in Phase 9) plus the milestone schedule.</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class SkillCatalog
     {
         public static readonly int[] MilestoneLevels = { 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120 };
@@ -96,7 +98,7 @@ namespace InfinityForge.Progression
             list = new List<SkillDefinition>(32);
             byId = new Dictionary<string, SkillDefinition>(32);
 
-            // ---------------- ACTIVE (12) ----------------
+            // ---------------- ACTIVE (12 from Phase 7, +2 from Phase 8 below) ----------------
             Add(Active("combat", "Combat", "Hitting enemies makes every weapon hit harder.", "combat", SkillCategory.Combat,
                 "Damage dealt to enemies (share of enemy health removed, overkill ignored).", 120d, 1.075d,
                 new BonusSpec(StatId.WeaponDamage, BonusKind.Additive, 0.005d), new BonusSpec(StatId.WeaponDamage, BonusKind.Additive, 0.04d)));
@@ -134,23 +136,46 @@ namespace InfinityForge.Progression
                 "Robot-seconds of real production (online and offline).", 100d, 1.075d,
                 new BonusSpec(StatId.RobotFireRate, BonusKind.Additive, 0.004d), new BonusSpec(StatId.RobotAccuracy, BonusKind.Points, 0.004d)));
 
-            // ---------------- FUTURE (18) - locked, no XP until their systems exist ----------------
-            Future("boss_hunting", "Boss Hunting", SkillCategory.Combat, "Bosses arrive in Phase 8.");
+            // Phase 8: activated. Boss Hunting's bonus is a CONTEXT bonus (damage against bosses and minibosses only, applied by the boss encounter), not a global stat.
+            var bossHunting = Active("boss_hunting", "Boss Hunting", "Completing boss encounters makes you better at fighting bosses and minibosses.", "burst", SkillCategory.Combat,
+                "Completed boss encounters (more for the first clear) and defeated minibosses.", 100d, 1.075d,
+                new BonusSpec(StatId.WeaponDamage, BonusKind.Additive, 0d), new BonusSpec(StatId.WeaponDamage, BonusKind.Additive, 0d));
+            bossHunting.HasLevelBonus = false; bossHunting.HasMilestoneBonus = false;
+            bossHunting.ContextBonusText = "+0.4% damage against bosses and minibosses per level, plus milestone bonuses. Only applies against bosses and minibosses.";
+            Add(bossHunting);
+            Add(Active("salvaging", "Salvaging", "Salvaging equipment recovers more materials.", "gear", SkillCategory.Gathering,
+                "Equipment you really salvage (more for rarer items).", 100d, 1.075d,
+                new BonusSpec(StatId.SalvageYield, BonusKind.Additive, 0.005d), new BonusSpec(StatId.SalvageYield, BonusKind.Additive, 0.04d)));
+            Add(Active("scavenging", "Scavenging", "Picking up materials from fallen enemies yields more.", "target", SkillCategory.Gathering,
+                "Material units really picked up from combat drops.", 100d, 1.075d,
+                new BonusSpec(StatId.MaterialCollection, BonusKind.Additive, 0.004d), new BonusSpec(StatId.MaterialCollection, BonusKind.Additive, 0.03d)));
+            Add(Active("mining", "Mining", "Mining operations produce more.", "gear", SkillCategory.Gathering,
+                "Units really mined (online and from settled offline production).", 100d, 1.075d,
+                new BonusSpec(StatId.MiningProduction, BonusKind.Additive, 0.005d), new BonusSpec(StatId.MiningProduction, BonusKind.Additive, 0.04d)));
+            Add(Active("crafting", "Crafting", "Crafting costs fewer materials and money.", "gear", SkillCategory.Crafting,
+                "Items you really craft.", 100d, 1.075d,
+                new BonusSpec(StatId.CraftingEfficiency, BonusKind.Additive, 0.003d), new BonusSpec(StatId.CraftingEfficiency, BonusKind.Additive, 0.02d)));
+            Add(Active("smithing", "Smithing", "Enhancing equipment costs less.", "gear", SkillCategory.Crafting,
+                "Successful enhancement steps.", 100d, 1.075d,
+                new BonusSpec(StatId.EnhancementEfficiency, BonusKind.Additive, 0.003d), new BonusSpec(StatId.EnhancementEfficiency, BonusKind.Additive, 0.02d)));
+            Add(Active("manufacturing", "Manufacturing", "Machines work faster.", "gear", SkillCategory.Crafting,
+                "Completed machine cycles (online and settled offline).", 100d, 1.075d,
+                new BonusSpec(StatId.ManufacturingSpeed, BonusKind.Additive, 0.004d), new BonusSpec(StatId.ManufacturingSpeed, BonusKind.Additive, 0.03d)));
+            Add(Active("research", "Research", "Research completes faster.", "gear", SkillCategory.Crafting,
+                "Research time really spent on active research.", 100d, 1.075d,
+                new BonusSpec(StatId.ResearchSpeed, BonusKind.Additive, 0.004d), new BonusSpec(StatId.ResearchSpeed, BonusKind.Additive, 0.03d)));
+            Add(Active("arena_mastery", "Arena Mastery", "Every point of arena mastery you earn also trains this global skill.", "target", SkillCategory.Exploration,
+                "Arena mastery XP earned from kills, elites, rares, minibosses and bosses in any arena.", 100d, 1.075d,
+                new BonusSpec(StatId.CombatMoney, BonusKind.Additive, 0.002d), new BonusSpec(StatId.CombatMoney, BonusKind.Additive, 0.02d)));
+
+            // ---------------- FUTURE (16) - locked, no XP until their systems exist ----------------
             Future("shotgun_mastery", "Shotgun Mastery", SkillCategory.Weapons, "Needs shotgun weapons.");
             Future("sniper_mastery", "Sniper Mastery", SkillCategory.Weapons, "Needs sniper weapons.");
             Future("heavy_weapons_mastery", "Heavy Weapons Mastery", SkillCategory.Weapons, "Needs heavy weapons.");
             Future("energy_weapons_mastery", "Energy Weapons Mastery", SkillCategory.Weapons, "Needs energy weapons.");
-            Future("salvaging", "Salvaging", SkillCategory.Gathering, "Needs equipment salvaging (Phase 9).");
-            Future("scavenging", "Scavenging", SkillCategory.Gathering, "Needs materials (Phase 9).");
-            Future("mining", "Mining", SkillCategory.Gathering, "Needs mining (Phase 9).");
             Future("extraction", "Extraction", SkillCategory.Gathering, "Needs resource extraction (Phase 9).");
-            Future("crafting", "Crafting", SkillCategory.Crafting, "Needs crafting (Phase 9).");
-            Future("smithing", "Smithing", SkillCategory.Crafting, "Needs equipment upgrades (Phase 9).");
-            Future("manufacturing", "Manufacturing", SkillCategory.Crafting, "Needs manufacturing (Phase 9).");
-            Future("research", "Research", SkillCategory.Crafting, "Needs research (Phase 9).");
             Future("exploration", "Exploration", SkillCategory.Exploration, "Needs additional arenas (Phase 8).");
             Future("dimensional_mastery", "Dimensional Mastery", SkillCategory.Exploration, "Needs dimensions (Phase 8).");
-            Future("arena_mastery", "Arena Mastery", SkillCategory.Exploration, "Needs arena mastery (Phase 8).");
             Future("pet_training", "Pet Training", SkillCategory.Companions, "Needs pets (later phase).");
             Future("beast_mastery", "Beast Mastery", SkillCategory.Companions, "Needs pets (later phase).");
         }

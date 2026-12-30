@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using InfinityForge.World;
 
 namespace InfinityForge.Saving
 {
@@ -8,7 +9,7 @@ namespace InfinityForge.Saving
     /// </summary>
     public class SaveData
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 6;
 
         public int version = CurrentVersion;
 
@@ -49,6 +50,16 @@ namespace InfinityForge.Saving
 
         /// <summary>Attributes, skills, talents and migration info. Null in older saves (the migration creates it). Points and levels are DERIVED, not saved.</summary>
         public SavedProgression progression;
+
+        // --- Added in version 5 (Phase 8: dimensions, arenas, bosses) ---
+
+        /// <summary>Current arena, unlocked arenas, upgrade ranks, selected populations, mastery, statistics and boss progress. Null in older saves (the migration creates it).</summary>
+        public SavedWorld world;
+
+        // --- Added in version 6 (Phase 9: industry) ---
+
+        /// <summary>Materials (with fractional remainders and lifetime totals), blueprints, mining, manufacturing, research, automation, statistics and the production timestamp. Null in older saves.</summary>
+        public InfinityForge.Industry.SavedIndustry industry;
     }
 
     /// <summary>

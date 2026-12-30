@@ -23,12 +23,20 @@ namespace InfinityForge.Progression
         RobotAccuracy,          // percentage points added to robot hit chance (before the facility cap)
         RobotFireRate,          // additive bonus to robot fire rate (0.1 = +10%), joins the facility upgrade bonus
         TargetRewards,          // additive bonus to target rewards (0.1 = +10%), joins the facility upgrade bonus
-        TrainingDiscount        // fraction taken off permanent training costs (capped)
+        TrainingDiscount,       // fraction taken off permanent training costs (capped)
+        // Phase 9 (appended: existing numeric values never change)
+        SalvageYield,           // multiplier on salvage material yield
+        MaterialCollection,     // multiplier on material quantities picked up from combat drops
+        MiningProduction,       // multiplier on mining output
+        CraftingEfficiency,     // fraction taken off crafting costs (capped by IndustryConfig.MaxCraftDiscount)
+        EnhancementEfficiency,  // fraction taken off enhancement costs (capped by IndustryConfig.MaxEnhanceDiscount)
+        ManufacturingSpeed,     // multiplier on machine speed
+        ResearchSpeed           // multiplier on research speed
     }
 
     public static class StatInfo
     {
-        public const int Count = 19;
+        public const int Count = 26;
 
         public static string Name(StatId id)
         {
@@ -53,6 +61,13 @@ namespace InfinityForge.Progression
                 case StatId.RobotFireRate: return "Robot fire rate";
                 case StatId.TargetRewards: return "Target rewards";
                 case StatId.TrainingDiscount: return "Training discount";
+                case StatId.SalvageYield: return "Salvage yield";
+                case StatId.MaterialCollection: return "Material collection";
+                case StatId.MiningProduction: return "Mining production";
+                case StatId.CraftingEfficiency: return "Crafting cost reduction";
+                case StatId.EnhancementEfficiency: return "Enhancement cost reduction";
+                case StatId.ManufacturingSpeed: return "Manufacturing speed";
+                case StatId.ResearchSpeed: return "Research speed";
                 default: return id.ToString();
             }
         }
@@ -66,8 +81,9 @@ namespace InfinityForge.Progression
             {
                 case StatId.WeaponDamage: case StatId.AttackSpeed: case StatId.MoveSpeed: case StatId.CombatMoney: case StatId.CharacterXp:
                 case StatId.SkillXp: case StatId.SellValue: case StatId.EquipmentDropChance: case StatId.AutomationProduction:
+                case StatId.SalvageYield: case StatId.MaterialCollection: case StatId.MiningProduction: case StatId.ManufacturingSpeed: case StatId.ResearchSpeed:
                     return Display.BonusPercent;
-                case StatId.CritChance: case StatId.RobotAccuracy: case StatId.TrainingDiscount: case StatId.RobotFireRate: case StatId.TargetRewards:
+                case StatId.CritChance: case StatId.RobotAccuracy: case StatId.TrainingDiscount: case StatId.CraftingEfficiency: case StatId.EnhancementEfficiency: case StatId.RobotFireRate: case StatId.TargetRewards:
                     return Display.Percent;
                 case StatId.CritDamage: return Display.Multiplier;
                 case StatId.HealthRegen: return Display.Rate;

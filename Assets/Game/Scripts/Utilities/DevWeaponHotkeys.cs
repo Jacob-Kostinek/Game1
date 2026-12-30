@@ -31,7 +31,7 @@ namespace InfinityForge.Utilities
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null) return;
 
-            if (keyboard.f4Key.wasPressedThisFrame) GenerateOne();
+            if (keyboard.f4Key.wasPressedThisFrame && !keyboard.leftCtrlKey.isPressed && !keyboard.rightCtrlKey.isPressed) GenerateOne();   // Ctrl+F4 = Phase 8 world dev panel
 
             if (keyboard.f6Key.wasPressedThisFrame)
             {

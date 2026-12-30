@@ -689,19 +689,19 @@ namespace InfinityForge.UI
             bool hasWeapon = robot.Weapon != null;
 
             Button weaponButton = MakeButton(hasWeapon ? "Change Weapon" : "Assign Weapon", () => SetMode(robotId, Mode.Weapon));
-            weaponButton.AddToClassList("button--small");
+            weaponButton.AddToClassList("button--small"); weaponButton.AddToClassList("range-action");
             weaponButton.EnableInClassList("button--primary", mode == Mode.Weapon);
             rightActions.Add(weaponButton);
 
             if (hasWeapon)
             {
                 Button unassign = MakeButton("Unassign", () => Report(range.TryUnassignWeapon(robotId), "Weapon returned to your inventory."));
-                unassign.AddToClassList("button--small");
+                unassign.AddToClassList("button--small"); unassign.AddToClassList("range-action");
                 rightActions.Add(unassign);
             }
 
             Button targetButton = MakeButton("Select Target", () => SetMode(robotId, Mode.Target));
-            targetButton.AddToClassList("button--small");
+            targetButton.AddToClassList("button--small"); targetButton.AddToClassList("range-action");
             targetButton.EnableInClassList("button--primary", mode == Mode.Target);
             rightActions.Add(targetButton);
         }
@@ -710,33 +710,57 @@ namespace InfinityForge.UI
         {
             TargetDefinition target = range.FindTarget(robot.TargetId);
 
-            rightScroll.Add(MakeLabel("Weapon", "section-label"));
+            // production figures first: the numbers a player manages a robot by
+            var tiles = new VisualElement(); tiles.AddToClassList("range-robot-tiles");
+            double robotIncome = range.Production.GetRobotMoneyPerSecond(robot);
+            AddRobotTile(tiles, "Income", robot.Weapon != null ? $"{UiFormat.Number(robotIncome)}/s" : "-", true);
+            AddRobotTile(tiles, "Accuracy", UiFormat.Percent(range.Facility.EffectiveAccuracy), false);
+            AddRobotTile(tiles, "Weapon DPS", robot.Weapon != null ? UiFormat.Number(robot.Weapon.Damage * robot.Weapon.ShotsPerSecond) : "-", false);
+            AddRobotTile(tiles, "Target health", target != null ? UiFormat.Number(target.health) : "-", false);
+            AddRobotTile(tiles, "Target reward", target != null ? UiFormat.Number(target.reward) : "-", true);
+            AddRobotTile(tiles, "Respawn", target != null ? $"{UiFormat.Number(target.respawnSeconds)}s" : "-", false);
+            rightScroll.Add(tiles);
+
+            var detailCols = new VisualElement(); detailCols.AddToClassList("range-detail-cols"); rightScroll.Add(detailCols);
+            var weaponCol = new VisualElement(); weaponCol.AddToClassList("range-detail-col"); detailCols.Add(weaponCol);
+            var targetCol = new VisualElement(); targetCol.AddToClassList("range-detail-col"); detailCols.Add(targetCol);
+            weaponCol.Add(MakeLabel("Weapon", "section-label"));
             if (robot.Weapon != null)
             {
                 WeaponInstance weapon = robot.Weapon;
-                AddStat(rightScroll, "Rarity", RarityName(weapon.Rarity));
-                AddStat(rightScroll, "Item level", weapon.ItemLevel.ToString());
-                AddStat(rightScroll, "Damage", UiFormat.Number(weapon.Damage));
-                AddStat(rightScroll, "Fire rate", $"{UiFormat.Number(weapon.ShotsPerSecond)}/s");
-                AddStat(rightScroll, "DPS", UiFormat.Number(weapon.Damage * weapon.ShotsPerSecond));
-                AddStat(rightScroll, "Damage roll", UiFormat.Percent(weapon.DamageRollQuality));
-                AddStat(rightScroll, "Fire rate roll", UiFormat.Percent(weapon.FireRateRollQuality));
-                if (trading != null) AddStat(rightScroll, "Sell value", UiFormat.Number(trading.GetSellValue(weapon)));
+                AddStat(weaponCol, "Rarity", RarityName(weapon.Rarity));
+                AddStat(weaponCol, "Item level", weapon.ItemLevel.ToString());
+                AddStat(weaponCol, "Damage", UiFormat.Number(weapon.Damage));
+                AddStat(weaponCol, "Fire rate", $"{UiFormat.Number(weapon.ShotsPerSecond)}/s");
+                AddStat(weaponCol, "DPS", UiFormat.Number(weapon.Damage * weapon.ShotsPerSecond));
+                AddStat(weaponCol, "Damage roll", UiFormat.Percent(weapon.DamageRollQuality));
+                AddStat(weaponCol, "Fire rate roll", UiFormat.Percent(weapon.FireRateRollQuality));
+                if (trading != null) AddStat(weaponCol, "Sell value", UiFormat.Number(trading.GetSellValue(weapon)));
             }
             else
             {
-                rightScroll.Add(MakeLabel("None. Use Assign Weapon above.", "text", "text--small", "text--muted"));
+                weaponCol.Add(MakeLabel("None. Use Assign Weapon above.", "text", "text--small", "text--muted"));
             }
 
-            rightScroll.Add(MakeLabel("Target", "section-label"));
+            targetCol.Add(MakeLabel("Target", "section-label"));
             if (target != null)
             {
-                AddStat(rightScroll, "Name", target.displayName);
-                AddStat(rightScroll, "Health", UiFormat.Number(target.health));
-                AddStat(rightScroll, "Armor", UiFormat.Number(target.armor));
-                AddStat(rightScroll, "Reward", UiFormat.Number(target.reward));
-                AddStat(rightScroll, "Respawn", $"{UiFormat.Number(target.respawnSeconds)}s");
+                AddStat(targetCol, "Name", target.displayName);
+                AddStat(targetCol, "Health", UiFormat.Number(target.health));
+                AddStat(targetCol, "Armor", UiFormat.Number(target.armor));
+                AddStat(targetCol, "Reward", UiFormat.Number(target.reward));
+                AddStat(targetCol, "Respawn", $"{UiFormat.Number(target.respawnSeconds)}s");
             }
+        }
+
+        private static void AddRobotTile(VisualElement parent, string caption, string value, bool money)
+        {
+            var tile = new VisualElement();
+            tile.AddToClassList("range-robot-tile");
+            if (money) tile.AddToClassList("range-robot-tile--money");
+            tile.Add(MakeLabel(caption, "range-robot-tile__caption"));
+            tile.Add(MakeLabel(value, "range-robot-tile__value"));
+            parent.Add(tile);
         }
 
         private static void AddStat(VisualElement parent, string label, string value)
@@ -928,22 +952,28 @@ namespace InfinityForge.UI
                 root.AddToClassList("card");
                 root.AddToClassList("range-upgrade");
 
+                // compact three-column row: name + description | current / next / income | cost + Buy
+                var info = new VisualElement();
+                info.AddToClassList("range-upgrade__info");
                 var head = new VisualElement();
                 head.AddToClassList("range-upgrade__head");
-                head.Add(MakeLabel(definition.displayName, "section-title"));
-                card.Level = MakeLabel(string.Empty, "text", "text--small");
+                head.Add(MakeLabel(definition.displayName, "section-title", "range-upgrade__name"));
+                card.Level = MakeLabel(string.Empty, "text", "text--small", "range-upgrade__level");
                 head.Add(card.Level);
-                root.Add(head);
-
+                info.Add(head);
                 if (!string.IsNullOrWhiteSpace(definition.description))
-                    root.Add(MakeLabel(definition.description, "range-upgrade__line", "range-upgrade__line--muted"));
+                    info.Add(MakeLabel(definition.description, "range-upgrade__line", "range-upgrade__line--muted"));
+                root.Add(info);
 
+                var lines = new VisualElement();
+                lines.AddToClassList("range-upgrade__lines");
                 card.Current = MakeLabel(string.Empty, "range-upgrade__line");
                 card.Next = MakeLabel(string.Empty, "range-upgrade__line");
                 card.Income = MakeLabel(string.Empty, "range-upgrade__line");
-                root.Add(card.Current);
-                root.Add(card.Next);
-                root.Add(card.Income);
+                lines.Add(card.Current);
+                lines.Add(card.Next);
+                lines.Add(card.Income);
+                root.Add(lines);
 
                 var buy = new VisualElement();
                 buy.AddToClassList("range-upgrade__buy");
@@ -955,8 +985,11 @@ namespace InfinityForge.UI
                 card.Buy.clicked += () => Report(range.TryBuyUpgrade(kind), "Upgrade bought.");
                 card.Cost = MakeLabel(string.Empty, "text", "text--small", "text--money");
                 card.Reason = MakeLabel(string.Empty, "range-upgrade__reason");
-                buy.Add(card.Buy);
-                buy.Add(card.Cost);
+                var buyLine = new VisualElement();
+                buyLine.AddToClassList("range-upgrade__buyline");
+                buyLine.Add(card.Buy);
+                buyLine.Add(card.Cost);
+                buy.Add(buyLine);
                 buy.Add(card.Reason);
                 root.Add(buy);
 

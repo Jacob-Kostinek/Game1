@@ -73,3 +73,7 @@ Still NOT MEASURED. Design points only: minimap is one reused 200-320 px texture
 ---
 ## Phase 7 considerations (NOT MEASURED)
 No numbers were measured for Phase 7. Added runtime work: a cached stat lookup per shot (invalidated only when progression changes), one crit roll per shot, a once-per-second skill XP aggregation, a 0.25 s sidebar badge refresh, and the progression pages only build their UI when opened. Compare with the benchmark panel (Insert) on the same machine before and after before drawing any conclusion.
+
+---
+## Phase 8 considerations (NOT MEASURED)
+No numbers measured. Design: one director Update for all enemies; flow field recomputed at most 5 Hz on a 2 m grid; separation staggered every third frame with zero allocation; pooled projectiles (150) and telegraphs (64); gradual spawning (4 per frame). Enemies are Instantiate/Destroy (not pooled). Technical population limit 400 is unverified; 500/1,000 are experimental. Measure with the population override at 10/25/50/100/250/350.

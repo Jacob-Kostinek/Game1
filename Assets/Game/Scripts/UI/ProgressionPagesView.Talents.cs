@@ -10,7 +10,15 @@ namespace InfinityForge.UI
 {
     public partial class ProgressionPagesView
     {
-        private const float NodeW = 132f, NodeH = 74f, ColStep = 152f, TierStep = 104f, Pad = 20f;
+        // Talent tree layout. One node size is used for the whole branch. It is computed from the space the tree area really has
+        // (LayoutTalentTree), clamped between a readable minimum and a maximum, and the tree is centred. If even the minimum does not fit,
+        // the canvas is larger than the area and the scroll view scrolls (fallback for small windows, big UI scale, future bigger trees).
+        private const float MinNodeW = 132f, MaxNodeW = 184f, MinNodeH = 88f, MaxNodeH = 112f, MinGapX = 14f, MaxGapX = 34f, MinGapY = 20f, MaxGapY = 40f, Pad = 16f;
+        private float nodeW = 150f, nodeH = 96f, gapX = 20f, gapY = 28f, offsetX = Pad, offsetY = Pad;
+        private int treeCols = 1, treeTiers = 1;
+        private Vector2 lastTreeViewport;
+        private ScrollView talentScroll;
+        private readonly Dictionary<string, List<VisualElement>> talentSegments = new Dictionary<string, List<VisualElement>>();
 
         private VisualElement talentsContent, talentCanvas, talentDetailHost, talentBranchChips;
         private bool talentsSetup;
@@ -30,12 +38,13 @@ namespace InfinityForge.UI
             content.style.flexGrow = 1f;
 
             var root = new VisualElement(); root.AddToClassList("pg-root");
-            root.Add(UiKit.MakeSectionHeader("Talents", "Spend talent points on permanent specialisations. Left-click a talent to add a pending rank, right-click to remove one. Nothing changes until you confirm."));
-
             var head = UiKit.MakeCard();
-            talentSummary = RichLabel("", "text");
-            head.Add(talentSummary);
-            var row = new VisualElement(); row.AddToClassList("button-row");
+            head.AddToClassList("pg-headcard");
+            var headLine = new VisualElement(); headLine.AddToClassList("pg-headline");
+            talentSummary = RichLabel("", "text", "pg-headline__text");
+            UiKit.Tip(talentSummary, () => "Spend talent points on permanent specialisations. Click a talent to read what it does. Double-click it (or press Add rank) to add a pending rank; right-click removes one. Nothing changes until you confirm.");
+            headLine.Add(talentSummary);
+            var row = new VisualElement(); row.AddToClassList("button-row"); row.AddToClassList("pg-headline__buttons");
             talentConfirm = UiKit.MakeButton("Confirm", ConfirmTalents, ButtonKind.Primary);
             talentCancel = UiKit.MakeButton("Cancel", () => ProgressionRuntime.Talents.CancelPending());
             talentRespec = UiKit.MakeButton("Respec", () =>
@@ -47,7 +56,8 @@ namespace InfinityForge.UI
                 });
             }, ButtonKind.Danger);
             row.Add(talentConfirm); row.Add(talentCancel); row.Add(talentRespec);
-            head.Add(row);
+            headLine.Add(row);
+            head.Add(headLine);
             root.Add(head);
 
             talentBranchChips = new VisualElement(); talentBranchChips.AddToClassList("pg-chips");
@@ -63,6 +73,14 @@ namespace InfinityForge.UI
 
             var split = new VisualElement(); split.AddToClassList("talent-split");
             var scroll = new ScrollView(ScrollViewMode.VerticalAndHorizontal); scroll.AddToClassList("talent-tree");
+            talentScroll = scroll;
+            scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                var size = new Vector2(e.newRect.width, e.newRect.height);
+                if (size.x < 1f || size.y < 1f || (size - lastTreeViewport).sqrMagnitude < 1f) return;
+                lastTreeViewport = size;
+                LayoutTalentTree();
+            });
             talentCanvas = new VisualElement(); talentCanvas.AddToClassList("talent-canvas");
             talentCanvas.generateVisualContent += DrawTalentLinks;
             scroll.contentContainer.Add(talentCanvas);
@@ -85,7 +103,7 @@ namespace InfinityForge.UI
         private void RebuildTalentTree()
         {
             if (!talentsSetup) return;
-            talentCanvas.Clear(); talentNodes.Clear(); talentRankLabels.Clear();
+            talentCanvas.Clear(); talentNodes.Clear(); talentRankLabels.Clear(); talentSegments.Clear();
             int maxCol = 0, maxTier = 0;
             foreach (TalentDefinition d in TalentCatalog.All)
             {
@@ -93,26 +111,78 @@ namespace InfinityForge.UI
                 maxCol = Math.Max(maxCol, d.Column); maxTier = Math.Max(maxTier, d.Tier);
                 talentCanvas.Add(BuildTalentNode(d));
             }
-            talentCanvas.style.width = Pad * 2f + maxCol * ColStep + NodeW;
-            talentCanvas.style.height = Pad * 2f + maxTier * TierStep + NodeH;
+            treeCols = maxCol + 1; treeTiers = maxTier + 1;
+            LayoutTalentTree();
             RefreshTalents();
+        }
+
+        /// <summary>
+        /// Sizes and positions every node from the space available. The same node size is used for all nodes of the branch;
+        /// the spacing grows into spare room (up to a maximum) and the finished tree is centred in the canvas.
+        /// </summary>
+        private void LayoutTalentTree()
+        {
+            if (talentCanvas == null) return;
+            float vw = lastTreeViewport.x > 1f ? lastTreeViewport.x : 900f, vh = lastTreeViewport.y > 1f ? lastTreeViewport.y : 560f;
+            float availW = vw - Pad * 2f, availH = vh - Pad * 2f;
+
+            // width: share the space, keep the nodes between the minimum and maximum, then spend what is left on the gaps
+            float w = Mathf.Clamp((availW - (treeCols - 1) * MinGapX) / treeCols, MinNodeW, MaxNodeW);
+            float gx = treeCols > 1 ? Mathf.Clamp((availW - treeCols * w) / (treeCols - 1), MinGapX, MaxGapX) : 0f;
+            // height: same idea
+            float h = Mathf.Clamp((availH - (treeTiers - 1) * MinGapY) / treeTiers, MinNodeH, MaxNodeH);
+            float gy = treeTiers > 1 ? Mathf.Clamp((availH - treeTiers * h) / (treeTiers - 1), MinGapY, MaxGapY) : 0f;
+            nodeW = w; nodeH = h; gapX = gx; gapY = gy;
+
+            float contentW = treeCols * nodeW + (treeCols - 1) * gapX, contentH = treeTiers * nodeH + (treeTiers - 1) * gapY;
+            float canvasW = Mathf.Max(vw - 1f, contentW + Pad * 2f), canvasH = Mathf.Max(vh - 1f, contentH + Pad * 2f);   // 1 px less than the viewport: no scrollbars when it fits exactly
+            offsetX = (canvasW - contentW) * 0.5f; offsetY = Mathf.Max(Pad, (canvasH - contentH) * 0.5f);
+            talentCanvas.style.width = canvasW; talentCanvas.style.height = canvasH;
+
+            foreach (TalentDefinition d in TalentCatalog.All)
+            {
+                if (d.Branch != branch || !talentNodes.TryGetValue(d.Id, out VisualElement node)) continue;
+                node.style.left = offsetX + d.Column * (nodeW + gapX);
+                node.style.top = offsetY + d.Tier * (nodeH + gapY);
+                node.style.width = nodeW; node.style.height = nodeH;
+            }
+            talentCanvas.MarkDirtyRepaint();
         }
 
         private VisualElement BuildTalentNode(TalentDefinition d)
         {
             var node = new VisualElement(); node.AddToClassList("talent-node");
             if (d.Major) node.AddToClassList("talent-node--major");
-            node.style.left = Pad + d.Column * ColStep;
-            node.style.top = Pad + d.Tier * TierStep;
+
+            // optional small line: MAJOR marker and the cost per rank when it is more than one point
+            if (d.Major || d.CostPerRank > 1)
+            {
+                var meta = new VisualElement(); meta.AddToClassList("talent-node__meta");
+                if (d.Major) meta.Add(UiKit.MakeLabel("MAJOR", "talent-node__tag"));
+                if (d.CostPerRank > 1) meta.Add(UiKit.MakeLabel(d.CostPerRank + " pts / rank", "talent-node__cost"));
+                node.Add(meta);
+            }
             var name = UiKit.MakeLabel(d.Name, "talent-node__name");
             var rank = RichLabel("", "talent-node__rank");
             node.Add(name); node.Add(rank);
             talentRankLabels[d.Id] = rank;
+
+            // rank progress segments (one per rank; hidden for very large rank counts so the node never overflows)
+            if (d.MaxRank >= 1 && d.MaxRank <= 10)
+            {
+                var segs = new VisualElement(); segs.AddToClassList("talent-node__segs");
+                var list = new List<VisualElement>();
+                for (int i = 0; i < d.MaxRank; i++) { var seg = new VisualElement(); seg.AddToClassList("talent-seg"); segs.Add(seg); list.Add(seg); }
+                node.Add(segs);
+                talentSegments[d.Id] = list;
+            }
+
             node.RegisterCallback<PointerDownEvent>(e =>
             {
                 selectedTalent = d.Id;
                 var talents = ProgressionRuntime.Talents;
-                if (e.button == 0) { if (!talents.AddPending(d.Id)) { /* the detail panel explains why */ } }
+                // A single click only SELECTS the talent so you can read what it does. Double-click (or the Add rank button) adds a pending rank.
+                if (e.button == 0) { if (e.clickCount >= 2 && !talents.AddPending(d.Id)) { /* the detail panel explains why */ } }
                 else if (e.button == 1) talents.RemovePending(d.Id);
                 RefreshTalents();
                 e.StopPropagation();
@@ -121,10 +191,12 @@ namespace InfinityForge.UI
             return node;
         }
 
+        /// <summary>Connections run from the bottom edge of the prerequisite to the top edge of the dependent talent (never through a node's text).</summary>
         private void DrawTalentLinks(MeshGenerationContext ctx)
         {
             var p = ctx.painter2D;
             p.lineWidth = 3f;
+            p.lineJoin = LineJoin.Round;
             var talents = ProgressionRuntime.Talents;
             foreach (TalentDefinition d in TalentCatalog.All)
             {
@@ -134,9 +206,11 @@ namespace InfinityForge.UI
                     if (!TalentCatalog.TryGet(pr.id, out TalentDefinition parent)) continue;
                     bool met = talents.TotalRank(parent.Id) >= pr.rank;
                     p.strokeColor = met ? new Color(0.29f, 0.87f, 0.5f, 0.9f) : new Color(0.42f, 0.5f, 0.6f, 0.7f);
-                    Vector2 a = new Vector2(Pad + parent.Column * ColStep + NodeW * 0.5f, Pad + parent.Tier * TierStep + NodeH);
-                    Vector2 b = new Vector2(Pad + d.Column * ColStep + NodeW * 0.5f, Pad + d.Tier * TierStep);
-                    p.BeginPath(); p.MoveTo(a); p.LineTo(new Vector2(a.x, (a.y + b.y) * 0.5f)); p.LineTo(new Vector2(b.x, (a.y + b.y) * 0.5f)); p.LineTo(b); p.Stroke();
+                    float ax = offsetX + parent.Column * (nodeW + gapX) + nodeW * 0.5f, ay = offsetY + parent.Tier * (nodeH + gapY) + nodeH;
+                    float bx = offsetX + d.Column * (nodeW + gapX) + nodeW * 0.5f, by = offsetY + d.Tier * (nodeH + gapY);
+                    float midY = by - gapY * 0.5f;            // the horizontal run sits in the gap directly above the dependent talent
+                    if (midY < ay) midY = (ay + by) * 0.5f;
+                    p.BeginPath(); p.MoveTo(new Vector2(ax, ay)); p.LineTo(new Vector2(ax, midY)); p.LineTo(new Vector2(bx, midY)); p.LineTo(new Vector2(bx, by)); p.Stroke();
                 }
             }
         }
@@ -171,7 +245,13 @@ namespace InfinityForge.UI
                 node.EnableInClassList("talent-node--maxed", state == TalentNodeState.Maxed);
                 node.EnableInClassList("talent-node--selected", d.Id == selectedTalent);
                 int rank = talents.Rank(d.Id), pend = talents.PendingRank(d.Id);
-                talentRankLabels[d.Id].text = (rank + pend) + " / " + d.MaxRank + (pend > 0 ? " <color=#4ADE80>(+" + pend + ")</color>" : "") + (d.CostPerRank > 1 ? "   " + d.CostPerRank + " pts" : "");
+                talentRankLabels[d.Id].text = "Rank " + (rank + pend) + " / " + d.MaxRank + (pend > 0 ? " <color=#4ADE80>(+" + pend + ")</color>" : "");
+                if (talentSegments.TryGetValue(d.Id, out List<VisualElement> segs))
+                    for (int i = 0; i < segs.Count; i++)
+                    {
+                        segs[i].EnableInClassList("talent-seg--on", i < rank);
+                        segs[i].EnableInClassList("talent-seg--pending", i >= rank && i < rank + pend);
+                    }
             }
             talentCanvas.MarkDirtyRepaint();
             RebuildTalentDetail();

@@ -17,8 +17,17 @@ namespace InfinityForge.Weapons
         public Rarity Rarity { get; }
         public int ItemLevel { get; }
 
-        /// <summary>Rolled base damage per bullet (includes item level and rarity roll).</summary>
-        public double Damage { get; }
+        /// <summary>Rolled base damage per bullet (item level and rarity roll), BEFORE enhancement. This is what is saved.</summary>
+        public double BaseDamage { get; }
+
+        /// <summary>Phase 9: permanent enhancement rank (0 = none). Follows this exact weapon everywhere (inventory, equipped, robot, save).</summary>
+        public int EnhancementRank { get; private set; }
+
+        /// <summary>Damage per bullet INCLUDING enhancement. The single place the enhancement multiplier is applied: every consumer (stats, previews, robots, comparisons) reads this.</summary>
+        public double Damage => BaseDamage * InfinityForge.Industry.EnhancementMath.DamageMultiplier(EnhancementRank);
+
+        /// <summary>Sets the rank (clamped to 0..cap). Only the enhancement service and the save loader call this; the weapon keeps its identity.</summary>
+        public void SetEnhancementRank(int rank) { EnhancementRank = InfinityForge.Industry.EnhancementMath.ClampRank(rank); }
 
         /// <summary>Rolled base shots per second (includes item level and rarity roll).</summary>
         public double ShotsPerSecond { get; }
@@ -30,13 +39,14 @@ namespace InfinityForge.Weapons
         public double FireRateRollQuality { get; }
 
         public WeaponInstance(string id, string definitionId, Rarity rarity, int itemLevel,
-            double damage, double shotsPerSecond, double damageRollQuality, double fireRateRollQuality)
+            double damage, double shotsPerSecond, double damageRollQuality, double fireRateRollQuality, int enhancementRank = 0)
         {
             Id = id;
             DefinitionId = definitionId;
             Rarity = rarity;
             ItemLevel = itemLevel;
-            Damage = damage;
+            BaseDamage = damage;
+            EnhancementRank = InfinityForge.Industry.EnhancementMath.ClampRank(enhancementRank);
             ShotsPerSecond = shotsPerSecond;
             DamageRollQuality = damageRollQuality;
             FireRateRollQuality = fireRateRollQuality;

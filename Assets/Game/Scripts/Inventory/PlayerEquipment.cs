@@ -48,6 +48,9 @@ namespace InfinityForge.Inventory
         /// <summary>Equips the fixed starter weapon again (used when a save is reloaded, before saved equipment is applied).</summary>
         public void ResetToStarter() => GiveStarterWeapon();
 
+        /// <summary>Phase 9: recompute the cached stats after the equipped weapon's enhancement rank changed.</summary>
+        public void RefreshStats() => Refresh();
+
         public bool TryEquip(string weaponId) => WeaponEquipper.TryEquip(playerInventory.Inventory, Slots, weaponId);
 
         private void GiveStarterWeapon()

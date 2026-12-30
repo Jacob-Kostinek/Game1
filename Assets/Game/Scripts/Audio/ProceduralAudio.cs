@@ -32,6 +32,16 @@ namespace InfinityForge.Audio
                 case SoundId.InventoryFull: return Normalize(Notes(new[] { 220f, 175f }, 0.09f, 0.02f, 12f, 0.1f), 0.7f);
                 case SoundId.UiClick: return Normalize(Notes(new[] { 880f }, 0.045f, 0f, 45f, 0.25f), 0.7f);
                 case SoundId.UiHover: return Normalize(Notes(new[] { 1320f }, 0.03f, 0f, 70f, 0.1f), 0.5f);
+                case SoundId.EnemyShoot: return Normalize(Notes(new[] { 300f, 220f }, 0.07f, 0.0f, 20f, 0.3f), 0.7f);
+                case SoundId.EnemySlam: return Normalize(Burst(0.35f, 8, false, 0.3f, 14f, 0.4f, 120f, 40f, 10f, 10f, 0.9f), 0.9f);
+                case SoundId.BossRoar: return Normalize(Burst(0.7f, 9, false, 0.3f, 8f, 0.5f, 180f, 45f, 5f, 6f, 0.9f), 0.95f);
+                case SoundId.BossPhase: return Normalize(Notes(new[] { 392f, 330f, 262f }, 0.16f, 0.02f, 6f, 0.5f), 0.85f);
+                case SoundId.WorldUnlock: return Normalize(Notes(new[] { 523f, 784f, 1047f }, 0.12f, 0.02f, 5f, 0.4f), 0.85f);
+                case SoundId.Craft: return Normalize(Notes(new[] { 392f, 523f }, 0.07f, 0.01f, 9f, 0.3f), 0.8f);
+                case SoundId.Enhance: return Normalize(Notes(new[] { 440f, 587f, 740f }, 0.07f, 0.01f, 7f, 0.35f), 0.85f);
+                case SoundId.ResearchDone: return Normalize(Notes(new[] { 440f, 554f, 659f, 880f }, 0.1f, 0.02f, 5f, 0.4f), 0.85f);
+                case SoundId.Salvage: return Normalize(Burst(0.18f, 8, false, 0.3f, 22f, 0.4f, 900f, 300f, 14f, 14f, 0.6f), 0.7f);
+                case SoundId.FacilityUpgrade: return Normalize(Notes(new[] { 330f, 392f, 494f }, 0.09f, 0.01f, 7f, 0.3f), 0.8f);
                 default: return new float[1];
             }
         }

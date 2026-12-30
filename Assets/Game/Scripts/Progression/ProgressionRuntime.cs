@@ -20,7 +20,6 @@ namespace InfinityForge.Progression
         private static CharacterLevel level;
         private static CharacterUpgrades training;
         private static Wallet wallet;
-        private static CharacterXpCurve legacyBuiltFor;
 
         public static ProgressionBalance Balance => BalanceRuntime.Current;
         public static CharacterXpCurve XpCurve { get { Ensure(); return xpCurve; } }
@@ -54,6 +53,7 @@ namespace InfinityForge.Progression
             stats.AddProvider(new TrainingProvider(() => training));
             stats.AddProvider(skills);
             stats.AddProvider(talents);
+            stats.AddProvider(new InfinityForge.Industry.ResearchProvider());
 
             attributes.Changed += OnBonusesChanged;
             attributes.PendingChanged += RaisePoints;
@@ -66,6 +66,9 @@ namespace InfinityForge.Progression
 
         private static void OnBonusesChanged() { stats.Invalidate(); StatsChanged?.Invoke(); RaisePoints(); }
         private static void RaisePoints() => PointsChanged?.Invoke();
+
+        /// <summary>Phase 9: other systems (research) call this when they changed the bonuses they provide.</summary>
+        public static void NotifyBonusesChanged() { OnBonusesChanged(); }
 
         /// <summary>Bind the scene objects (called by ProgressionBinder, and by tests with plain objects).</summary>
         public static void Bind(CharacterLevel characterLevel, CharacterUpgrades characterTraining, Wallet playerWallet)

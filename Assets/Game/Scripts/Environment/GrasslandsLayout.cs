@@ -430,20 +430,20 @@ namespace InfinityForge.EnvironmentKit
             Put(list, c, "Env_Bush_A", 2.0f, -4.0f, 70f, section);
         }
 
-        private static Placement MakePlacement(string id, float x, float z, float yaw, float scale, string section, float y)
+        internal static Placement MakePlacement(string id, float x, float z, float yaw, float scale, string section, float y)
         {
             PlaceClass cls; float radius;
             if (!TryGetInfo(id, out cls, out radius)) throw new ArgumentException("Unknown environment asset: " + id);
             return new Placement { id = id, pos = new Vector3(x, y, z), yaw = yaw, scale = scale, section = section, cls = cls, radius = radius * scale };
         }
 
-        private static void Add(List<Placement> list, string id, float x, float z, float yaw, float scale, string section, float y = 0f)
+        internal static void Add(List<Placement> list, string id, float x, float z, float yaw, float scale, string section, float y = 0f)
         {
             list.Add(MakePlacement(id, x, z, yaw, scale, section, y));
         }
 
         /// <summary>True when a new piece at (x,z) keeps its distance from every non-ground piece already placed.</summary>
-        private static bool Free(List<Placement> list, string id, float x, float z, float gap)
+        internal static bool Free(List<Placement> list, string id, float x, float z, float gap)
         {
             PlaceClass cls; float r;
             if (!TryGetInfo(id, out cls, out r)) return false;

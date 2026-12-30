@@ -54,6 +54,33 @@ namespace InfinityForge.Saving
                         }
                         break;
 
+                    case 4:
+                        // Version 5 adds the Phase 8 world section. Nothing is removed or changed: every existing player starts in Greenfields (the only
+                        // arena that existed), which is unlocked. Other arenas, upgrades, mastery, statistics and boss progress start empty.
+                        // Money, XP, progression, skills, talents, inventory, equipment, the shooting range and offline state are untouched.
+                        if (root["world"] == null || root["world"].Type == JTokenType.Null)
+                        {
+                            root["world"] = new JObject
+                            {
+                                ["currentArena"] = "greenfields",
+                                ["arenas"] = new JArray(new JObject { ["id"] = "greenfields", ["unlocked"] = true, ["selectedPopulation"] = -1 }),
+                                ["bosses"] = new JArray()
+                            };
+                        }
+                        root["version"] = 5;
+                        version = 5;
+                        break;
+
+                    case 5:
+                        // Version 6 adds the Phase 9 industry section. Nothing is removed or changed. A missing section means: no materials, only the starter
+                        // blueprints, every facility locked, no research, no automation. Existing weapons have no enhancement field, which reads as rank 0.
+                        // Money, XP, progression, skills, talents, inventory, equipment, locks, the shooting range, the world and offline state are untouched.
+                        if (root["industry"] == null || root["industry"].Type == JTokenType.Null)
+                            root["industry"] = new JObject { ["version"] = 1, ["lastSettledUnix"] = 0 };
+                        root["version"] = 6;
+                        version = 6;
+                        break;
+
                     default:
                         return false;
                 }

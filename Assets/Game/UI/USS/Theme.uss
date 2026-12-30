@@ -1499,12 +1499,12 @@
     background-color: rgb(14, 20, 30); color: var(--color-text); font-size: var(--font-size-small); }
 
 /* notifications */
-.toast-stack { position: absolute; right: 24px; top: 92px; width: 380px; }
-.toast { flex-direction: row; align-items: center; margin-bottom: 6px; padding: 8px 12px; border-radius: 4px; border-width: 1px; border-left-width: 5px;
+.toast-stack { position: absolute; right: 352px; top: 16px; width: 340px; }   /* top right, in a column beside the gold and minimap panels, level with the gold */
+.toast { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 6px; padding: 8px 12px; border-radius: 4px; border-width: 1px; border-left-width: 5px;
     border-color: var(--color-border); background-color: rgba(14, 20, 30, 0.94); }
-.toast__text { flex-grow: 1; flex-shrink: 1; margin-left: 10px; white-space: normal; }
-.toast__title { font-size: 20px; color: var(--color-text); }
-.toast__body { font-size: var(--font-size-small); color: var(--color-text-muted); }
+.toast__text { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-left: 10px; white-space: normal; }
+.toast__title { font-size: 20px; color: var(--color-text); white-space: normal; flex-shrink: 0; }
+.toast__body { font-size: var(--font-size-small); color: var(--color-text-muted); white-space: normal; flex-shrink: 0; }
 .toast--good { border-left-color: var(--color-better); }
 .toast--bad { border-left-color: var(--color-worse); }
 .toast--money { border-left-color: var(--color-money); }
@@ -1637,7 +1637,7 @@
 .weapon-preview__hint { -unity-text-align: middle-center; margin-bottom: 8px; }
 
 /* ===== V6-V8 revision: minimap and expanded arena map (P2 theme) ===== */
-.minimap { position: absolute; right: 24px; top: 104px; padding: 4px; border-radius: 4px; border-width: 1px; border-color: var(--color-border); background-color: var(--color-panel); align-items: center; }
+.minimap { position: absolute; right: 24px; top: 132px; padding: 4px; border-radius: 4px; border-width: 1px; border-color: var(--color-border); background-color: var(--color-panel); align-items: center; }
 .minimap__image { border-radius: 2px; }
 .minimap__caption { font-size: 12px; color: var(--color-text-muted); margin-top: 3px; -unity-text-align: middle-center; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-SemiBold.ttf"); -unity-font-style: normal; }
 .arena-map { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(6, 8, 12, 0.72); align-items: center; justify-content: center; }
@@ -1714,3 +1714,560 @@
 .talent-node__name { font-size: 15px; -unity-font-style: bold; white-space: normal; }
 .talent-node__rank { font-size: var(--font-size-small); color: var(--color-accent-text); }
 .talent-node__pending { color: var(--color-better); }
+
+/* Phase 7 layout fix: UI Toolkit shrinks column children by default (flex-shrink 1), which squashed rows and clipped text.
+   Content inside the progression pages keeps its natural height; only the scroll areas and the split panes may shrink. */
+.pg-root > *, .pg-body > *, .pg-body > * > *, .pg-body > * > * > *, .pg-body > * > * > * > *, .pg-body > * > * > * > * > * { flex-shrink: 0; }
+.pg-root > .pg-scroll, .pg-root > .skill-split, .pg-root > .talent-split, .pg-root > .unity-scroll-view { flex-shrink: 1; min-height: 0; }
+.pg-row__desc, .skill-row__main, .skill-list, .talent-tree { flex-shrink: 1; }
+.skill-row { flex-shrink: 0; min-height: 64px; }
+.skill-row .bar { height: 22px; margin: 4px 0; }
+.skill-row .bar__text { font-size: 13px; }
+.skill-list .unity-scroll-view__content-container > *, .skill-detail .unity-scroll-view__content-container > * { flex-shrink: 0; }
+.pg-chips { flex-shrink: 0; min-height: 30px; }
+.pg-chips .chip, .pg-chips .button { flex-shrink: 0; min-height: 26px; }
+.milestone { flex-shrink: 0; }
+
+.pg-body .character-left, .pg-body .character-right { flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: auto; }
+.pg-body .upgrade-list { flex-shrink: 0; }
+.pg-body .upgrade-card { flex-shrink: 0; }
+
+
+/* ======================================================================================
+ * UI density phase: scrollbars, density classes, compact components
+ * ======================================================================================
+ * DENSITY: UiLayout puts ONE of density--compact / density--standard / density--comfortable on every themed document root (Settings > Interface).
+ *   Standard = the look before this phase (no overrides). Compact and Comfortable change spacing, padding, row heights and component layout;
+ *   text only changes by a step or two. The interface SCALE is separate (PanelSettings reference resolution, see UiLayout.cs).
+ * The new component classes below (wp-*, upg-*) are written for Compact; the Standard and Comfortable blocks give them more room.
+ * ====================================================================================== */
+
+/* ---- slim, dark scrollbars on every ScrollView ---- */
+.theme .unity-scroller { background-color: rgba(0, 0, 0, 0); }
+.theme .unity-scroller--vertical { width: 10px; }
+.theme .unity-scroller--horizontal { height: 10px; }
+.theme .unity-scroller--vertical > .unity-slider { width: 10px; }
+.theme .unity-scroller--horizontal > .unity-slider { height: 10px; }
+.theme .unity-scroller .unity-scroller__low-button, .theme .unity-scroller .unity-scroller__high-button { display: none; }
+.theme .unity-scroller .unity-base-slider__tracker { background-color: rgba(5, 8, 12, 0.55); border-width: 0; border-radius: 5px; }
+.theme .unity-scroller .unity-base-slider__dragger-border { border-width: 0; }
+.theme .unity-scroller .unity-base-slider__dragger { background-color: rgb(58, 72, 94); border-width: 0; border-radius: 5px; }
+.theme .unity-scroller .unity-base-slider__dragger:hover { background-color: rgb(86, 104, 130); }
+.theme .unity-scroller .unity-base-slider__dragger:active { background-color: rgb(107, 127, 153); }
+.theme .unity-scroller--vertical .unity-base-slider__dragger { width: 10px; min-height: 28px; }
+.theme .unity-scroller--horizontal .unity-base-slider__dragger { height: 10px; min-width: 28px; }
+
+/* ---- the one single-scroll split used by the management pages ---- */
+.pg-root > .wp-split { flex-shrink: 1; min-height: 0; }
+
+/* ---- top bar, side list, header, tiles (Arenas page) ---- */
+.wp-topbar { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 4px; border-bottom-width: 1px; border-color: var(--color-border); }
+.wp-topbar__tabs { margin-bottom: 0; border-bottom-width: 0; flex-shrink: 0; }
+.wp-topbar__hint { flex-grow: 1; flex-shrink: 1; margin-left: 14px; font-size: var(--font-size-small); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; }
+.wp-topbar__money { flex-shrink: 0; color: var(--color-money); font-size: 20px; margin-right: 4px;
+    -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.wp-split { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.wp-side { width: 236px; flex-shrink: 0; margin-right: 10px; }
+.wp-side__label { font-size: 12px; letter-spacing: 2px; color: var(--color-text-muted); margin: 6px 4px 3px 4px; }
+.wp-dim { flex-direction: row; justify-content: space-between; align-items: center; flex-shrink: 0; padding: 4px 8px; margin-bottom: 2px; border-radius: 4px;
+    border-left-width: 3px; border-color: var(--color-better); background-color: var(--color-raised); }
+.wp-dim__name { font-size: 18px; color: var(--color-text); -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.wp-dim__count { font-size: 13px; color: var(--color-text-muted); }
+.wp-arena { flex-direction: row; align-items: center; flex-shrink: 0; height: 32px; padding: 0 8px; margin-bottom: 2px; border-radius: 4px; border-width: 1px;
+    border-color: rgba(0, 0, 0, 0); background-color: var(--color-card); }
+.wp-arena:hover { background-color: var(--color-hover); }
+.wp-arena--selected { border-color: var(--color-accent); background-color: var(--color-selected); }
+.wp-arena--locked { opacity: 0.65; }
+.wp-arena__idx { width: 16px; flex-shrink: 0; font-size: 14px; color: var(--color-text-muted); }
+.wp-arena__name { flex-grow: 1; flex-shrink: 1; font-size: 17px; color: var(--color-text); white-space: nowrap; overflow: hidden;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal; }
+.wp-arena__boss { flex-shrink: 0; font-size: 12px; color: var(--color-better); margin-right: 6px; }
+.wp-arena__tag { flex-shrink: 0; font-size: 13px; color: var(--color-text-muted); min-width: 38px; -unity-text-align: middle-right; }
+.wp-arena__tag--current { color: var(--color-better); }
+.wp-main { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 0; }
+.wp-head { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 4px; }
+.wp-head__name { font-size: 28px; color: var(--color-text); margin-right: 10px; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.wp-head__size { font-size: 14px; color: var(--color-text-muted); }
+.wp-chip { font-size: 13px; padding: 0 8px; margin-right: 8px; border-radius: 9px; border-width: 1px; border-color: var(--color-border); color: var(--color-text-muted); }
+.wp-chip--good { color: var(--color-better); border-color: var(--color-better); }
+.wp-chip--warn { color: var(--color-money); border-color: var(--color-money); }
+.wp-tiles { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 2px; }
+.wp-tile { flex-grow: 1; flex-shrink: 0; flex-basis: 118px; min-width: 104px; margin: 0 4px 4px 0; padding: 2px 8px; border-radius: 4px; border-width: 1px; border-color: rgba(82, 100, 124, 0.45); background-color: var(--color-card); }
+.wp-tile__label { font-size: 12px; color: var(--color-text-muted); }
+.wp-tile__value { font-size: 20px; color: var(--color-text); -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.wp-tabs { flex-shrink: 0; margin-bottom: 4px; }
+.wp-content { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.wp-content .unity-scroll-view__content-container { padding-right: 6px; }
+
+/* ---- compact cards and key/value rows (Dimensions, Arenas, Bosses) ---- */
+.wp-card { flex-shrink: 0; margin-bottom: 6px; padding: 5px 10px; }
+.wp-card__title { font-size: 18px; color: var(--color-text); margin-bottom: 2px; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.wp-key { width: 170px; flex-shrink: 0; font-size: var(--font-size-small); color: var(--color-text-muted); -unity-font-style: normal; }
+.wp-val { -unity-text-align: middle-right; font-size: var(--font-size-small); color: var(--color-text); }
+.wp-cols { flex-direction: row; flex-wrap: wrap; align-items: flex-start; flex-shrink: 0; }
+.wp-col { flex-grow: 1; flex-shrink: 1; flex-basis: 380px; min-width: 300px; margin-right: 8px; }
+.wp-intro { flex-shrink: 0; margin-bottom: 4px; }
+.wp-intro-line { flex-shrink: 0; margin-bottom: 4px; }
+.wp-slider { margin-top: 4px; flex-shrink: 0; }
+
+/* ---- compact upgrade row (reusable: UiUpgradeRow) ---- */
+.upg-list { flex-shrink: 0; }
+.upg-head { flex-direction: row; align-items: center; flex-shrink: 0; padding: 0 8px 0 11px; font-size: 12px; color: var(--color-text-muted); }
+.upg-head__id { flex-grow: 1.3; flex-basis: 0; margin-left: 28px; font-size: 12px; color: var(--color-text-muted); }
+.upg-head__effect { flex-grow: 1.5; flex-basis: 0; font-size: 12px; color: var(--color-text-muted); }
+.upg-head__buy { width: 150px; flex-shrink: 0; -unity-text-align: middle-right; font-size: 12px; color: var(--color-text-muted); }
+.upg-row { flex-direction: row; align-items: center; flex-shrink: 0; height: 42px; padding: 0 8px; margin-bottom: 3px; border-radius: 4px; border-width: 1px; border-left-width: 3px;
+    border-color: rgba(82, 100, 124, 0.4); background-color: var(--color-card); }
+.upg-row:hover { background-color: var(--color-hover); }
+.upg-row--affordable { border-left-color: var(--color-better); }
+.upg-row--maxed { border-left-color: var(--color-money); }
+.upg-row--locked { opacity: 0.55; }
+.upg-row__icon { width: 28px; flex-shrink: 0; align-items: flex-start; }
+.upg-row__id { flex-grow: 1.3; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.upg-row__effect { flex-grow: 1.5; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.upg-row__line { flex-direction: row; align-items: center; }
+.upg-row__name, .upg-row__rank, .upg-row__now, .upg-row__arrow, .upg-row__next, .upg-row__delta, .upg-row__cost, .upg-row__max { margin: 0; padding: 0; white-space: nowrap; }
+.upg-row__name { font-size: 17px; color: var(--color-text); -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal; }
+.upg-row__rank { font-size: 13px; color: var(--color-text-muted); }
+.upg-row__now { font-size: 15px; color: var(--color-text-muted); }
+.upg-row__arrow { font-size: 15px; color: var(--color-text-muted); margin: 0 6px; }
+.upg-row__next { font-size: 15px; color: var(--color-better); -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal; }
+.upg-row__delta { font-size: 13px; color: var(--color-better); }
+.upg-row--maxed .upg-row__now { color: var(--color-text); }
+.upg-row--maxed .upg-row__delta { color: var(--color-money); }
+.upg-row__buy { width: 150px; flex-shrink: 0; flex-direction: row; align-items: center; justify-content: flex-end; }
+.upg-row__cost { font-size: 16px; margin-right: 8px; }
+.upg-row__cost--ok { color: var(--color-money); }
+.upg-row__cost--no { color: var(--color-worse); }
+.upg-row__button { min-width: 54px; height: 26px; margin: 0; padding: 0 8px; }
+.upg-row__max { font-size: 15px; color: var(--color-money); letter-spacing: 1px; -unity-font-style: bold; }
+
+/* ---- COMPACT density (the default) ---- */
+.theme.density--compact { --font-size-small: 14px; --font-size-body: 16px; --space-m: 8px; --space-s: 4px; }
+.density--compact .page-area { padding: 8px; }
+.density--compact .page-panel { padding: 8px 12px; }
+.density--compact .page-header { min-height: 34px; padding-bottom: 4px; margin-bottom: 6px; }
+.density--compact .page-title { font-size: 26px; }
+.density--compact .button { height: 28px; min-width: 28px; margin-bottom: 3px; padding: 0 10px; }
+.density--compact .button--small { height: 24px; }
+.density--compact .button--icon { width: 28px; padding: 0; }
+.density--compact .nav-icon-button { width: 30px; height: 30px; }
+.density--compact .tabs { margin-bottom: 4px; }
+.density--compact .tab { padding: 4px 12px; font-size: 18px; }
+.density--compact .chip { padding: 2px 8px; margin: 0 4px 4px 0; }
+.density--compact .card { padding: 6px 8px; }
+.density--compact .card-title { font-size: 22px; }
+.density--compact .card-title--small { font-size: 20px; }
+.density--compact .section-title { font-size: 18px; }
+.density--compact .kv-row { padding: 2px 0; }
+.density--compact .stat-row { padding: 2px 0; }
+.density--compact .bar { height: 20px; margin-bottom: 3px; }
+.density--compact .bar--thin { height: 12px; }
+.density--compact .upgrade-card { margin-bottom: 4px; }
+.density--compact .upgrade-card__foot { margin-top: 4px; }
+.density--compact .pg-body { padding: 4px 2px 12px 2px; }
+.density--compact .pg-row { padding: 3px 6px; }
+.density--compact .pg-row__name { width: 130px; }
+.density--compact .pg-table-head { padding: 2px 6px; }
+.density--compact .pg-banner { padding: 4px 8px; }
+.density--compact .pg-chips { margin-bottom: 4px; }
+.density--compact .skill-row { min-height: 44px; padding: 3px 6px; margin-bottom: 2px; }
+.density--compact .skill-row .bar { height: 16px; margin: 2px 0; }
+.density--compact .milestone { padding: 1px 0; }
+.density--compact .weapon-row { padding: 4px 10px; margin-bottom: 3px; }
+.density--compact .weapon-row--lv { padding: 3px 10px; margin: 1px 2px 1px 0; }
+.density--compact .range-tile { padding: 3px 8px; margin: 0 6px 6px 0; }
+.density--compact .range-upgrade { margin-bottom: 4px; }
+.density--compact .settings-section { margin-bottom: 6px; }
+.density--compact .settings-row { padding: 4px 0; }
+.density--compact .settings-row__control { min-width: 260px; }
+.density--compact .settings-reset { margin-top: 6px; }
+.density--compact .save-card { margin-bottom: 6px; }
+.density--compact .save-intro { margin-bottom: 4px; }
+.density--compact .status { min-height: 18px; margin-bottom: 4px; }
+.density--compact .filter-row__label { margin-bottom: 3px; }
+.density--compact .sidebar { padding: 6px; }
+.density--compact .nav-category { margin-bottom: 2px; }
+.density--compact .nav-heading { margin-top: 6px; margin-bottom: 2px; font-size: 13px; }
+.density--compact .nav-button { height: 34px; margin-bottom: 1px; }
+.density--compact .nav-button__icon { width: 26px; height: 26px; }
+.density--compact .nav-button__label { font-size: 18px; margin-left: 8px; }
+.density--compact .sidebar__hint { margin-top: 4px; }
+.density--compact .dialog { padding: 14px; }
+.density--compact .dialog__title { font-size: 24px; margin-bottom: 4px; }
+.density--compact .dialog__body { margin-bottom: 10px; }
+
+/* ---- STANDARD density: the Arenas page components get the roomier sizes; everything else keeps the pre-density look ---- */
+.density--standard .wp-arena { height: 38px; }
+.density--standard .wp-tile { padding: 4px 10px; }
+.density--standard .wp-tile__value { font-size: 22px; }
+.density--standard .upg-row { height: 52px; margin-bottom: 5px; }
+.density--standard .wp-card { padding: 8px 12px; margin-bottom: 8px; }
+.density--standard .wp-key, .density--standard .wp-val { font-size: var(--font-size-body); }
+
+/* ---- COMFORTABLE density ---- */
+.theme.density--comfortable { --font-size-small: 17px; --font-size-body: 19px; --space-m: 14px; --space-s: 8px; }
+.density--comfortable .page-area { padding: 24px; }
+.density--comfortable .page-panel { padding: 18px 22px; }
+.density--comfortable .page-header { margin-bottom: 16px; }
+.density--comfortable .button { height: 44px; padding: 0 16px; }
+.density--comfortable .button--small { height: 34px; }
+.density--comfortable .card { padding: 16px; }
+.density--comfortable .pg-row { padding: 9px 10px; }
+.density--comfortable .kv-row { padding: 7px 0; }
+.density--comfortable .skill-row { padding: 9px 10px; margin-bottom: 5px; }
+.density--comfortable .weapon-row { padding: 11px 14px; }
+.density--comfortable .settings-row { padding: 12px 0; }
+.density--comfortable .nav-button { height: 50px; margin-bottom: 3px; }
+.density--comfortable .nav-heading { margin-top: 14px; }
+.density--comfortable .wp-arena { height: 44px; }
+.density--comfortable .wp-tile { padding: 6px 12px; }
+.density--comfortable .wp-tile__value { font-size: 24px; }
+.density--comfortable .upg-row { height: 62px; margin-bottom: 6px; }
+.density--comfortable .wp-card { padding: 12px 14px; margin-bottom: 10px; }
+.density--comfortable .wp-key, .density--comfortable .wp-val { font-size: var(--font-size-body); }
+
+
+/* ======================================================================================
+ * Fit-without-scrolling pass (Compact): tighter rows on the Character tabs, statistics, weapon comparison, robot detail and Range upgrades.
+ * Row labels lose Unity's default label margin/padding; rows get a fixed minimum instead of padding-driven heights.
+ * ====================================================================================== */
+.density--compact .pg-row .unity-label, .density--compact .stat-line .unity-label, .density--compact .stat-row .unity-label, .density--compact .kv-row .unity-label,
+.density--compact .pg-table-head .unity-label { margin: 0; padding: 0 2px; }
+.density--compact .pg-row { padding: 1px 6px; min-height: 24px; }
+.density--compact .pg-cell--name { font-size: var(--font-size-small); }
+.density--compact .pg-row__name { font-size: var(--font-size-small); width: 112px; -unity-font-style: bold; }
+.density--compact .pg-row__value { width: 40px; font-size: var(--font-size-small); }
+.density--compact .pg-row__note { margin: 0 0 2px 118px; font-size: 13px; }
+.density--compact .pg-btn-row .button { min-width: 30px; height: 22px; margin: 0 0 0 2px; padding: 0 4px; font-size: 14px; }
+.density--compact .stat-line { padding: 1px 0; min-height: 22px; align-items: center; }
+.density--compact .stat-line__label, .density--compact .stat-line__value { font-size: var(--font-size-small); }
+.density--compact .stat-row { padding: 1px 0; min-height: 22px; align-items: center; }
+.density--compact .stat-row__label, .density--compact .stat-row__equipped, .density--compact .stat-row__selected { font-size: var(--font-size-small); }
+.density--compact .stat-row__change { font-size: 14px; }
+.density--compact .stat-table { margin-top: 4px; margin-bottom: 4px; }
+.density--compact .kv-row { padding: 1px 0; min-height: 22px; }
+.density--compact .kv-row__key, .density--compact .kv-row__value { font-size: var(--font-size-small); }
+.density--compact .pg-col { margin-right: 6px; }
+.density--compact .pg-cols .card { margin-bottom: 6px; }
+.density--compact .section-label { font-size: 13px; margin-top: 4px; margin-bottom: 1px; }
+.density--compact .text { margin-top: 0; margin-bottom: 2px; }
+
+/* attribute points card: one line instead of a tall card */
+.pg-headcard { padding-top: 2px; padding-bottom: 4px; margin-bottom: 6px; }
+.pg-headline { flex-direction: row; align-items: center; justify-content: space-between; }
+.pg-headline__text { flex-grow: 1; flex-shrink: 1; white-space: normal; }
+.pg-headline__buttons { flex-shrink: 0; }
+.density--compact .pg-headcard .card-title { display: none; }
+.density--compact .pg-headline .button { margin-bottom: 0; margin-left: 4px; }
+
+/* weapon comparison (Inventory) */
+.density--compact .weapon-preview { height: 120px; }
+.density--compact .weapon-preview__hint { margin-bottom: 2px; }
+.density--compact .dps-banner { margin-top: 4px; padding: 4px 10px; }
+.density--compact .dps-banner__value { font-size: 22px; }
+.density--compact .dps-banner__sub { font-size: 13px; }
+.density--compact .equipped-stat { margin-bottom: 2px; }
+.density--compact .equipped-stat__value { font-size: 18px; }
+.density--compact .equipped-name { margin-bottom: 2px; }
+
+/* Shooting Range: tiles and upgrade rows */
+.density--compact .range-tile { padding: 2px 10px; margin: 0 6px 4px 0; min-width: 120px; }
+.density--compact .range-tile__caption { font-size: 13px; }
+.density--compact .range-tile__value { font-size: 22px; }
+.range-upgrade { flex-direction: row; align-items: center; flex-shrink: 0; padding: 4px 10px; margin-bottom: 4px; }
+.range-upgrade__info { flex-grow: 1.2; flex-basis: 0; min-width: 0; flex-shrink: 1; }
+.range-upgrade__lines { flex-grow: 1.4; flex-basis: 0; min-width: 0; flex-shrink: 1; margin-left: 10px; }
+.range-upgrade__head { flex-direction: row; justify-content: flex-start; align-items: center; }
+.range-upgrade__head .range-upgrade__level { margin-left: 10px; color: var(--color-text-muted); }
+.range-upgrade .range-upgrade__line { margin: 0; padding: 0 2px; font-size: 14px; }
+.range-upgrade .range-upgrade__name { margin: 0; padding: 0 2px; font-size: 19px; }
+.range-upgrade__buy { width: 190px; flex-shrink: 0; flex-direction: column; align-items: flex-end; margin-top: 0; margin-left: 10px; }
+.range-upgrade__buyline { flex-direction: row; align-items: center; justify-content: flex-end; }
+.range-upgrade__buyline .button { margin: 0 8px 0 0; }
+.range-upgrade__reason { font-size: 12px; white-space: normal; -unity-text-align: middle-right; margin: 0; padding: 0; }
+.range-detail-cols { flex-direction: row; align-items: flex-start; flex-shrink: 0; }
+.range-detail-col { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 12px; }
+
+
+/* ======================================================================================
+ * Fill the page: the Character tabs (Attributes, Detailed Statistics), the weapon comparison and the robot detail stretch to the
+ * height they are given instead of leaving an empty band underneath. Rows grow evenly (capped), so a tall window gets airy rows
+ * and a short one falls back to the compact minimum (and scrolls only if even that does not fit).
+ * ====================================================================================== */
+#character-scroll > .unity-scroll-view__content-container, #details-scroll > .unity-scroll-view__content-container, #right-scroll > .unity-scroll-view__content-container { flex-grow: 1; }
+.pg-root > .pg-body { flex-grow: 1; }
+.pg-fill { flex-grow: 1; flex-shrink: 0; }
+.pg-fill > .pg-cols { flex-grow: 1; flex-wrap: nowrap; align-items: stretch; }
+.pg-fill .pg-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.pg-fill .pg-col > .card { flex-grow: 1; }
+.pg-fill .pg-attr { flex-grow: 1; flex-shrink: 0; max-height: 64px; }
+.pg-fill .pg-attr > .pg-row { flex-grow: 1; }
+.pg-fill .pg-col > .card > .pg-row, .pg-fill .pg-col > .card > .stat-line { flex-grow: 1; max-height: 46px; }
+.pg-fill .pg-attr > .pg-row .pg-row__name { font-size: var(--font-size-body); }
+.pg-fill .pg-row__name, .pg-fill .pg-row__value, .pg-fill .pg-cell--name { font-size: var(--font-size-body); }
+.pg-fill .pg-btn-row .button { height: 26px; }
+
+/* weapon comparison: the preview takes the spare height, the table rows grow a little */
+#inventory-right .details, .inventory-right .details { flex-grow: 1; }
+.inventory-right .weapon-preview { flex-grow: 3; flex-shrink: 0; height: auto; min-height: 120px; }
+.inventory-right .stat-table { flex-grow: 1; flex-shrink: 0; }
+.inventory-right .stat-table > .stat-row { flex-grow: 1; max-height: 40px; }
+
+/* robot detail: the two columns stretch, rows grow */
+#right-scroll .range-detail-cols { flex-grow: 1; align-items: stretch; }
+#right-scroll .range-detail-col > .stat-line { flex-grow: 1; max-height: 44px; }
+
+
+/* ======================================================================================
+ * Talent nodes (layout refinement). Size and position are set from code (LayoutTalentTree); this is the inside of a node.
+ * Everything in a node is contained: the node clips (overflow hidden), the name wraps, rank and cost are short single lines,
+ * and the rank segments are a fixed-height row. Locked talents are dimmed with colours, not opacity, so connection lines never show through.
+ * ====================================================================================== */
+.talent-tree { min-height: 0; }
+.talent-node { flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 4px 8px; border-radius: 8px; border-width: 2px; background-color: var(--color-card); }
+.talent-node--major { border-radius: 16px; }
+.talent-node--locked { opacity: 1; border-color: rgba(82, 100, 124, 0.55); background-color: rgb(24, 32, 44); }
+.talent-node--locked .talent-node__name { color: var(--color-text-muted); }
+.talent-node--locked .talent-node__rank { color: rgb(110, 124, 142); }
+.talent-node--selected { border-color: rgb(96, 165, 250); background-color: var(--color-selected); }
+.talent-node__meta { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; margin: 0 0 1px 0; }
+.talent-node__tag { font-size: 11px; letter-spacing: 2px; color: var(--color-money); margin: 0 6px 0 0; padding: 0; }
+.talent-node__cost { font-size: 12px; color: var(--color-money); margin: 0; padding: 0; }
+.talent-node__name { font-size: 16px; -unity-text-align: middle-center; white-space: normal; flex-shrink: 1; max-width: 100%; margin: 0; padding: 0; color: var(--color-text); -unity-font-style: bold; }
+.talent-node__rank { font-size: 13px; -unity-text-align: middle-center; flex-shrink: 0; margin: 1px 0 0 0; padding: 0; color: var(--color-accent-text); white-space: nowrap; }
+.talent-node__segs { flex-direction: row; justify-content: center; flex-shrink: 0; height: 7px; margin-top: 4px; width: 100%; max-width: 120px; }
+.talent-seg { flex-grow: 1; flex-basis: 0; min-width: 4px; max-width: 18px; height: 7px; margin: 0 1px; border-radius: 2px; background-color: rgb(46, 58, 78); }
+.talent-seg--on { background-color: var(--color-better); }
+.talent-seg--pending { background-color: rgba(74, 222, 128, 0.35); border-width: 1px; border-color: var(--color-better); }
+.talent-node--maxed .talent-seg--on { background-color: var(--color-money); }
+.talent-node--available .talent-node__name { color: var(--color-text); }
+
+
+/* ======================================================================================
+ * Adaptive spacing refinement: detail panels and small collections of controls may breathe; dense lists stay compact.
+ * Rows grow into spare height only up to a cap, so a tall window gets comfortable rows and never absurdly tall ones.
+ * ====================================================================================== */
+
+/* ---- Attributes: roomier rows, aligned panels, readable descriptions ---- */
+.pg-fill .pg-attr { max-height: 58px; margin-bottom: 2px; }
+.pg-fill .pg-attr > .pg-row { padding: 3px 8px; min-height: 36px; }
+.pg-fill .pg-row__name { width: 124px; font-size: 18px; }
+.pg-fill .pg-row__desc { font-size: 16px; color: var(--color-text); opacity: 0.85; }
+.pg-fill .pg-row__value { width: 54px; font-size: 18px; }
+.pg-fill .pg-btn-row .button { height: 28px; min-width: 38px; margin-left: 5px; padding: 0 6px; font-size: 15px; }
+.pg-fill .pg-attr > .pg-row .pg-row__note { margin: 0 0 2px 134px; }
+.pg-fill .pg-col > .card > .stat-line { padding: 3px 4px; min-height: 30px; max-height: 50px; }
+.pg-fill .stat-line__label, .pg-fill .stat-line__value { font-size: 17px; }
+.pg-fill .pg-col > .card { padding: 8px 12px; }
+.pg-headcard { padding: 6px 12px; }
+.pg-headline__text { font-size: 17px; }
+
+/* ---- Inventory weapon details: bigger preview, airier table, bigger actions ---- */
+.inventory-right .details { padding: 2px 2px 6px 2px; }
+.inventory-right .weapon-preview { flex-grow: 5; min-height: 210px; margin-bottom: 4px; }
+.inventory-right .weapon-preview__hint { margin-bottom: 6px; }
+.inventory-right .card-title { margin-top: 4px; margin-bottom: 2px; }
+.inventory-right .quality-row { margin-top: 6px; }
+.inventory-right .bar--thin { height: 12px; margin-top: 2px; margin-bottom: 8px; border-radius: 6px; }
+.inventory-right .dps-banner { margin-top: 8px; margin-bottom: 8px; padding: 8px 14px; }
+.inventory-right .dps-banner__value { font-size: 28px; }
+.inventory-right .dps-banner__sub { font-size: 15px; }
+.inventory-right .stat-table { margin-top: 6px; margin-bottom: 8px; padding-top: 4px; border-top-width: 1px; border-color: var(--color-border); flex-grow: 2; }
+.inventory-right .stat-table > .stat-row { min-height: 30px; max-height: 44px; padding: 3px 0; }
+.inventory-right .stat-row__label, .inventory-right .stat-row__equipped, .inventory-right .stat-row__selected { font-size: 17px; }
+.inventory-right .stat-row__change { font-size: 16px; }
+.inventory-right .sell-row { margin-top: 6px; padding-top: 6px; border-top-width: 1px; border-color: var(--color-border); flex-shrink: 0; }
+.inventory-right .button { height: 36px; flex-shrink: 0; margin-top: 4px; margin-bottom: 4px; }
+.inventory-right .button--half { height: 34px; }
+
+/* ---- Shooting Range robot detail: header, production tiles, two aligned sections ---- */
+.range-robot-tiles { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 4px 0 8px 0; }
+.range-robot-tile { flex-grow: 1; flex-basis: 0; min-width: 110px; margin: 0 6px 0 0; padding: 4px 10px; border-radius: 4px; border-width: 1px; border-color: rgba(82, 100, 124, 0.45); background-color: var(--color-card); }
+.range-robot-tile__caption { font-size: 13px; color: var(--color-text-muted); margin: 0; padding: 0; }
+.range-robot-tile__value { font-size: 24px; color: var(--color-text); margin: 0; padding: 0; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.range-robot-tile--money .range-robot-tile__value { color: var(--color-money); }
+.range-detail-col { padding: 6px 10px; margin-right: 10px; border-radius: 4px; border-width: 1px; border-color: rgba(82, 100, 124, 0.35); background-color: rgba(8, 12, 18, 0.35); }
+.range-detail-col .section-label { font-size: 14px; letter-spacing: 2px; margin: 0 0 4px 0; }
+#right-scroll .range-detail-col > .stat-line { min-height: 30px; max-height: 48px; padding: 2px 4px; }
+#right-scroll .range-detail-col .stat-line__label, #right-scroll .range-detail-col .stat-line__value { font-size: 17px; }
+.density--compact .range-robot-tile__value { font-size: 22px; }
+.density--comfortable .range-robot-tile { padding: 8px 12px; }
+.range-action { height: 30px; margin: 0 8px 4px 0; padding: 0 14px; }
+.range-summary { padding: 4px 2px; }
+.range-summary__line { margin: 0 0 3px 0; }
+
+
+/* ======================================================================================
+ * Inventory weapon details (restructured): facts and comparison in .details-scroll, actions pinned in .details-footer.
+ * Code (InventoryPageView.FitPreview) sets the preview height so that everything fits: it grows when there is room (max 380),
+ * shrinks to a minimum (110) when not, and only then does the scroll view scroll. The actions never scroll.
+ * ====================================================================================== */
+#details-scroll > .unity-scroll-view__content-container { flex-grow: 0; }
+.inventory-right { padding: 10px 12px; }
+.inventory-right .details { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; padding: 0; }
+.details-scroll { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.details-footer { flex-shrink: 0; padding-top: 6px; margin-top: 4px; border-top-width: 1px; border-color: var(--color-border); }
+.detail-head { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; margin-bottom: 4px; }
+.detail-head__name { font-size: 26px; margin: 0; white-space: normal; flex-shrink: 1; }
+.detail-head__sub { margin: 0 0 0 12px; flex-shrink: 0; white-space: nowrap; }
+.inventory-right .weapon-preview { flex-grow: 0; flex-shrink: 0; height: 200px; min-height: 110px; max-height: 380px; margin-bottom: 2px; }
+.inventory-right .weapon-preview__hint { margin: 0 0 2px 0; font-size: 12px; }
+.inventory-right .quality-row { margin-top: 4px; margin-bottom: 0; }
+.inventory-right .bar--thin { height: 10px; margin: 2px 0 6px 0; }
+.inventory-right .dps-banner--compact { flex-direction: row; align-items: center; justify-content: space-between; margin: 2px 0 4px 0; padding: 4px 12px; flex-shrink: 0; }
+.inventory-right .dps-banner--compact .dps-banner__title { font-size: 14px; letter-spacing: 1px; }
+.inventory-right .dps-banner--compact .dps-banner__value { font-size: 22px; margin: 0; }
+.inventory-right .dps-banner--compact .dps-banner__sub { display: none; }
+.inventory-right .stat-table { flex-grow: 0; flex-shrink: 0; margin: 2px 0 4px 0; padding-top: 2px; }
+.inventory-right .stat-table > .stat-row { flex-grow: 0; min-height: 26px; max-height: 34px; padding: 2px 0; align-items: center; }
+.inventory-right .stat-row__label, .inventory-right .stat-row__equipped, .inventory-right .stat-row__selected { font-size: 16px; }
+.inventory-right .stat-row__change { font-size: 15px; }
+.inventory-right .stat-row--header .stat-row__label, .inventory-right .stat-row--header .stat-row__equipped, .inventory-right .stat-row--header .stat-row__selected, .inventory-right .stat-row--header .stat-row__change { font-size: 12px; color: var(--color-text-muted); }
+.details-footer .sell-row { margin: 0 0 4px 0; padding-top: 0; border-top-width: 0; }
+.details-footer .button { height: 38px; margin: 0 0 4px 0; }
+.details-footer .button--half { height: 34px; }
+.details-footer .button-row .button--half { margin-right: 6px; }
+.details-footer .text { margin: 0; }
+
+
+/* ======================================================================================
+ * Progress bars (shared component, see StatBarView). One look everywhere:
+ *   - the bar is a clean 14 px track + fill, no text on it (.bar--slim is the default look now);
+ *   - its text is a .bar-label ABOVE it, right-aligned (or inline in a card's title row), always fully visible;
+ *   - HUD bars (.bar--inside) keep centred text inside, with enough height and a shadow for every fill level;
+ *   - states: empty (no fill), partial, full (xp bars turn gold), maximum level (label says so, bar full).
+ * ====================================================================================== */
+.bar-label { align-self: stretch; -unity-text-align: middle-right; font-size: var(--font-size-small); color: var(--color-text); margin: 0 0 2px 0; padding: 0 1px; min-height: 18px; white-space: nowrap; flex-shrink: 0;
+    -unity-font: url("../../StyleLab/Resources/Fonts/Barlow-SemiBold.ttf"); -unity-font-style: normal; }
+.bar-label--inline { align-self: center; flex-grow: 1; flex-shrink: 1; margin: 0 12px 0 8px; min-height: 0; overflow: hidden; }
+.theme .bar { height: 14px; flex-shrink: 0; }
+.theme .bar--slim { height: 14px; }
+.theme.density--compact .bar, .density--compact .bar { height: 12px; }
+.density--compact .skill-row .bar { height: 12px; margin: 2px 0; }
+.density--comfortable .bar { height: 16px; }
+.bar--full .bar__fill--xp { background-color: var(--color-money); }
+.bar--empty .bar__fill { min-width: 0; }
+
+/* HUD and boss bars: text stays inside the bar, centred, readable at every fill percentage */
+.bar--inside .bar__text { -unity-text-align: middle-center; padding: 0; margin: 0; overflow: visible; white-space: nowrap; font-size: 15px; color: rgb(255, 255, 255); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); }
+.hud-bars .bar--inside.bar--health { height: 24px; }
+.hud-bars .bar--inside.bar--xp { height: 22px; }
+.density--compact .hud-bars .bar--inside.bar--health { height: 24px; }
+.density--compact .hud-bars .bar--inside.bar--xp { height: 22px; }
+.density--comfortable .hud-bars .bar--inside.bar--health { height: 26px; }
+.density--comfortable .hud-bars .bar--inside.bar--xp { height: 24px; }
+.theme .inventory-right .bar--thin { height: 10px; }
+
+/* ======================================================================================================
+ * Phase 9.1: industrial pages (Materials, Crafting, Salvaging, Mining, Manufacturing, Research, Automation).
+ * Responsive proportions are set in code (selection panel 35-45 % of the width); these classes only style.
+ * ====================================================================================================== */
+.ind-root { flex-grow: 1; flex-direction: column; min-height: 0; }
+.ind-head { flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; margin-bottom: 6px; }
+.ind-head__title { font-size: 28px; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; color: var(--color-text); margin-right: 14px; flex-shrink: 0; }
+.ind-head__hint { flex-grow: 1; flex-shrink: 1; font-size: var(--font-size-small); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ind-money { flex-shrink: 0; color: var(--color-money); font-size: 20px; margin-left: 10px; }
+.ind-stats { flex-direction: row; flex-shrink: 0; margin-bottom: 6px; }
+.ind-stat { flex-grow: 1; flex-basis: 0; background-color: var(--color-panel-solid); border-width: 1px; border-color: rgb(46, 60, 82); border-radius: 5px; padding: 4px 10px; margin-right: 6px; }
+.ind-stat__label { font-size: 13px; color: var(--color-text-muted); }
+.ind-stat__value { font-size: 22px; color: var(--color-text); -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; }
+.ind-split { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.ind-left { flex-shrink: 0; flex-direction: column; min-width: 300px; min-height: 0; margin-right: 10px; }
+.ind-right { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 0; flex-direction: column; background-color: var(--color-panel-solid); border-width: 1px; border-color: rgb(46, 60, 82); border-radius: 6px; padding: 8px 12px; }
+.ind-toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; }
+.ind-toolbar .chip { margin-bottom: 4px; padding: 2px 10px; }
+.ind-list { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.ind-grid { flex-direction: row; flex-wrap: wrap; align-items: flex-start; padding: 2px 0; }
+.ind-tile { flex-shrink: 0; height: 88px; align-items: center; justify-content: center; margin: 3px; padding: 4px; background-color: var(--color-panel-solid); border-width: 1px; border-color: rgb(46, 60, 82); border-radius: 6px; }
+.ind-tile:hover { background-color: var(--color-hover); border-color: var(--color-border-strong); }
+.ind-tile--selected { background-color: var(--color-selected); border-color: var(--color-accent); }
+.ind-tile--empty { opacity: 0.55; }
+.ind-tile__name { font-size: 15px; color: var(--color-text); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-text-align: middle-center; margin-top: 2px; }
+.ind-tile__qty { font-size: 18px; color: var(--color-text); -unity-text-align: middle-center; }
+.ind-dot { position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 5px; }
+.ind-dot--good { background-color: var(--color-better); }
+.ind-dot--bad { background-color: var(--color-worse); }
+.ind-row { flex-direction: row; align-items: center; flex-shrink: 0; height: 42px; padding: 0 8px; margin-bottom: 2px; background-color: var(--color-panel-solid); border-width: 1px; border-color: rgb(46, 60, 82); border-radius: 4px; }
+.ind-row:hover { background-color: var(--color-hover); }
+.ind-row--selected { background-color: var(--color-selected); border-color: var(--color-accent); }
+.ind-row--locked { opacity: 0.6; }
+.ind-row__name { flex-grow: 1; flex-shrink: 1; min-width: 0; font-size: 18px; margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--color-text); }
+.ind-row__sub { font-size: 13px; color: var(--color-text-muted); flex-shrink: 0; margin-left: 8px; }
+.ind-row__right { flex-shrink: 0; font-size: 16px; color: var(--color-text); margin-left: 8px; -unity-text-align: middle-right; min-width: 64px; }
+.ind-head2 { flex-direction: row; align-items: center; flex-shrink: 0; margin-bottom: 4px; }
+.ind-head2__name { font-size: 28px; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; color: var(--color-text); margin-left: 10px; flex-shrink: 1; white-space: normal; }
+.ind-head2__sub { font-size: 14px; color: var(--color-text-muted); margin-left: 10px; flex-shrink: 0; }
+.ind-big { font-size: 40px; -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; color: var(--color-text); }
+.ind-section { font-size: 13px; letter-spacing: 2px; color: var(--color-text-muted); margin: 8px 0 3px 0; flex-shrink: 0; border-bottom-width: 1px; border-color: rgb(46, 60, 82); }
+.ind-kv { flex-direction: row; justify-content: space-between; align-items: center; flex-shrink: 0; padding: 3px 0; }
+.ind-kv__key { color: var(--color-text-muted); font-size: var(--font-size-small); margin-right: 10px; flex-shrink: 0; }
+.ind-kv__value { color: var(--color-text); font-size: 17px; flex-shrink: 1; white-space: normal; -unity-text-align: middle-right; }
+.ind-good { color: var(--color-better); }
+.ind-bad { color: var(--color-worse); }
+.ind-warn { color: var(--color-money); }
+.ind-muted { color: var(--color-text-muted); }
+.ind-link { color: var(--color-accent-text); -unity-font-style: bold; margin-right: 10px; white-space: normal; }
+.ind-link:hover { color: var(--color-text); }
+.ind-links { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
+.ind-cost { flex-direction: row; align-items: center; flex-shrink: 0; padding: 2px 0; }
+.ind-cost__name { flex-grow: 1; flex-shrink: 1; margin-left: 8px; font-size: 17px; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ind-cost__qty { flex-shrink: 0; font-size: 17px; margin-left: 8px; }
+.ind-cost__mark { width: 18px; flex-shrink: 0; font-size: 16px; -unity-text-align: middle-center; }
+.ind-actions { flex-direction: row; flex-wrap: wrap; align-items: center; flex-shrink: 0; border-top-width: 1px; border-color: rgb(46, 60, 82); padding-top: 8px; margin-top: 6px; }
+.ind-actions .button { margin-right: 8px; margin-bottom: 2px; }
+.ind-actions__note { flex-grow: 1; font-size: 14px; color: var(--color-text-muted); white-space: normal; margin-right: 8px; }
+.ind-barrow { flex-shrink: 0; margin: 3px 0 5px 0; }
+.ind-barrow__label { flex-direction: row; justify-content: space-between; font-size: 14px; color: var(--color-text-muted); }
+.ind-bar { height: 10px; border-radius: 3px; background-color: var(--color-bar-background); border-width: 1px; border-color: rgb(46, 60, 82); flex-shrink: 0; }
+.ind-bar__fill { height: 100%; border-radius: 2px; background-color: var(--color-xp); }
+.ind-bar__fill--good { background-color: var(--color-better); }
+.ind-bar__fill--bad { background-color: var(--color-worse); }
+.ind-bar__fill--money { background-color: var(--color-money); }
+.ind-card { flex-shrink: 0; padding: 8px 10px; margin: 3px; background-color: var(--color-panel-solid); border-width: 1px; border-color: rgb(46, 60, 82); border-radius: 6px; }
+.ind-card:hover { background-color: var(--color-hover); }
+.ind-card--selected { background-color: var(--color-selected); border-color: var(--color-accent); }
+.ind-card--locked { opacity: 0.72; }
+.ind-card__title { font-size: 18px; color: var(--color-text); -unity-font: url("../../StyleLab/Resources/Fonts/BarlowCondensed-Bold.ttf"); -unity-font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ind-card__status { font-size: 13px; color: var(--color-text-muted); }
+.ind-card__line { font-size: 13px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ind-pill { font-size: 12px; padding: 0 8px; border-radius: 9px; border-width: 1px; border-color: var(--color-border); color: var(--color-text-muted); margin-left: 8px; flex-shrink: 0; }
+.ind-pill--good { color: var(--color-better); border-color: var(--color-better); }
+.ind-pill--warn { color: var(--color-money); border-color: var(--color-money); }
+.ind-pill--bad { color: var(--color-worse); border-color: var(--color-worse); }
+.ind-preview { flex-shrink: 0; background-color: rgb(14, 20, 30); border-radius: 6px; border-width: 1px; border-color: rgb(46, 60, 82); align-items: center; justify-content: center; margin-bottom: 6px; overflow: hidden; }
+.ind-thumb { width: 96px; height: 60px; flex-shrink: 0; background-size: contain; -unity-background-scale-mode: scale-to-fit; }
+.ind-thumb--large { width: 100%; height: 100%; }
+.ind-flow { flex-direction: row; align-items: center; justify-content: center; flex-shrink: 0; padding: 6px 0; }
+.ind-flow__arrow { font-size: 26px; color: var(--color-accent-text); margin: 0 14px; }
+.ind-flow__box { align-items: center; margin: 0 6px; min-width: 90px; }
+.ind-table-head { flex-direction: row; flex-shrink: 0; padding: 2px 8px; color: var(--color-text-muted); font-size: 13px; border-bottom-width: 1px; border-color: var(--color-border); }
+.ind-cell { flex-grow: 1; flex-basis: 0; font-size: 15px; -unity-text-align: middle-right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ind-cell--name { flex-grow: 2; -unity-text-align: middle-left; font-size: 16px; color: var(--color-text); }
+.ind-banner { flex-direction: row; flex-shrink: 0; align-items: center; padding: 6px 10px; margin-bottom: 6px; border-radius: 5px; border-width: 1px; border-color: var(--color-border); background-color: var(--color-panel-solid); }
+.ind-banner--warn { border-color: var(--color-money); background-color: rgb(58, 42, 22); }
+.ind-banner--bad { border-color: var(--color-worse); background-color: rgb(60, 30, 30); }
+.ind-node { position: absolute; flex-direction: row; align-items: center; padding: 4px 8px; background-color: var(--color-panel-solid); border-width: 2px; border-color: var(--color-border); border-radius: 6px; overflow: hidden; }
+.ind-node:hover { border-color: var(--color-border-strong); background-color: var(--color-hover); }
+.ind-node--available { border-color: var(--color-accent); }
+.ind-node--progress { border-color: var(--color-money); }
+.ind-node--maxed { border-color: var(--color-better); }
+.ind-node--locked { opacity: 0.55; }
+.ind-node--selected { background-color: var(--color-selected); }
+.ind-node__name { font-size: 15px; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -unity-font-style: bold; }
+.ind-node__sub { font-size: 12px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ind-node__text { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 6px; }
+.ind-hero { flex-shrink: 0; background-color: rgb(14, 20, 30); border-radius: 6px; border-width: 1px; border-color: rgb(46, 60, 82); margin-bottom: 8px; }
+.ind-center { flex-grow: 1; flex-direction: row; min-height: 0; }
+.ind-two { flex-direction: row; flex-shrink: 0; }
+.ind-two > * { flex-grow: 1; flex-basis: 0; margin-right: 14px; min-width: 0; }
+.ind-node--good { border-color: var(--color-better); }
+.ind-node--bad { border-color: rgb(248, 113, 113); }
+
+/* Phase 9.1 fix: two/three-line stacks. .ind-row__name has flex-grow for single-line rows; inside a column it stretched vertically and overlapped the next label. */
+.ind-stack { flex-grow: 1; flex-shrink: 1; min-width: 0; flex-direction: column; justify-content: center; margin-left: 8px; }
+.ind-l1 { font-size: 18px; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-grow: 0; flex-shrink: 0; margin: 0; padding: 0; -unity-text-align: middle-left; }
+.ind-l1--wrap { white-space: normal; }
+.ind-l2 { font-size: 14px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-grow: 0; flex-shrink: 0; margin: 0; padding: 2px 0 0 0; -unity-text-align: middle-left; }
+.ind-row--tall { height: auto; min-height: 60px; padding-top: 5px; padding-bottom: 5px; }
+.ind-row__right { white-space: nowrap; }

@@ -42,13 +42,17 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="inventory-right" class="inventory-right card">
-          <ui:ScrollView name="details-scroll" class="range-fill">
             <ui:Label name="details-empty" class="text text--muted" text="Select a weapon to see its details and compare it with your equipped weapon." />
+            <!-- Layout rule: the facts and the comparison sit in details-scroll (its preview shrinks or grows to the space, code sets its height;
+                 it only scrolls when even the minimum does not fit); the actions are in details-footer OUTSIDE the scroll, so they are always reachable. -->
             <ui:VisualElement name="details" class="details">
+              <ui:ScrollView name="details-scroll" class="details-scroll">
+                <ui:VisualElement class="detail-head">
+                    <ui:Label name="detail-name" class="card-title detail-head__name" text="" />
+                    <ui:Label name="detail-subtitle" class="text text--small text--muted detail-head__sub" text="" />
+                </ui:VisualElement>
                 <ui:VisualElement name="detail-preview" class="weapon-preview" />
                 <ui:Label name="detail-preview-hint" class="text text--small text--muted weapon-preview__hint" text="Drag to rotate" />
-                <ui:Label name="detail-name" class="card-title" text="" style="white-space: normal;" />
-                <ui:Label name="detail-subtitle" class="text text--small text--muted" text="" />
 
                 <ui:VisualElement class="split-row quality-row">
                     <ui:Label name="quality-label" class="text text--small" text="Roll quality" />
@@ -58,7 +62,7 @@
                     <ui:VisualElement class="bar__fill bar__fill--quality" />
                 </ui:VisualElement>
 
-                <ui:VisualElement name="dps-banner" class="dps-banner">
+                <ui:VisualElement name="dps-banner" class="dps-banner dps-banner--compact">
                     <ui:Label class="dps-banner__title" text="BASE DPS: SELECTED vs EQUIPPED" />
                     <ui:Label name="dps-banner-value" class="dps-banner__value delta--same" text="" />
                     <ui:Label name="dps-banner-sub" class="dps-banner__sub" text="" />
@@ -90,6 +94,18 @@
                         <ui:Label class="stat-row__selected" text="" />
                         <ui:Label class="stat-row__change" text="" />
                     </ui:VisualElement>
+                    <ui:VisualElement name="row-effective-dps" class="stat-row">
+                        <ui:Label class="stat-row__label" text="Effective DPS" />
+                        <ui:Label class="stat-row__equipped" text="" />
+                        <ui:Label class="stat-row__selected" text="" />
+                        <ui:Label class="stat-row__change" text="" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="row-expected-dps" class="stat-row">
+                        <ui:Label class="stat-row__label" text="Expected DPS (crits)" />
+                        <ui:Label class="stat-row__equipped" text="" />
+                        <ui:Label class="stat-row__selected" text="" />
+                        <ui:Label class="stat-row__change" text="" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="row-bullet-speed" class="stat-row">
                         <ui:Label class="stat-row__label" text="Bullet speed" />
                         <ui:Label class="stat-row__equipped" text="" />
@@ -103,13 +119,12 @@
                         <ui:Label class="stat-row__change" text="" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label class="text text--small text--muted" text="Base weapon stats. Your character training is applied on top and never changes the weapon." />
-
+            </ui:ScrollView>
+            <ui:VisualElement name="details-footer" class="details-footer">
                 <ui:VisualElement class="split-row sell-row">
                     <ui:Label name="sell-value-label" class="text" text="Sell value" />
                     <ui:Label name="sell-value" class="text text--money" text="" />
                 </ui:VisualElement>
-
                 <ui:Button name="equip-button" class="button button--primary" text="Equip weapon" />
                 <ui:VisualElement class="button-row">
                     <ui:Button name="lock-button" class="button button--half" text="Lock" />
@@ -117,7 +132,7 @@
                 </ui:VisualElement>
                 <ui:Label name="sell-hint" class="text text--small text--muted" text=" " />
             </ui:VisualElement>
-          </ui:ScrollView>
+            </ui:VisualElement>
         </ui:VisualElement>
 
     </ui:VisualElement>

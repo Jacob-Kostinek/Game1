@@ -178,7 +178,7 @@ namespace InfinityForge.Progression
                 // ---- skills ----
                 True("30 skills", SkillCatalog.All.Count == 30);
                 int active = 0; foreach (SkillDefinition d in SkillCatalog.All) if (d.Active) active++;
-                Check("12 active skills", active, 12);
+                Check("21 active skills (Phase 9 activated 7 gathering/crafting skills)", active, 21);
                 Check("milestone weights total", SkillCatalog.MilestoneWeightAt(120), 17);
                 var skills = new SkillState(() => bal);
                 var seen = new List<int>(); var miles = new List<int>();
@@ -190,7 +190,7 @@ namespace InfinityForge.Progression
                 True("milestones 5 and 10 announced once", miles.Count == 2 && miles[0] == 5 && miles[1] == 10);
                 skills.AddXp("combat", 1d);
                 True("no repeated milestones", miles.Count == 2);
-                True("future skills get no XP", !skills.AddXp("boss_hunting", 1000d));
+                True("future skills get no XP", !skills.AddXp("exploration", 1000d));
                 True("unknown skills get no XP", !skills.AddXp("not_a_skill", 1000d));
                 True("negative / NaN XP refused", !skills.AddXp("combat", -5d) && !skills.AddXp("combat", double.NaN));
                 skills.SetLevel("slayer", 120);
@@ -211,8 +211,8 @@ namespace InfinityForge.Progression
                 True("skill bonuses collected", skillBonuses.Count > 0);
 
                 // ---- talents ----
-                True("50 talents", TalentCatalog.All.Count == 50);
-                True("more talent ranks than points at the cap", TalentCatalog.TotalPointCost > 119 * 2);
+                True("51 talents (Combat 11, other branches 10)", TalentCatalog.All.Count == 51);
+                True("more talent ranks than points at the cap", TalentCatalog.TotalPointCost > 119);
                 bool prereqOk = true;
                 foreach (TalentDefinition t in TalentCatalog.All)
                 {
@@ -229,10 +229,13 @@ namespace InfinityForge.Progression
                 True("root talent available", talents.AddPending("combat_sharpened_rounds"));
                 True("locked talent refused", !talents.AddPending("combat_overwhelming_force"));
                 True("prerequisite order enforced", !talents.AddPending("combat_pistol_focus"));
-                True("child needs parent first", talents.AddPending("combat_keen_eye"));
-                True("removing a required parent is refused", !talents.RemovePending("combat_sharpened_rounds"));
-                Check("pending spends points", talents.Available, 27);
-                Check("confirm ranks", talents.ConfirmPending(), 2);
+                True("child refused until the branch has enough points", !talents.AddPending("combat_keen_eye"));
+                True("second rank of the parent", talents.AddPending("combat_sharpened_rounds"));
+                True("third rank of the parent", talents.AddPending("combat_sharpened_rounds"));
+                True("child allowed after the parent and branch points", talents.AddPending("combat_keen_eye"));
+                True("removing a point the child's branch requirement needs is refused", !talents.RemovePending("combat_sharpened_rounds"));
+                Check("pending spends points", talents.Available, 25);
+                Check("confirm ranks", talents.ConfirmPending(), 4);
                 Check("rank saved", talents.Rank("combat_keen_eye"), 1);
                 var tb = new List<StatBonus>(); talents.Collect(tb);
                 True("talent bonuses collected", tb.Count == 2);

@@ -98,6 +98,17 @@ namespace InfinityForge.Progression
                 if (kv.Key == id || kv.Value <= 0 || !TalentCatalog.TryGet(kv.Key, out TalentDefinition other)) continue;
                 for (int i = 0; i < other.Prereqs.Length; i++) if (other.Prereqs[i].id == id && newTotal < other.Prereqs[i].rank) return false;
             }
+            // The branch-points requirement of a pending node must still hold without the removed point (and without the node's own points).
+            if (TalentCatalog.TryGet(id, out TalentDefinition removed))
+            {
+                int branchAfter = BranchPoints(removed.Branch, true) - removed.CostPerRank;
+                foreach (var kv in pending)
+                {
+                    if (kv.Value <= 0 || !TalentCatalog.TryGet(kv.Key, out TalentDefinition other) || other.Branch != removed.Branch || other.Id == id) continue;
+                    int ownPoints = TotalRank(other.Id) * other.CostPerRank;
+                    if (branchAfter - ownPoints < other.RequiredBranchPoints) return false;
+                }
+            }
             if (p == 1) pending.Remove(id); else pending[id] = p - 1;
             PendingChanged?.Invoke();
             return true;

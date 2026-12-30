@@ -15,5 +15,7 @@ namespace InfinityForge.Saving
         public double shotsPerSecond;
         public double damageRollQuality;
         public double fireRateRollQuality;
+        /// <summary>Phase 9 (save v6). Missing in older saves = 0.</summary>
+        public int enhancementRank;
     }
 }

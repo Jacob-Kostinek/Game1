@@ -147,6 +147,8 @@ namespace InfinityForge.Saving
                 CaptureWeapons(data);
                 CaptureShootingRange(data);
                 CaptureProgression(data);
+                data.world = InfinityForge.World.WorldRuntime.Export();
+                data.industry = InfinityForge.Industry.IndustryRuntime.Export();     // Phase 9
                 service.Save(data); // also verifies the written file before replacing the old save
 
                 LastSaveUnixSeconds = data.lastSavedUnixSeconds;
@@ -291,8 +293,19 @@ namespace InfinityForge.Saving
         {
             if (offlineProcessed) return;
             offlineProcessed = true;
+            // Phase 9: settle industry first (mining, machines, research) so the save the range settlement commits already contains it. The timestamp is replaced BEFORE settling,
+            // so a reload can never pay the same time twice.
+            if (service != null && !savingBlocked)
+            {
+                ProgressionBinder.EnsureBoundNow();
+                IndustryOffline = InfinityForge.Industry.ProductionEngine.SettleOffline(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            }
             RunOfflineStartup();
+            if (IndustryOffline != null && IndustryOffline.processed && IndustryOffline.production.Any && (OfflineSession == null || !OfflineSession.Committed)) SaveNow();
         }
+
+        /// <summary>Phase 9: what industry produced while the game was closed (null before the first start settlement).</summary>
+        public InfinityForge.Industry.ProductionEngine.OfflineReport IndustryOffline { get; private set; }
 
         private void RunOfflineStartup()
         {
@@ -315,6 +328,8 @@ namespace InfinityForge.Saving
             if (savingBlocked) return SaveActionResult.Fail("Saving is switched off, so no offline payout can be committed.");
 
             shootingRange.Production.DevRewindSettledTime(hours * 3600d);
+            InfinityForge.Industry.IndustryRuntime.LastSettledUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - (long)(hours * 3600d);
+            IndustryOffline = InfinityForge.Industry.ProductionEngine.SettleOffline(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             RunOfflineStartup();
             return OfflineSession != null
                 ? SaveActionResult.Ok($"Simulated {hours:0.##} h away: earned {OfflineSession.Award.MoneyEarned:0}.")
@@ -346,6 +361,10 @@ namespace InfinityForge.Saving
             ProgressionRuntime.Talents.ResetAll();
             ProgressionRuntime.Skills.ResetAll();
             SkillXpSources.ClearBuffers();
+            InfinityForge.World.WorldRuntime.Reset();
+            InfinityForge.Industry.IndustryRuntime.Reset();
+            InfinityForge.Industry.MaterialDrops.ClearAll();
+            if (InfinityForge.World.ArenaDirector.Instance != null) InfinityForge.World.ArenaDirector.Instance.ClearSessionState();
         }
 
         // ---- Character progression (save version 4) ----
@@ -397,6 +416,10 @@ namespace InfinityForge.Saving
             playerWallet.Wallet.SetBalance(data.money);
             if (playerLevel != null && playerLevel.Level != null) playerLevel.Level.SetTotalXp(data.totalXp);
             RestoreProgression(data);
+            InfinityForge.World.WorldRuntime.Import(data.world);   // Phase 8: unknown ids are kept, invalid values repaired, the current arena falls back to Greenfields
+            if (InfinityForge.World.ArenaDirector.Instance != null) InfinityForge.World.ArenaDirector.Instance.ClearSessionState();
+            InfinityForge.Industry.IndustryRuntime.Import(data.industry);   // Phase 9: unknown ids are kept, invalid values repaired, completed research is never dropped
+            ProgressionRuntime.NotifyBonusesChanged();
 
             RestoreWeapons(data);
             RestoreShootingRange(data);

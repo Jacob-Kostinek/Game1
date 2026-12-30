@@ -12,10 +12,11 @@ namespace InfinityForge.Saving
             definitionId = weapon.DefinitionId,
             rarity = (int)weapon.Rarity,
             itemLevel = weapon.ItemLevel,
-            damage = weapon.Damage,
+            damage = weapon.BaseDamage,
             shotsPerSecond = weapon.ShotsPerSecond,
             damageRollQuality = weapon.DamageRollQuality,
-            fireRateRollQuality = weapon.FireRateRollQuality
+            fireRateRollQuality = weapon.FireRateRollQuality,
+            enhancementRank = weapon.EnhancementRank
         };
 
         /// <summary>
@@ -41,7 +42,8 @@ namespace InfinityForge.Saving
                 saved.id, saved.definitionId, (Rarity)saved.rarity, saved.itemLevel,
                 saved.damage, saved.shotsPerSecond,
                 Math.Max(0d, Math.Min(1d, saved.damageRollQuality)),
-                Math.Max(0d, Math.Min(1d, saved.fireRateRollQuality)));
+                Math.Max(0d, Math.Min(1d, saved.fireRateRollQuality)),
+                saved.enhancementRank);
             problem = null;
             return true;
         }

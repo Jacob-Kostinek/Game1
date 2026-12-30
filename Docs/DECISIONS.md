@@ -409,3 +409,30 @@ The director closed the Visual Development Milestone on qualitative approval ("T
 - Skills and Talents are real pages (K, T); the Character page is restructured at runtime into tabs.
 - Progression config is optional (`Resources/ProgressionConfig`); code defaults make the game work with no Unity setup.
 - Phase 8 not started; arenas are only documented.
+
+---
+## Phase 7 approval (2026-12-29)
+The director approved Phase 7 qualitatively ("Phase 7 looks good"). No itemised test, save-migration test or performance number was reported, so none is marked verified.
+
+## Phase 8 decisions
+- Enemy stats are fixed per arena, never scaled to the player. Greenfields keeps its approved 150 m size and 30/5/10 balance (deviation from the 100 m / 100-HP anchor, documented).
+- One runtime `ArenaDirector` drives all enemies; arenas are built at runtime in the single Arena scene (no scene loading).
+- Special spawns roll only for death-triggered replacements (anti-reroll); specials give no rewards when despawned by travel.
+- Lowering the population target banks pending respawns; no admin-despawn rewards.
+- Uncollected loot is stashed per arena in memory only (no auto-loot, no silent destruction without a confirmation).
+- Save version 5 adds the `world` section; v4 migrates with a `.premigration-v4` backup.
+- Boss Hunting is a context-only bonus; XP only from completed encounters.
+- The technical population limit (400) is an unverified guess; 500/1,000 benchmark populations are experimental.
+- Phase 9 not started.
+
+---
+## UI density decisions (2026-12-29)
+- Density is a CSS class on each themed document root (Compact default, Standard = previous look, Comfortable); scale is the PanelSettings reference resolution. Both live in their own `ui_preferences.json`.
+- Panel settings are restored when the game stops so the project asset is not modified.
+- One scroll area per management page; headers, summaries and tabs stay pinned.
+- Upgrade presentation is one reusable component (`UiUpgradeRow`) with descriptions in tooltips; calculations come from the existing rule functions.
+- No gameplay value, cost, effect or save format changed. Phase 9 not started.
+
+---
+## Phase 9 decisions (2026-12-29)
+- Phase 8 and UI refinements approved qualitatively; unperformed tests are not marked verified.

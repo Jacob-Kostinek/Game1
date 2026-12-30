@@ -26,6 +26,9 @@ namespace InfinityForge.Player
         public Vector3 RespawnPosition { get { return respawnPoint != null ? respawnPoint.position : (Application.isPlaying ? startPosition : transform.position); } }
 
         public bool IsRespawning { get; private set; }
+
+        /// <summary>Phase 8: moves the respawn point (arena travel).</summary>
+        public void SetRespawnPosition(Vector3 position) { if (respawnPoint != null) respawnPoint.position = new Vector3(position.x, respawnPoint.position.y, position.z); startPosition = position; }
         public float RemainingSeconds { get; private set; }
 
         private void Awake()

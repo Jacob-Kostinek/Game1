@@ -162,3 +162,7 @@ Full formulas: `PHASE7_PROGRESSION.md`. All numbers live in `ProgressionBalance`
 **Tool:** Ctrl+F3 -> Reports writes the balancing report (levels 1/10/25/50/75/100/120 for the builds Balanced, Max damage, Crit, Attack speed, Survival, Movement, Money, Automation, Loot) with FLAG lines for broken or insignificant combinations. Its weapon, training and skill-level inputs are ASSUMPTIONS listed at the top of the report.
 
 **Open balance concerns:** see PHASE7_PROGRESSION section 14.
+
+---
+## Phase 8 balancing
+Arena anchors (HP/damage/money) are in PHASE8_WORLD.md section 2. Upgrade costs, special-spawn rates and boss multipliers are design values; `WorldSimulator` (Ctrl+F4 -> Reports) calculates time to kill, income, upgrade payback and boss fight length and flags outliers. NOT measured, no report generated yet. Mastery needs about 855k normal-kill equivalents for level 120 (calculated).

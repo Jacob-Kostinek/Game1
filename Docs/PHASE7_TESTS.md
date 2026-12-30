@@ -1,5 +1,7 @@
 # Phase 7 Tests
 
+STATUS: Phase 7 approved qualitatively by the director 2026-12-29; individual items below were not reported and stay UNVERIFIED unless ticked.
+
 All items are UNVERIFIED until the director runs them. Nothing below has been compiled or executed. Do not tick an item without actually doing it.
 
 ## A. Compile and automatic tests

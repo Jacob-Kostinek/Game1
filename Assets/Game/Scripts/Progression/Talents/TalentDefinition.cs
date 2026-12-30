@@ -23,7 +23,8 @@ namespace InfinityForge.Progression
         public BonusSpec[] Effects = Array.Empty<BonusSpec>();   // value per rank
     }
 
-    /// <summary>The initial talent tree: 5 branches x 10 nodes = 50 functional nodes. No auto-fire, auto-loot or auto-target talents exist by design.</summary>
+    /// <summary>The initial talent tree: 5 branches, 51 functional nodes (Combat 11, the others 10). No auto-fire, auto-loot or auto-target talents exist by design.</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class TalentCatalog
     {
         private static List<TalentDefinition> list;
