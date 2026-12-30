@@ -178,7 +178,7 @@ namespace InfinityForge.Progression
                 // ---- skills ----
                 True("30 skills", SkillCatalog.All.Count == 30);
                 int active = 0; foreach (SkillDefinition d in SkillCatalog.All) if (d.Active) active++;
-                Check("21 active skills (Phase 9 activated 7 gathering/crafting skills)", active, 21);
+                Check("23 active skills (Phase 10 activated Pet Training and Beast Mastery)", active, 23);
                 Check("milestone weights total", SkillCatalog.MilestoneWeightAt(120), 17);
                 var skills = new SkillState(() => bal);
                 var seen = new List<int>(); var miles = new List<int>();

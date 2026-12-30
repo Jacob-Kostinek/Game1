@@ -5,6 +5,7 @@ namespace InfinityForge.Saving
     /// never changes weapons the player already owns. Rarity is stored as its permanent number.
     /// Plain data written by Newtonsoft.Json.
     /// </summary>
+    [System.Serializable]
     public class SavedWeapon
     {
         public string id;

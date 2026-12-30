@@ -104,7 +104,7 @@ namespace InfinityForge.UI
                         if (fresh.id == "save") own.displayName = fresh.displayName;
                         if (fresh.id == "inventory" || fresh.id == "character") own.category = fresh.category;
                         // Phase 7: Skills and Talents are real pages now. An older asset may still mark them Coming Soon; the page code builds their content.
-                        if (fresh.id == "skills" || fresh.id == "talents" || fresh.id == "dimensions" || fresh.id == "arenas" || fresh.id == "bosses" || fresh.id == "materials" || fresh.id == "crafting" || fresh.id == "salvaging" || fresh.id == "mining" || fresh.id == "manufacturing" || fresh.id == "research" || fresh.id == "automation") { own.comingSoon = false; own.startsLocked = false; own.category = fresh.category; }
+                        if (fresh.id == "skills" || fresh.id == "talents" || fresh.id == "dimensions" || fresh.id == "arenas" || fresh.id == "bosses" || fresh.id == "materials" || fresh.id == "crafting" || fresh.id == "salvaging" || fresh.id == "mining" || fresh.id == "manufacturing" || fresh.id == "research" || fresh.id == "automation" || fresh.id == "equipment" || fresh.id == "pets" || fresh.id == "shop" || fresh.id == "statistics" || fresh.id == "bestiary" || fresh.id == "collections" || fresh.id == "achievements" || fresh.id == "challenges" || fresh.id == "endgame") { own.comingSoon = false; own.startsLocked = false; own.category = fresh.category; }
                         if (own.shortcut == Key.None && own.alternateShortcut == Key.None) { own.shortcut = fresh.shortcut; own.alternateShortcut = fresh.alternateShortcut; }
                     }
                     result.Add(page);
@@ -136,9 +136,10 @@ namespace InfinityForge.UI
             new PageDefinition { id = "inventory", displayName = "Inventory & Equipment", category = NavigationCategory.Character, iconText = "inventory", shortcut = Key.I },
             new PageDefinition { id = "skills", displayName = "Skills", category = NavigationCategory.Character, iconText = "skills", shortcut = Key.K },
             new PageDefinition { id = "talents", displayName = "Talents", category = NavigationCategory.Character, iconText = "talents", shortcut = Key.T },
-            Soon("pets", "Pets", NavigationCategory.Character, "Collect companions that help you in combat."),
+            new PageDefinition { id = "equipment", displayName = "Equipment", category = NavigationCategory.Character, iconText = "equipment", shortcut = Key.U },
+            new PageDefinition { id = "pets", displayName = "Pets", category = NavigationCategory.Character, iconText = "pets", shortcut = Key.P },
             // Economy
-            Soon("shop", "Shop", NavigationCategory.Economy, "Buy supplies and equipment."),
+            new PageDefinition { id = "shop", displayName = "Shop", category = NavigationCategory.Economy, iconText = "shop" },
             new PageDefinition { id = "materials", displayName = "Materials", category = NavigationCategory.Economy, iconText = "inventory" },
             new PageDefinition { id = "crafting", displayName = "Crafting", category = NavigationCategory.Economy, iconText = "crafting" },
             new PageDefinition { id = "salvaging", displayName = "Salvaging", category = NavigationCategory.Economy, iconText = "salvaging" },
@@ -149,10 +150,12 @@ namespace InfinityForge.UI
             new PageDefinition { id = "research", displayName = "Research", category = NavigationCategory.Automation, iconText = "research" },
             new PageDefinition { id = "automation", displayName = "Automation", category = NavigationCategory.Automation, iconText = "automation" },
             // Progress
-            Soon("statistics", "Statistics", NavigationCategory.Progress, "Lifetime statistics and records."),
-            Soon("bestiary", "Bestiary", NavigationCategory.Progress, "A record of every enemy you have defeated."),
-            Soon("collections", "Collections", NavigationCategory.Progress, "Track the items and sets you have collected."),
-            Soon("achievements", "Achievements", NavigationCategory.Progress, "Goals and milestones with rewards."),
+            new PageDefinition { id = "statistics", displayName = "Statistics", category = NavigationCategory.Progress, iconText = "statistics" },
+            new PageDefinition { id = "bestiary", displayName = "Bestiary", category = NavigationCategory.Progress, iconText = "bestiary" },
+            new PageDefinition { id = "collections", displayName = "Collections", category = NavigationCategory.Progress, iconText = "collections" },
+            new PageDefinition { id = "achievements", displayName = "Achievements", category = NavigationCategory.Progress, iconText = "achievements" },
+            new PageDefinition { id = "challenges", displayName = "Challenges", category = NavigationCategory.Progress, iconText = "target" },
+            new PageDefinition { id = "endgame", displayName = "Milestones", category = NavigationCategory.Progress, iconText = "star" },
             // General
             new PageDefinition { id = "settings", displayName = "Settings", category = NavigationCategory.General, iconText = "settings" },
             new PageDefinition { id = "save", displayName = "Save Management", category = NavigationCategory.General, iconText = "save" },

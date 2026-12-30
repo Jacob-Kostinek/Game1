@@ -26,7 +26,7 @@ namespace InfinityForge.Industry
         public static string ProtectionReason(WeaponInstance w)
         {
             if (w == null || Inventory == null || Inventory.Inventory.Find(w.Id) == null) return "Not in the inventory";
-            if (Equipment != null && Equipment.Slots != null && Equipment.Slots.PrimaryWeapon != null && Equipment.Slots.PrimaryWeapon.Id == w.Id) return "Equipped";
+            if (Equipment != null && Equipment.Slots != null && Equipment.Slots.IsEquipped(w.Id)) return "Equipped";
             if (Inventory.Locks.IsLocked(w.Id)) return "Locked";
             if (Range != null && Range.Facility != null && Range.Facility.FindRobotWithWeapon(w.Id) != null) return "Assigned to a robot";
             return null;

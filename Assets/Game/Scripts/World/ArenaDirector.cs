@@ -339,7 +339,7 @@ namespace InfinityForge.World
             ArenaData a = e.Arena;
             WorldRuntime.ArenaMultipliers(a, out double mm, out double mx, out double ml);
             ClassDef c = e.Class; SpeciesDef s = e.Species;
-            double money = ProgressionRuntime.CombatMoney(a.moneyPerKill * s.money * c.money * mm);
+            double money = ProgressionRuntime.CombatMoney(a.moneyPerKill * s.money * c.money * mm * InfinityForge.Extended.ExtendedRuntime.KillMoneyScale(s.id, e.Classification));
             long xp = ProgressionRuntime.CharacterXpWhole(a.xpPerKill * s.xp * c.xp * mx);
             if (wallet != null) wallet.Wallet.Add(money);
             if (playerLevel != null && playerLevel.Level != null && xp > 0L) playerLevel.Level.AddXp(xp);
@@ -347,9 +347,10 @@ namespace InfinityForge.World
             int drops = 0;
             if (lootSpawner != null && lootTable != null && lootTable.equipmentDropChance > 0d)
             {
-                double chance = a.dropChance / lootTable.equipmentDropChance * c.loot * ml;
+                double chance = a.dropChance / lootTable.equipmentDropChance * c.loot * ml * InfinityForge.Extended.ExtendedRuntime.KillDropScale(s.id, e.Classification);
                 double extra = e.Classification == Classification.Elite ? 0.15 : e.Classification == Classification.Rare ? 0.4 : e.Classification == Classification.Miniboss ? 0.8 : 0d;
-                if (lootSpawner.TryDropArena(lootTable, e.transform.position, chance, a.itemLevelMin, a.itemLevelMax, extra, false) != null) drops = 1;
+                InfinityForge.Extended.GearLoot.ArenaIndex = a.index;
+                if (lootSpawner.TryDropArena(lootTable, e.transform.position, chance, a.itemLevelMin, a.itemLevelMax, extra, false) != null || InfinityForge.Extended.GearLoot.ConsumeDivertFlag()) drops = 1;
             }
             InfinityForge.Industry.IndustryRuntime.AddCount(InfinityForge.Industry.AutomationAim.WantsFire ? "auto_kills" : "manual_kills", 1);
             InfinityForge.Industry.MaterialDrops.OnKill(a, e.Classification, e.transform.position);       // Phase 9 materials: rolled once per kill
@@ -359,6 +360,8 @@ namespace InfinityForge.World
             double ttk = e.FirstDamagedAt >= 0f ? SimTime - e.FirstDamagedAt : 0d;
             WorldRuntime.RecordKill(a, e.Classification, s.id, money, xp, drops);
             window.AddKill(money, xp, drops, ttk);
+            InfinityForge.Extended.ExtendedRuntime.Add("money_kills", money);
+            InfinityForge.Extended.ExtendedRuntime.OnEnemyKilled(a, e.Classification, s.id, false, null, e.transform.position);
         }
 
         public void RecordDamageDealt(ArenaEnemy e, double amount) { if (e.Arena != null) WorldRuntime.RecordDamageDealt(e.Arena, amount); }
@@ -453,13 +456,15 @@ namespace InfinityForge.World
                 for (int i = 0; i < count; i++)
                 {
                     Vector2 o = UnityEngine.Random.insideUnitCircle * 3f;
-                    if (lootSpawner.TryDropArena(lootTable, e.transform.position + new Vector3(o.x, 0f, o.y), 1d, a.itemLevelMin, a.itemLevelMax, extra, true) != null) drops++;
+                    InfinityForge.Extended.GearLoot.ArenaIndex = a.index;
+                    if (lootSpawner.TryDropArena(lootTable, e.transform.position + new Vector3(o.x, 0f, o.y), 1d, a.itemLevelMin, a.itemLevelMax, extra, true) != null || InfinityForge.Extended.GearLoot.ConsumeDivertFlag()) drops++;
                 }
             InfinityForge.Industry.MaterialDrops.OnBoss(a, b, first, e.transform.position);              // Phase 9: guaranteed boss material, once per encounter (bossRewardsPaid guard above)
             WorldRuntime.AddMasteryXp(a, first ? b.masteryXpFirst : b.masteryXpRepeat);
             SkillXpSources.OnBossCompleted(first ? b.bossHuntingXpFirst : b.bossHuntingXpRepeat);
             WorldRuntime.RecordBossKill(a, e.Classification, money, xp, drops, seconds);
             window.AddKill(money, xp, drops, seconds);
+            InfinityForge.Extended.ExtendedRuntime.OnEnemyKilled(a, e.Classification, b.model, true, b.id, e.transform.position);
 
             Announce(b.name + " defeated" + (first ? " (first clear!)" : "") + ".", true);
             if (b.dimensionBoss && first) Announce("Grasslands completed. The way to the next dimension is open (Wasteland is not playable yet).", true);

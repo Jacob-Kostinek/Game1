@@ -54,6 +54,7 @@ namespace InfinityForge.Progression
             stats.AddProvider(skills);
             stats.AddProvider(talents);
             stats.AddProvider(new InfinityForge.Industry.ResearchProvider());
+            InfinityForge.Extended.ExtendedRuntime.RegisterProviders(stats);   // Phase 10: gear, pets, mastery, collections, achievements, consumables, endgame
 
             attributes.Changed += OnBonusesChanged;
             attributes.PendingChanged += RaisePoints;

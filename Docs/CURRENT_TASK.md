@@ -64,3 +64,9 @@ Gameplay, economy, progression, saves, camera, weapons, enemy navigation (still 
 
 # UPDATE - Phase 9.1 implemented, awaiting your compile and review
 All of Phase 9.1 is WRITTEN but NOT compiled, run or measured. Next: compile, paste Console errors, run Ctrl+F8 and the 9.1 checklist in `PHASE9_TESTS.md`. Phase 10 has not started.
+
+## Phase 10 (code complete, awaiting your compile and review)
+Implemented in one pass; nothing compiled or run. Next for you: open Unity, paste Console errors, run Ctrl+F8, then work through `PHASE10_TESTS.md`. Do not start Phase 11 until Phase 10 is reviewed. Outstanding: armour visuals on the player, Blender assets, balance verification.
+
+## UI/UX overhaul (code complete, awaiting your compile and review)
+Written in one pass; nothing compiled or run. Next for you: compile, paste Console errors, Ctrl+F8, checklist in `UI_OVERHAUL.md`. No gameplay or Steam-prep work started.

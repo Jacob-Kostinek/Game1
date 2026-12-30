@@ -12,7 +12,13 @@ namespace InfinityForge.Inventory
         public int Capacity { get; private set; }
         public IReadOnlyList<WeaponInstance> Items => items;
         public int Count => items.Count;
-        public bool IsFull => items.Count >= Capacity;
+        public bool IsFull => items.Count + ExtraCount() >= Capacity;
+
+        /// <summary>Phase 10: gear (armour/accessories) shares this capacity. The gear store sets this so both item kinds count against one limit.</summary>
+        public Func<int> ExtraCountSource;
+        private int ExtraCount() { return ExtraCountSource != null ? ExtraCountSource() : 0; }
+        public int TotalUsed => items.Count + ExtraCount();
+        public void SetCapacity(int capacity) { Capacity = Math.Max(1, capacity); Changed?.Invoke(); }
 
         public event Action Changed;
 

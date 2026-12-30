@@ -21,6 +21,8 @@ namespace InfinityForge.UI
         public int version = CurrentVersion;
         public int scalePercent = DefaultScalePercent;
         public int density = (int)DefaultDensity;
+        /// <summary>UI overhaul: achievement ids pinned to the combat HUD (max 3). Older files without this field load as an empty list.</summary>
+        public System.Collections.Generic.List<string> trackedAchievements = new System.Collections.Generic.List<string>();
 
         public UiDensity Density { get { return (UiDensity)Mathf.Clamp(density, 0, 2); } }
 
@@ -35,7 +37,7 @@ namespace InfinityForge.UI
             density = Mathf.Clamp(density, 0, 2);
         }
 
-        public UiPreferences Clone() { return new UiPreferences { version = version, scalePercent = scalePercent, density = density }; }
+        public UiPreferences Clone() { return new UiPreferences { version = version, scalePercent = scalePercent, density = density, trackedAchievements = new System.Collections.Generic.List<string>(trackedAchievements ?? new System.Collections.Generic.List<string>()) }; }
 
         /// <summary>The CSS class that selects a density (see the Density section at the end of Theme.uss).</summary>
         public static string DensityClass(UiDensity d)

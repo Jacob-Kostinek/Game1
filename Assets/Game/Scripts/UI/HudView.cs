@@ -82,6 +82,7 @@ namespace InfinityForge.UI
             weaponStats = root.Q<Label>("weapon-stats");
             weaponCard = root.Q("hud-weapon");
             hudRoot = root.Q("hud-root");
+            InfinityForge.Extended.ExtendedHud.Attach(root);   // Phase 10: active-weapon indicator and challenge tracker
 
             VisualElement moneyRow = root.Q("money-row");
             if (moneyRow != null) moneyRow.Insert(0, UiIcons.Create("coin", 28f, new Color(0.957f, 0.773f, 0.259f), new Color(0.957f, 0.773f, 0.259f)));

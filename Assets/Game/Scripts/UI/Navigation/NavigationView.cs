@@ -80,6 +80,7 @@ namespace InfinityForge.UI
                 int count = 0;
                 if (entry.page.id == "character") count = InfinityForge.Progression.ProgressionRuntime.Attributes.UnspentConfirmed;
                 else if (entry.page.id == "talents") count = InfinityForge.Progression.ProgressionRuntime.Talents.AvailableConfirmed;
+                else if (entry.page.id == "pets") { var ps = InfinityForge.Extended.ExtendedRuntime.Pets; if (ps != null && ps.Pets.Count > ps.ActiveIds.Count && ps.ActiveIds.Count < ps.UnlockedSlots) count = 1; }   // actionable only: free slot and a pet waiting
                 string text = count > 0 ? (count > 999 ? "999+" : count.ToString()) : string.Empty;
                 if (entry.points.text != text) entry.points.text = text;
                 entry.points.EnableInClassList("nav-button__points--visible", count > 0);

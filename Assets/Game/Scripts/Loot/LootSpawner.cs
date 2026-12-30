@@ -28,6 +28,9 @@ namespace InfinityForge.Loot
         [Tooltip("When set, pickups show the weapon's real model (rarity-tinted, simplified) instead of the coloured cube. The cube stays as the invisible anchor, so pickup behaviour is unchanged. Empty = old cube look.")]
         [SerializeField] private WeaponVisualCatalog weaponVisuals;
 
+        public Material PickupMaterial { get { return pickupMaterial; } }
+        public float PickupRadius { get { return pickupRadius; } }
+
         private IRandomSource random;
         private WeaponGenerator generator;
         private MaterialPropertyBlock colorBlock;
@@ -75,11 +78,13 @@ namespace InfinityForge.Loot
             if (generator == null || table == null) return null;
             double chance = System.Math.Min(1d, table.equipmentDropChance * System.Math.Max(0d, chanceMultiplier));
             if (!guaranteed && random.NextDouble() >= InfinityForge.Progression.ProgressionRuntime.DropChance(chance)) return null;
-            WeaponDefinition definition = table.PickDefinition(random);
-            if (definition == null) return null;
             int lo = System.Math.Max(1, itemLevelMin), hi = System.Math.Max(lo, itemLevelMax);
             int level = lo + (int)(random.NextDouble() * (hi - lo + 1));
             if (level > hi) level = hi;
+            // Phase 10: the drop already succeeded; a category weight decides weapon vs armour/accessory (the overall drop chance is unchanged).
+            if (InfinityForge.Extended.GearLoot.TryDivert(position, level, InfinityForge.Progression.ProgressionRuntime.RarityBonus + System.Math.Max(0d, extraRarityBonus), this)) return null;
+            WeaponDefinition definition = table.PickDefinition(random);
+            if (definition == null) return null;
             WeaponInstance weapon = generator.GenerateRandom(definition, level, InfinityForge.Progression.ProgressionRuntime.RarityBonus + System.Math.Max(0d, extraRarityBonus));
             CreatePickup(weapon, definition, position);
             return weapon;

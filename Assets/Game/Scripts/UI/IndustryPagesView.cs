@@ -24,7 +24,8 @@ namespace InfinityForge.UI
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public partial class IndustryPagesView : MonoBehaviour
     {
-        private static readonly HashSet<string> PageIds = new HashSet<string> { "materials", "salvaging", "crafting", "mining", "manufacturing", "research", "automation" };
+        private static readonly HashSet<string> PageIds = new HashSet<string> { "materials", "salvaging", "crafting", "mining", "manufacturing", "research", "automation",
+            "equipment", "pets", "bestiary", "collections", "achievements", "statistics", "shop", "challenges", "endgame" };
 
         private PageHost host; private NavigationController nav;
         private string openPage; private VisualElement content, pageRoot;
@@ -49,20 +50,21 @@ namespace InfinityForge.UI
 
         private void Awake() { host = GetComponent<PageHost>(); nav = GetComponent<NavigationController>(); }
         private void OnEnable() { host.PageOpened += OnPageOpened; host.PageClosed += OnPageClosed; }
-        private void OnDisable() { host.PageOpened -= OnPageOpened; host.PageClosed -= OnPageClosed; IndustryRuntime.Changed -= MarkEvent; }
+        private void OnDisable() { host.PageOpened -= OnPageOpened; host.PageClosed -= OnPageClosed; IndustryRuntime.Changed -= MarkEvent; UnsubscribeExtended(); }
 
         private void OnPageOpened(PageDefinition page, VisualElement root)
         {
             if (!PageIds.Contains(page.id)) return;
             openPage = page.id; content = root; tickTimer = 0f;
             IndustryRuntime.Changed -= MarkEvent; IndustryRuntime.Changed += MarkEvent;
+            SubscribeExtended();
             Build();
         }
 
         private void OnPageClosed(PageDefinition page)
         {
             if (page.id != openPage) return;
-            openPage = null; content = null; pageRoot = null; pageLive.Clear(); detailLive.Clear(); listLive.Clear(); IndustryRuntime.Changed -= MarkEvent;
+            openPage = null; content = null; pageRoot = null; pageLive.Clear(); detailLive.Clear(); listLive.Clear(); IndustryRuntime.Changed -= MarkEvent; UnsubscribeExtended();
             OnPageClosedPage();
         }
 
@@ -93,6 +95,15 @@ namespace InfinityForge.UI
                 case "mining": BuildMining(pageRoot); break;
                 case "manufacturing": BuildManufacturing(pageRoot); break;
                 case "research": BuildResearch(pageRoot); break;
+                case "equipment": BuildEquipmentPage(pageRoot); break;
+                case "pets": BuildPetsPage(pageRoot); break;
+                case "bestiary": BuildBestiaryPage(pageRoot); break;
+                case "collections": BuildCollectionsPage(pageRoot); break;
+                case "achievements": BuildAchievementsPage(pageRoot); break;
+                case "statistics": BuildStatisticsPage(pageRoot); break;
+                case "shop": BuildShopPage(pageRoot); break;
+                case "challenges": BuildChallengesPage(pageRoot); break;
+                case "endgame": BuildEndgamePage(pageRoot); break;
                 default: BuildAutomation(pageRoot); break;
             }
             lastSignature = Signature();
@@ -112,7 +123,7 @@ namespace InfinityForge.UI
                     case "research": h = h * 31 + (rs.unlocked ? 1 : 0); h = h * 31 + rs.active.Count; h = h * 31 + rs.queue.Count; foreach (var kv in rs.ranks) h = h * 31 + kv.Value; break;
                     case "automation": h = h * 31 + au.rules.Count; foreach (var kv in au.features) h = h * 31 + (kv.Value.unlocked ? 2 : 1); break;
                     case "crafting": h = h * 31 + IndustryRuntime.Blueprints.Count; break;
-                    default: break;
+                    default: h = ExtendedSignature(h); break;
                 }
                 return h;
             }
@@ -131,6 +142,7 @@ namespace InfinityForge.UI
                 case "mining": TickMining(); break;
                 case "manufacturing": TickManufacturing(); break;
                 case "automation": TickAutomation(); break;
+                default: TickExtended(); break;
             }
         }
 

@@ -64,7 +64,7 @@ namespace InfinityForge.Progression
         }
     }
 
-    /// <summary>All 30 planned skills (21 active, 9 locked; Boss Hunting and Arena Mastery activated in Phase 8, seven gathering and crafting skills in Phase 9) plus the milestone schedule.</summary>
+    /// <summary>All 30 planned skills (23 active, 7 locked; Pet Training and Beast Mastery activated in Phase 10; Boss Hunting and Arena Mastery activated in Phase 8, seven gathering and crafting skills in Phase 9) plus the milestone schedule.</summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class SkillCatalog
     {
@@ -176,8 +176,19 @@ namespace InfinityForge.Progression
             Future("extraction", "Extraction", SkillCategory.Gathering, "Needs resource extraction (Phase 9).");
             Future("exploration", "Exploration", SkillCategory.Exploration, "Needs additional arenas (Phase 8).");
             Future("dimensional_mastery", "Dimensional Mastery", SkillCategory.Exploration, "Needs dimensions (Phase 8).");
-            Future("pet_training", "Pet Training", SkillCategory.Companions, "Needs pets (later phase).");
-            Future("beast_mastery", "Beast Mastery", SkillCategory.Companions, "Needs pets (later phase).");
+            // Phase 10: activated. Both are CONTEXT skills: their effects are applied by the pet system (PetState/PetInstance.Potency), not as global stats.
+            var petTraining = Active("pet_training", "Pet Training", "Training your active pets makes them level faster.", "pets", SkillCategory.Companions,
+                "Pet experience earned by active pets from real kills (not from menus or swapping).", 100d, 1.075d,
+                new BonusSpec(StatId.CharacterXp, BonusKind.Additive, 0d), new BonusSpec(StatId.CharacterXp, BonusKind.Additive, 0d));
+            petTraining.HasLevelBonus = false; petTraining.HasMilestoneBonus = false;
+            petTraining.ContextBonusText = "+0.5% pet experience per level. Only affects pets.";
+            Add(petTraining);
+            var beastMastery = Active("beast_mastery", "Beast Mastery", "Fighting alongside pets strengthens the bond and their passive bonuses.", "pets", SkillCategory.Companions,
+                "Kills and boss encounters while at least one pet is active.", 100d, 1.075d,
+                new BonusSpec(StatId.CharacterXp, BonusKind.Additive, 0d), new BonusSpec(StatId.CharacterXp, BonusKind.Additive, 0d));
+            beastMastery.HasLevelBonus = false; beastMastery.HasMilestoneBonus = false;
+            beastMastery.ContextBonusText = "+0.3% strength of all active pet bonuses per level. Only affects pets.";
+            Add(beastMastery);
         }
 
         private static SkillDefinition Active(string id, string name, string desc, string icon, SkillCategory cat, string source, double baseXp, double growth, BonusSpec level, BonusSpec milestone)

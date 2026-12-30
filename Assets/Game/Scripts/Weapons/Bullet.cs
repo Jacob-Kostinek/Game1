@@ -98,7 +98,7 @@ namespace InfinityForge.Weapons
             if (hit.target != null)
             {
                 double maxHealth = hit.target.Health.Max;
-                double applied = hit.target.TakeDamage(damage, critical);
+                double applied = hit.target.TakeDamage(damage * InfinityForge.Extended.ExtendedRuntime.EnemyDamageScale(hit.target), critical);
                 if (applied > 0d)
                     CombatEvents.RaisePlayerHit(new PlayerHitInfo { applied = applied, targetMaxHealth = maxHealth, killed = hit.target.Health.IsDead, critical = critical,
                         weaponCategory = (int)presentationCategory, rewardScale = hit.target.RewardScale });

@@ -81,3 +81,7 @@ Basic inventory, a few weapons, loot drops, one automated robot, passive income,
 - Settings page "Camera & Combat" section, persistence of preferences (with the future Settings phase); reticle customisation deferred to that stage.
 - Future visual development task: proper dither- or alpha-based environmental prop fading (replaces the lab stand-in).
 - Collider aiming is no longer planned for adoption (optional lab experiment only).
+
+- Phase 10 — Extended progression, equipment, pets, collections, achievements, endgame: IMPLEMENTED (uncompiled, untested). Phase 11 not started.
+
+- UI/UX overhaul: implemented, awaiting compile/review (`UI_OVERHAUL.md`). Phase 11 not started.

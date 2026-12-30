@@ -9,7 +9,7 @@ namespace InfinityForge.Saving
     /// </summary>
     public class SaveData
     {
-        public const int CurrentVersion = 6;
+        public const int CurrentVersion = 7;
 
         public int version = CurrentVersion;
 
@@ -60,6 +60,11 @@ namespace InfinityForge.Saving
 
         /// <summary>Materials (with fractional remainders and lifetime totals), blueprints, mining, manufacturing, research, automation, statistics and the production timestamp. Null in older saves.</summary>
         public InfinityForge.Industry.SavedIndustry industry;
+
+        // --- Added in version 7 (Phase 10: extended progression) ---
+
+        /// <summary>Armour and accessories, secondary weapon, pets, bestiary mastery, collections, achievements, titles, statistics counters, shop, consumables, challenge records, endgame milestones. Null in older saves (the migration creates it).</summary>
+        public InfinityForge.Extended.SavedExtended extended;
     }
 
     /// <summary>

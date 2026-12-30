@@ -44,14 +44,14 @@ namespace InfinityForge.Saving
                 Directory.CreateDirectory(folder);
 
                 // 1. Version numbers.
-                Check("current save version", SaveData.CurrentVersion, 6);
+                Check("current save version", SaveData.CurrentVersion, 7);
 
                 // 2. A version 2 save migrates to 3 and keeps everything.
                 JObject v2 = JObject.Parse(@"{ ""version"": 2, ""lastSavedUnixSeconds"": 1700000000, ""money"": 12345.5,
                     ""totalXp"": 987, ""characterUpgradeLevels"": { ""damage_training"": 4 },
                     ""inventoryWeapons"": [], ""equippedWeapon"": null, ""lockedWeaponIds"": [""abc""], ""preservedWeapons"": [] }");
                 CheckTrue("v2 migrates", SaveMigration.TryMigrate(v2));
-                Check("v2 becomes v6", v2.Value<int>("version"), 6);
+                Check("v2 becomes v7", v2.Value<int>("version"), 7);
                 SaveData fromV2 = v2.ToObject<SaveData>();
                 Check("v2 money kept", fromV2.money, 12345.5);
                 Check("v2 xp kept", fromV2.totalXp, 987);
@@ -63,13 +63,13 @@ namespace InfinityForge.Saving
                 // 3. A version 1 save migrates all the way (1 -> 2 -> 3).
                 JObject v1 = JObject.Parse(@"{ ""version"": 1, ""money"": 50, ""totalXp"": 10, ""characterUpgradeLevels"": {} }");
                 CheckTrue("v1 migrates", SaveMigration.TryMigrate(v1));
-                Check("v1 becomes v6", v1.Value<int>("version"), 6);
+                Check("v1 becomes v7", v1.Value<int>("version"), 7);
                 Check("v1 money kept", v1.ToObject<SaveData>().money, 50);
 
                 // 3b. Phase 8: a version 4 save gains the world section with Greenfields unlocked and keeps everything else.
                 JObject v4 = JObject.Parse(@"{ ""version"": 4, ""money"": 777.5, ""totalXp"": 4321, ""characterUpgradeLevels"": {} }");
                 CheckTrue("v4 migrates", SaveMigration.TryMigrate(v4));
-                Check("v4 becomes v6", v4.Value<int>("version"), 6);
+                Check("v4 becomes v7", v4.Value<int>("version"), 7);
                 SaveData fromV4 = v4.ToObject<SaveData>();
                 Check("v4 money kept", fromV4.money, 777.5);
                 Check("v4 xp kept", fromV4.totalXp, 4321);
@@ -78,7 +78,15 @@ namespace InfinityForge.Saving
                 // 4. Invalid versions are refused.
                 CheckTrue("version 0 refused", !SaveMigration.TryMigrate(JObject.Parse(@"{ ""version"": 0 }")));
                 CheckTrue("missing version refused", !SaveMigration.TryMigrate(JObject.Parse(@"{ ""money"": 1 }")));
-                CheckTrue("future version refused", !SaveMigration.TryMigrate(JObject.Parse(@"{ ""version"": 7 }")));
+                // Phase 10: a version 6 save gains the extended section with legacyInit and keeps everything else.
+                JObject v6 = JObject.Parse(@"{ ""version"": 6, ""money"": 4242.5, ""totalXp"": 99, ""characterUpgradeLevels"": {}, ""lockedWeaponIds"": [""w1""] }");
+                CheckTrue("v6 migrates", SaveMigration.TryMigrate(v6));
+                Check("v6 becomes v7", v6.Value<int>("version"), 7);
+                SaveData fromV6 = v6.ToObject<SaveData>();
+                Check("v6 money kept", fromV6.money, 4242.5);
+                CheckTrue("v6 gains legacyInit extended section", fromV6.extended != null && fromV6.extended.legacyInit);
+                CheckTrue("v6 lock kept", fromV6.lockedWeaponIds.Count == 1 && fromV6.lockedWeaponIds[0] == "w1");
+                CheckTrue("future version refused", !SaveMigration.TryMigrate(JObject.Parse(@"{ ""version"": 8 }")));
 
                 // 5. Facility -> save file -> facility round trip through the real SaveService.
                 var wallet = new Wallet();
@@ -95,7 +103,7 @@ namespace InfinityForge.Saving
                 service.Save(new SaveData { money = moneyAtSave, shootingRange = ShootingRangeSaveMapper.ToSaved(facility.ExportState()) });
                 LoadResult loaded = service.Load();
                 CheckTrue("round trip loads", loaded.Status == LoadStatus.Loaded && loaded.Data != null);
-                Check("saved version is 6", loaded.Data.version, 6);
+                Check("saved version is 7", loaded.Data.version, 7);
                 Check("saved money", loaded.Data.money, moneyAtSave);
 
                 var restored = new ShootingRangeFacility(RangeSettings.Default());

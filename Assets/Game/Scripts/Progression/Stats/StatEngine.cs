@@ -136,8 +136,8 @@ namespace InfinityForge.Progression
             }
         }
 
-        private static readonly double[] poolSum = new double[16];
-        private static readonly bool[] poolUsed = new bool[16];
+        private static readonly double[] poolSum = new double[32];
+        private static readonly bool[] poolUsed = new bool[32];
 
         /// <summary>Pure evaluation (also used by the balancing simulator with hand-built bonus lists).</summary>
         public static double Evaluate(List<StatBonus> bonuses, object unused, StatId stat, int category, StatBases bases, ProgressionBalance bal, StatEngine engine)
@@ -158,7 +158,7 @@ namespace InfinityForge.Progression
                 {
                     case BonusKind.Flat: flat += b.value; break;
                     case BonusKind.Points: points += b.value; break;
-                    case BonusKind.Additive: { int s = (int)b.source & 15; poolSum[s] += b.value; poolUsed[s] = true; break; }
+                    case BonusKind.Additive: { int s = (int)b.source & 31; poolSum[s] += b.value; poolUsed[s] = true; break; }
                     case BonusKind.Multiplier:
                         {
                             if (layers == null) layers = new Dictionary<string, double>();

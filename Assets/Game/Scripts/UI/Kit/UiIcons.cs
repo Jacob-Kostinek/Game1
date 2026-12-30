@@ -71,9 +71,25 @@ namespace InfinityForge.UI
                 case "heal": return "p 9,3 15,3 15,9 21,9 21,15 15,15 15,21 9,21 9,15 3,15 3,9 9,9; ac 12,12,2";
                 case "gear": return "c 12,12,8; ac 12,12,3; l 12,2 12,5; l 12,19 12,22; l 2,12 5,12; l 19,12 22,12";
                 case "target": return "c 12,12,9; c 12,12,5; ac 12,12,1.8";
+                case "challenges": return "p 5,20 5,5 19,5 19,20; l 9,10 15,10; l 9,14 15,14; ac 12,17,1.4";
+                case "endgame": return "ap 12,2 21,12 12,22 3,12; ac 12,12,3";
                 case "burst": return "ap 12,2 14,9 21,8 16,13 20,20 12,16 4,20 8,13 3,8 10,9";
                 case "clover": return "ac 8,8,3.5; ac 16,8,3.5; ac 8,16,3.5; ac 16,16,3.5; l 12,12 12,22";
                 case "chest": return "p 3,10 21,10 21,20 3,20; ap 3,10 5,4 19,4 21,10; l 3,14 21,14; ac 12,14,1.5";
+                case "helmet": return "p 5,16 5,10 8,5 16,5 19,10 19,16; l 5,16 19,16; al 9,11 15,11";
+                case "chestplate": return "p 4,7 9,4 15,4 20,7 18,12 17,20 7,20 6,12; al 12,4 12,20";
+                case "gloves": return "p 6,21 6,11 8,11 8,5 10,5 10,10 11,3 13,3 13,10 14,5 16,5 16,11 18,11 18,21; al 6,17 18,17";
+                case "leggings": return "p 6,3 18,3 18,21 13,21 12,10 11,21 6,21; al 6,7 18,7";
+                case "boots": return "p 8,3 14,3 14,13 20,16 20,21 8,21; al 8,17 20,17";
+                case "amulet": return "l 6,3 12,13 18,3; ap 12,13 16,17 12,21 8,17";
+                case "ring": return "c 12,15,6; ap 12,4 15,8 9,8";
+                case "pet": return "c 12,14,6; ap 6,6 9,10 5,11; ap 18,6 15,10 19,11; ac 10,13,1; ac 14,13,1";
+                case "trophy": return "p 7,3 17,3 17,9 12,14 7,9; l 12,14 12,19; l 8,21 16,21; al 7,5 3,5 3,8 7,9";
+                case "timer": return "c 12,13,8; al 12,13 12,8; l 9,2 15,2";
+                case "horde": return "ac 7,9,3; ac 17,9,3; ac 12,14,3; l 4,21 20,21";
+                case "survival": return "p 12,21 4,12 4,7 8,4 12,8 16,4 20,7 20,12";
+                case "restricted": return "c 12,12,9; al 5,19 19,5";
+                case "track": return "ap 12,2 21,8 21,16 12,22 3,16 3,8; l 8,12 11,15 16,9";
                 default: return null;
             }
         }

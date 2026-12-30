@@ -25,7 +25,7 @@ namespace InfinityForge.Inventory
         {
             paid = 0d;
 
-            if (slots.PrimaryWeapon != null && slots.PrimaryWeapon.Id == weaponId) return SellResult.Equipped;
+            if (slots.IsEquipped(weaponId)) return SellResult.Equipped;
 
             if (isAssignedToRobot != null && isAssignedToRobot(weaponId)) return SellResult.Assigned;
 

@@ -166,3 +166,6 @@ Full formulas: `PHASE7_PROGRESSION.md`. All numbers live in `ProgressionBalance`
 ---
 ## Phase 8 balancing
 Arena anchors (HP/damage/money) are in PHASE8_WORLD.md section 2. Upgrade costs, special-spawn rates and boss multipliers are design values; `WorldSimulator` (Ctrl+F4 -> Reports) calculates time to kill, income, upgrade payback and boss fight length and flags outliers. NOT measured, no report generated yet. Mastery needs about 855k normal-kill equivalents for level 120 (calculated).
+
+## Phase 10 provisional balance
+All values are provisional and unverified; see `PHASE10_EXTENDED.md` sections 2, 3, 7, 8 for formulas and the tunable constants. Worked example (calculated estimate only): Legendary chestplate, ilvl 60, +10: Flat line 100 -> 2962.5; Additive line 0.02 -> +23.8%.

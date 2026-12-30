@@ -69,3 +69,6 @@ In the Arena: F12 overlay (effects, pools, damage numbers, loot visuals, shake, 
 ---
 ## UI density self-test
 Ctrl+F8 (regression suite) now includes "UI layout (density)": preference clamping, scale maths, parsing and defaults (`UiLayoutSelfTest`). Written, not yet run.
+
+## Phase 10 dev tools (Ctrl+F6)
+Editor/debug only. Test states, grant gear/sets/pets/essence/consumables/money, simulate kills, evaluate achievements, challenges, stat-source and migration inspection, self-test. Every changing action blocks saving for the session. See `PHASE10_EXTENDED.md` section 12.

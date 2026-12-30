@@ -436,3 +436,18 @@ The director approved Phase 7 qualitatively ("Phase 7 looks good"). No itemised 
 ---
 ## Phase 9 decisions (2026-12-29)
 - Phase 8 and UI refinements approved qualitatively; unperformed tests are not marked verified.
+
+## Phase 10 decisions
+- Gear is a separate `GearInstance` type in `GearStore`; weapons keep `WeaponInstance`. They share capacity and `ItemLocks`; each instance lives in exactly one place.
+- Gear drops divert already-successful weapon drops (category weights), so total drop rate is unchanged.
+- Defense / regeneration / rarity weighting bonuses are Flat because their base is 0.
+- Per-source additive caps (`GearConfig.AdditiveCap`) instead of a global cap; each source is its own multiplicative pool in the stat engine.
+- Shop buy price is at least 6x sale value; shop gear is Common only.
+- Consumable time basis is gameplay time only.
+- Historic achievements/collections initialise silently on migration (no retroactive reward payout).
+- Challenge targets are fixed from arena data; first clear pays full, repeats 10 %.
+
+## UI overhaul decisions
+- "Endgame" is renamed "Milestones" in the UI only; page id `endgame` and save data unchanged.
+- Achievement tracking is a UI preference (`ui_preferences.json`), max 3, not part of the game save.
+- Shared virtualized `CardGrid<T>` for all collection-style pages; no external assets.

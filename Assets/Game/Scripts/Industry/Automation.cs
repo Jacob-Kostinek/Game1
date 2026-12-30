@@ -25,8 +25,8 @@ namespace InfinityForge.Industry
         public static bool HasAim; public static Vector3 AimPoint;
         public static bool HasMove; public static Vector2 MoveInput;
 
-        public static bool TryGetAim(out Vector3 p) { p = AimPoint; return HasAim; }
-        public static bool TryGetMove(out Vector2 v) { v = MoveInput; return HasMove; }
+        public static bool TryGetAim(out Vector3 p) { p = AimPoint; return HasAim && !InfinityForge.Extended.ChallengeRuntime.BlocksAutomation; }
+        public static bool TryGetMove(out Vector2 v) { v = MoveInput; return HasMove && !InfinityForge.Extended.ChallengeRuntime.BlocksAutomation; }
         public static void Clear() { WantsFire = false; HasAim = false; HasMove = false; }
     }
 

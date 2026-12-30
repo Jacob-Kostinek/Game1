@@ -112,7 +112,9 @@ namespace InfinityForge.Progression
     {
         Attribute = 0, Training, Skill, SkillMilestone, Talent,
         // reserved for future systems (the engine already accepts them through StatInputs.extra)
-        Weapon, Armor, Accessory, Pet, Research, Collection, Achievement, Buff, Consumable, Dimension, ArenaMastery, Enhancement
+        Weapon, Armor, Accessory, Pet, Research, Collection, Achievement, Buff, Consumable, Dimension, ArenaMastery, Enhancement,
+        // Phase 10 (appended)
+        SetBonus, Mastery, Endgame, Title
     }
 
     /// <summary>

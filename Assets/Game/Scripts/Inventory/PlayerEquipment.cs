@@ -67,7 +67,7 @@ namespace InfinityForge.Inventory
 
         private void Refresh()
         {
-            Weapon = Slots.PrimaryWeapon;
+            Weapon = Slots.ActiveWeapon;
             Definition = null;
             HasWeapon = false;
 

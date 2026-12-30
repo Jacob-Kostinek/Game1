@@ -35,3 +35,9 @@ Phase 8 note (2026-12-29): no new external assets. Arenas reuse the existing ori
 
 ## Phase 9.1
 Material icons and facility previews are drawn in code (Painter2D). No external or purchased assets, fonts or images were added.
+
+## Phase 10
+No external assets were downloaded, bought or imported in Phase 10. The Equipment page character figure and the pet follower models are original procedural shapes created in code for this project.
+
+## UI overhaul
+No external assets added or downloaded. New icons are procedural shapes defined in `UiIcons.cs`.

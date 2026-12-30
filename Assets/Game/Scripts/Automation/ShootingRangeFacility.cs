@@ -276,7 +276,7 @@ namespace InfinityForge.Automation
             if (inventory == null || string.IsNullOrEmpty(weaponId)) return RangeResult.WeaponNotFound;
 
             if (FindRobotWithWeapon(weaponId) != null) return RangeResult.WeaponAlreadyAssigned;
-            if (equipment != null && equipment.PrimaryWeapon != null && equipment.PrimaryWeapon.Id == weaponId) return RangeResult.WeaponIsEquipped;
+            if (equipment != null && equipment.IsEquipped(weaponId)) return RangeResult.WeaponIsEquipped;
 
             WeaponInstance incoming = inventory.Find(weaponId);
             if (incoming == null) return RangeResult.WeaponNotFound;

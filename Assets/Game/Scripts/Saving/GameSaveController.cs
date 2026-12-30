@@ -149,6 +149,7 @@ namespace InfinityForge.Saving
                 CaptureProgression(data);
                 data.world = InfinityForge.World.WorldRuntime.Export();
                 data.industry = InfinityForge.Industry.IndustryRuntime.Export();     // Phase 9
+                data.extended = InfinityForge.Extended.ExtendedSave.Export();        // Phase 10
                 service.Save(data); // also verifies the written file before replacing the old save
 
                 LastSaveUnixSeconds = data.lastSavedUnixSeconds;
@@ -364,6 +365,7 @@ namespace InfinityForge.Saving
             InfinityForge.World.WorldRuntime.Reset();
             InfinityForge.Industry.IndustryRuntime.Reset();
             InfinityForge.Industry.MaterialDrops.ClearAll();
+            InfinityForge.Extended.ExtendedSave.ResetAll(playerEquipment);   // Phase 10
             if (InfinityForge.World.ArenaDirector.Instance != null) InfinityForge.World.ArenaDirector.Instance.ClearSessionState();
         }
 
@@ -422,6 +424,7 @@ namespace InfinityForge.Saving
             ProgressionRuntime.NotifyBonusesChanged();
 
             RestoreWeapons(data);
+            InfinityForge.Extended.ExtendedSave.Import(data.extended, playerInventory, playerEquipment, playerWallet.Wallet);   // Phase 10 (after the weapons, so duplicate ids are detected)
             RestoreShootingRange(data);
 
             if (data.characterUpgradeLevels == null) return;

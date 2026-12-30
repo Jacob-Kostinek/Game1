@@ -286,3 +286,9 @@ See PHASE8_WORLD.md. `WorldCatalog`/`BossCatalog` (data) -> `WorldRuntime` (prog
 
 ## UI density architecture
 See UI_DENSITY.md. `UiPreferencesStore` (own file) -> `UiLayout` (density class on registered roots, PanelSettings reference resolution) driven by `UiLayoutRunner`; Theme.uss density blocks; reusable `UiUpgradeRow`.
+
+## Phase 10 layer
+`Phase10/` namespace `InfinityForge.Extended`: `GearStore`, `PetState`, `MasteryState`, `CollectionState`, `AchievementState`, `ConsumableState`, `ShopState`, `ChallengeRuntime`, `EndgameState` are stat-engine providers or services held by the static hub `ExtendedRuntime`; `ExtendedBinder` is the scene glue; UI pages are partials of `IndustryPagesView` using the 9.1 build-once / live-binding helpers. See `PHASE10_EXTENDED.md`.
+
+## UI overhaul
+`UI/Kit/UiCards.cs` holds shared cards/bars/grid; pages in `IndustryPagesView.*.cs` use it. `ExtendedHud` renders active effects and tracked achievements. Tracking is stored in `UiPreferences.trackedAchievements`.

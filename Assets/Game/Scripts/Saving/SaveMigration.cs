@@ -81,6 +81,15 @@ namespace InfinityForge.Saving
                         version = 6;
                         break;
 
+                    case 6:
+                        // Version 7 adds the Phase 10 extended section. Nothing is removed or changed. legacyInit tells the loader to initialise achievements, mastery and
+                        // collections silently from the reliable historical statistics (no rewards are paid for history). Existing weapons, equipment, locks and everything else are untouched.
+                        if (root["extended"] == null || root["extended"].Type == JTokenType.Null)
+                            root["extended"] = new JObject { ["version"] = 1, ["legacyInit"] = true };
+                        root["version"] = 7;
+                        version = 7;
+                        break;
+
                     default:
                         return false;
                 }

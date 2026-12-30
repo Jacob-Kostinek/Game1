@@ -443,3 +443,12 @@ See `PHASE7_PROGRESSION.md`. Added: stat engine, 12 attributes, level cap 120 wi
 
 ## Phase 9.1 - Industrial UI and Usability Refinement (IMPLEMENTED, NOT compiled or run)
 See `PHASE9_1_UI.md`. Build-once pages with live bindings (fixes the Materials scroll lag/jump), procedural material icon catalog, rewritten Materials/Crafting/Salvaging/Mining/Manufacturing/Research/Automation pages, locked-facility screens with procedural previews, production chain view, auto-collect wording fix, default bulk salvage rarity Common, Automatic Reload hidden, dev presets and two new self-tests.
+
+## Phase 10 — Extended Progression, Equipment, Pets, Collections, Achievements and Endgame (implemented, NOT compiled or run)
+- New: ten-slot equipment (armour, accessories, six sets, secondary weapon with switch key), 31 pets, bestiary mastery, 11 collection categories, ~270 achievements, titles, statistics page, shop, inventory expansions, consumables, 18 challenges, endgame milestones.
+- New pages: Equipment, Pets, Bestiary, Collections, Achievements, Statistics, Shop, Challenges, Endgame (IndustryPagesView partials).
+- Save version 6 -> 7 with migration (`extended` section). Dev tools Ctrl+F6. Self-test `ExtendedSelfTest` in the regression suite.
+- Not done: armour visible on the 3D player; Blender assets for armour/pets. See `PHASE10_EXTENDED.md` section 13.
+
+## UI/UX overhaul (written, not compiled)
+New `UiCards` component library; rebuilt Equipment, Pets, Shop, Collections, Achievements (tracking), Challenges (survival 0 s display fixed), Milestones (renamed from Endgame, title picker), Statistics overview, Bestiary detail; HUD effects strip and achievement tracker; nav accent/Pets badge; `UiOverhaulSelfTest`. See `UI_OVERHAUL.md`.
